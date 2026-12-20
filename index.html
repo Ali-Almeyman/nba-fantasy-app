@@ -2913,19 +2913,34 @@
         window.__TEAM_UPCOMING_FIXTURES__ = { ...window.__TEAM_UPCOMING_FIXTURES__, ...live.teamUpcomingFixtures };
       }
 
-      if (Array.isArray(live.stats)) {
+      const recentGamesMap = (live.playerRecentGames && typeof live.playerRecentGames === 'object')
+        ? live.playerRecentGames
+        : (window.__PLAYER_RECENT_GAMES__ || {});
+
+      if (Array.isArray(live.stats) || Object.keys(recentGamesMap).length > 0) {
         const stMap = new Map();
-        live.stats.forEach(s => stMap.set(normalizeName(s.name), s));
+        if (Array.isArray(live.stats)) {
+          live.stats.forEach(s => stMap.set(normalizeName(s.name), s));
+        }
         NBA_PLAYERS.forEach(p => {
-          const st = stMap.get(normalizeName(p.name));
-          if (!st) return;
-          const tpm = Number(st.threePm || 0);
-          const rat = Number(st.rating || 0);
-          const gamePts = calculateFantasyGamePoints(st.pts || 0, st.reb || 0, st.ast || 0, st.blk || 0, st.stl || 0, tpm, rat);
-          p.pts = (typeof st.weekFpts === 'number' && st.weekFpts >= 0) ? st.weekFpts : gamePts;
-          const nt = ESPN_NORM[String(st.team || '').toUpperCase()] || String(st.team || '').toUpperCase();
-          if (nt && TEAM_COLORS[nt]) {
-            p.team = nt;
+          const normName = normalizeName(p.name);
+          const st = stMap.get(normName);
+          const recentList = recentGamesMap[normName];
+          const latestRecent = Array.isArray(recentList) && recentList.length > 0 ? recentList[0] : null;
+
+          if (st && typeof st.latestFpts === 'number' && !isNaN(st.latestFpts) && st.latestFpts >= 0) {
+            p.pts = st.latestFpts;
+          } else if (latestRecent && typeof latestRecent.fpts === 'number' && !isNaN(latestRecent.fpts) && latestRecent.fpts >= 0) {
+            p.pts = latestRecent.fpts;
+          } else {
+            p.pts = 0;
+          }
+
+          if (st) {
+            const nt = ESPN_NORM[String(st.team || '').toUpperCase()] || String(st.team || '').toUpperCase();
+            if (nt && TEAM_COLORS[nt]) {
+              p.team = nt;
+            }
           }
         });
       }
@@ -4334,7 +4349,7 @@
                 <div class="text-[10px] text-muted">PTS</div>
               </div>
               <div class="rounded-2xl p-3 text-center text-white" style="background: linear-gradient(135deg, #1D428A 0%, #17346E 100%);">
-                <div class="text-[11px] font-semibold text-blue-100">${t(`نقاطك (الأسبوع ${w.weekNumber})`, `Your Pts (Week ${w.weekNumber})`)}</div>
+                <div class="text-[11px] font-semibold text-blue-100">${t('نقاطك (آخر مباراة)', 'Your Pts (Latest Game)')}</div>
                 <div class="text-2xl sm:text-3xl font-bold tabular mt-0.5">${displayedMyPts}</div>
                 <div class="text-[10px] text-blue-200 tabular">${t('المجموع', 'Total')}: ${displayedTotalPts} PTS</div>
               </div>
@@ -4809,7 +4824,7 @@
                   </span>
                 </div>
                 <h3 class="text-lg font-bold text-main mt-1">${p.name}</h3>
-                <div class="text-xs font-bold text-pos tabular mt-0.5">$${pr.toFixed(1)}M • <span class="text-main">${p.pts} PTS ${t('هذا الأسبوع', 'this week')}</span></div>
+                <div class="text-xs font-bold text-pos tabular mt-0.5">$${pr.toFixed(1)}M • <span class="text-main">${p.pts} PTS ${t('آخر مباراة', 'Latest Game')}</span></div>
               </div>
             </div>
             <button onclick="closePlayerDetailModal()" class="w-8 h-8 rounded-lg btn-ghost font-bold text-xs">✕</button>
