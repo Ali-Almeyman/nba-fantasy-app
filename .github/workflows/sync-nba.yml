@@ -2,8 +2,8 @@ name: Auto-Sync NBA Live Data
 
 on:
   schedule:
-    # Runs automatically every 30 minutes 24/7
-    - cron: '*/30 * * * *'
+    # Runs automatically every hour 24/7
+    - cron: '0 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -37,13 +37,13 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add nba_live_data.js nba_live_data.txt
+          git add nba_live_data.json nba_live_data.js nba_live_data.txt
 
           if git diff --cached --quiet; then
             echo "No changes detected in NBA live data."
             exit 0
           fi
 
-          git commit -m "chore: auto-sync NBA live data ($(date -u '+%Y-%m-%d %H:%M UTC'))"
+          git commit -m "🏀 Auto-sync NBA live data ($(date -u '+%Y-%m-%d %H:%M UTC')) [skip ci]"
           git pull --rebase --autostash
           git push

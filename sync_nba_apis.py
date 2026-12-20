@@ -47,6 +47,7 @@ except Exception:
 
 OUTPUT_FILE = "nba_live_data.txt"
 WEB_OUTPUT_FILE = "nba_live_data.js"
+JSON_OUTPUT_FILE = "nba_live_data.json"
 KSA_TZ = timezone(timedelta(hours=3))
 ET_TZ = timezone(timedelta(hours=-5))
 
@@ -1154,8 +1155,12 @@ def main():
             wf.write(json.dumps(web_payload, ensure_ascii=False, indent=2))
             wf.write(";\n")
 
+        # 3) كتابة ملف JSON نظيف للتحميل المباشر عبر GitHub Raw (0 Netlify credits)
+        with open(JSON_OUTPUT_FILE, "w", encoding="utf-8") as jf:
+            json.dump(web_payload, jf, ensure_ascii=False, indent=2)
+
         print("----------------------------------------------------------------------")
-        print(f"  [OK] Saved unified live data to: {OUTPUT_FILE} & {WEB_OUTPUT_FILE}")
+        print(f"  [OK] Saved unified live data to: {OUTPUT_FILE}, {WEB_OUTPUT_FILE} & {JSON_OUTPUT_FILE}")
         print(f"       NBA Week       : Week {week_info['weekNumber']} ({'LOCKED - Active Week' if week_info['isCurrentWeekLocked'] else 'OPEN'})")
         print(f"       Next Lock      : {deadline_info['lockLabelEn']}")
         print(f"       Total Players  : {len(all_players_list)} active NBA players (ALL 30 Teams)")

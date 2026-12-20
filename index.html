@@ -20,26 +20,62 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <!-- تحميل بيانات المزامنة الحية من sync_nba_apis.py مع منع الكاش (Cache-Busting) قبل التهيئة -->
+  <!-- تحميل بيانات المزامنة الحية مباشرة من GitHub Raw (بدون كاش) مع رجوع تلقائي لملف nba_live_data.js المحلي -->
   <script>
-    window.__LIVE_DATA_PROMISE__ = new Promise(function(resolve) {
-      var settled = false;
-      var finish = function() {
-        if (settled) return;
-        settled = true;
-        resolve();
+    window.GITHUB_RAW_LIVE_DATA_URL = 'https://raw.githubusercontent.com/Ali-Almeyman/nba-fantasy-app/main/nba_live_data.json';
+    window.__LIVE_DATA_PROMISE__ = (function() {
+      var loadLocalFallback = function() {
+        return new Promise(function(resolve) {
+          var settled = false;
+          var finish = function() {
+            if (settled) return;
+            settled = true;
+            resolve();
+          };
+          var s = document.createElement('script');
+          s.src = 'nba_live_data.js?v=' + Date.now();
+          s.async = false;
+          s.onload = finish;
+          s.onerror = function() {
+            window.__LIVE_FILE_MISSING__ = true;
+            finish();
+          };
+          setTimeout(finish, 6000);
+          document.head.appendChild(s);
+        });
       };
-      var s = document.createElement('script');
-      s.src = 'nba_live_data.js?v=' + Date.now();
-      s.async = false;
-      s.onload = finish;
-      s.onerror = function() {
-        window.__LIVE_FILE_MISSING__ = true;
-        finish();
-      };
-      setTimeout(finish, 6000);
-      document.head.appendChild(s);
-    });
+
+      if (typeof fetch !== 'function') {
+        return loadLocalFallback();
+      }
+
+      var controller = typeof AbortController === 'function' ? new AbortController() : null;
+      var timer = controller ? setTimeout(function() { controller.abort(); }, 5500) : null;
+
+      return fetch(window.GITHUB_RAW_LIVE_DATA_URL + '?v=' + Date.now(), {
+        cache: 'no-store',
+        signal: controller ? controller.signal : undefined
+      })
+        .then(function(res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        })
+        .then(function(data) {
+          if (timer) clearTimeout(timer);
+          if (data && typeof data === 'object') {
+            window.NBA_LIVE_SYNC_DATA = data;
+            window.__LIVE_FILE_MISSING__ = false;
+            window.__LIVE_DATA_SOURCE__ = 'github_raw_json';
+            return;
+          }
+          throw new Error('Invalid JSON payload');
+        })
+        .catch(function() {
+          if (timer) clearTimeout(timer);
+          window.__LIVE_DATA_SOURCE__ = 'local_js_fallback';
+          return loadLocalFallback();
+        });
+    })();
   </script>
 
   <style>
