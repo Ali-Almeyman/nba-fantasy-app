@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0E1525"/>
+      <stop offset="52%" stop-color="#070A10"/>
+      <stop offset="100%" stop-color="#0B0F1A"/>
+    </linearGradient>
+    <radialGradient id="topGlow" cx="50%" cy="18%" r="65%">
+      <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.28"/>
+      <stop offset="60%" stop-color="#1D428A" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#070A10" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="nbaBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2858B5"/>
+      <stop offset="100%" stop-color="#1D428A"/>
+    </linearGradient>
+    <linearGradient id="nbaRed" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E11D3B"/>
+      <stop offset="100%" stop-color="#C8102E"/>
+    </linearGradient>
+    <radialGradient id="ballHighlight" cx="35%" cy="28%" r="65%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.28"/>
+      <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.28"/>
+    </radialGradient>
+    <clipPath id="ballClip">
+      <circle cx="256" cy="244" r="154"/>
+    </clipPath>
+    <clipPath id="frameClip">
+      <rect x="0" y="0" width="512" height="512" rx="112"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#frameClip)">
+    <!-- Dark Obsidian Background -->
+    <rect width="512" height="512" fill="url(#bgGrad)"/>
+    <rect width="512" height="512" fill="url(#topGlow)"/>
+
+    <!-- Subtle Top NBA Dual Ribbon -->
+    <rect x="0" y="0" width="256" height="14" fill="#1D428A"/>
+    <rect x="256" y="0" width="256" height="14" fill="#C8102E"/>
+
+    <!-- Outer Subtle Ring -->
+    <circle cx="256" cy="244" r="172" fill="none" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="4"/>
+
+    <!-- Basketball Body (NBA Blue & Red Dual-Tone Split) -->
+    <g clip-path="url(#ballClip)">
+      <rect x="96" y="84" width="160" height="320" fill="url(#nbaBlue)"/>
+      <rect x="256" y="84" width="160" height="320" fill="url(#nbaRed)"/>
+      <!-- 3D Specular Shading -->
+      <circle cx="256" cy="244" r="154" fill="url(#ballHighlight)"/>
+
+      <!-- Crisp Basketball Seams -->
+      <line x1="256" y1="84" x2="256" y2="404" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round"/>
+      <line x1="96" y1="244" x2="416" y2="244" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round"/>
+      <path d="M 145 120 C 218 190, 218 298, 145 368" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round"/>
+      <path d="M 367 120 C 294 190, 294 298, 367 368" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round"/>
+    </g>
+
+    <!-- Basketball Crisp Rim -->
+    <circle cx="256" cy="244" r="154" fill="none" stroke="#FFFFFF" stroke-opacity="0.92" stroke-width="9"/>
+
+    <!-- Bottom Pill Badge: FANTASY -->
+    <rect x="128" y="420" width="256" height="48" rx="24" fill="#101828" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="2.5"/>
+    <text x="256" y="452" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="26" font-weight="800" letter-spacing="4">NBA FANTASY</text>
+  </g>
+</svg>

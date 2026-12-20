@@ -1,0 +1,113 @@
+META|2026-12-13 01:03 AM KSA|ESPN_Public
+INJURY|Mouhamed Gueye|Atlanta Hawks|Injured|Gueye (foot) is continuing to progress in his on-court activities and will be re-evaluated i...|2027-01-07
+INJURY|Luguentz Dort|Atlanta Hawks|Injured|Dort has been diagnosed with an AC joint sprain in his left shoulder and will be re-evaluate...|2026-12-17
+INJURY|Asa Newell|Atlanta Hawks|Injured|Newell underwent surgery Tuesday for a plantar plate tear in his left great toe, and he will...|2027-03-17
+INJURY|CJ McCollum|Atlanta Hawks|Injured|McCollum (calf) will miss at least four weeks, per Brad Rowland of the Locked On Podcast Net...|2026-12-19
+INJURY|Henri Veesaar|Atlanta Hawks|Injured|Veesaar was diagnosed with a torn right ACL and is expected to miss the 2026-27 season, the ...|2027-07-01
+INJURY|Paul George|Boston Celtics|Doubtful|George (rest) is listed as questionable for Sunday's game against the Nets, Jack Simone of B...|2026-12-13
+INJURY|Neemias Queta|Boston Celtics|Doubtful|Queta (rest) is questionable for Sunday's game in Brooklyn, Jack Simone of BostonSportsJourn...|2026-12-13
+INJURY|Trey Murphy III|Brooklyn Nets|Doubtful|Murphy (trade pending) is being listed as questionable for Sunday's tilt with the Celtics, C...|2026-12-13
+INJURY|Grant Nelson|Brooklyn Nets|Injured|Nelson (ankle) has been ruled out for Sunday's game against Boston, C.J. Holmes of the New Y...|2026-12-14
+INJURY|Moritz Wagner|Brooklyn Nets|Injured|Wagner (knee) has been ruled out for Thursday's game against the Pelicans.|2026-12-18
+INJURY|Nolan Traore|Brooklyn Nets|Injured|Traore will be re-evaluated in approximately 8-10 weeks due to a right hamstring strain, Mic...|2027-01-27
+INJURY|Kon Knueppel|Charlotte Hornets|Injured|Knueppel (hamstring) remains without a timetable for a return, Owen O'Connor of SI.com reports.|2026-12-18
+INJURY|Leonard Miller|Chicago Bulls|Doubtful|Miller is questionable for Sunday's game against the Rockets due to illness.|2026-12-13
+INJURY|Norman Powell|Chicago Bulls|Injured|Powell (hamstring management) is out for Sunday's game against the Rockets.|2026-12-14
+INJURY|Caleb Wilson|Chicago Bulls|Injured|Wilson (hand) has been dribbling, shooting and doing conditioning work for over a week, thou...|2026-12-21
+INJURY|Craig Porter Jr.|Cleveland Cavaliers|Doubtful|Porter (illness) is questionable for Saturday's game against the Warriors.|2026-12-12
+INJURY|Meleek Thomas|Cleveland Cavaliers|Doubtful|Thomas (illness) is questionable for Saturday's game against the Warriors.|2026-12-12
+INJURY|Norchad Omier|Cleveland Cavaliers|Injured|Omier has agreed to a two-way contract with the Timberwolves, Michael Scotto of HoopsHype.co...|2027-01-13
+INJURY|Nae'Qwan Tomlin|Cleveland Cavaliers|Injured|Tomlin was recently re-evaluated, with imaging revealing no significant improvement in the b...|2026-12-15
+INJURY|Kyrie Irving|Dallas Mavericks|Doubtful|Mavericks head coach Dusty May stated Irving suffered a fractured left thumb in Thursday's 1...|2026-12-14
+INJURY|Dereck Lively II|Dallas Mavericks|Injured|Lively (foot) has progressed to non-contact work in team practices and will be re-evaluated ...|2026-12-22
+INJURY|Tarik Biberovic|Dallas Mavericks|Injured|Biberovic (heel) will remain on the inactive list for Wednesday's game against the Magic.|2026-12-19
+INJURY|Sergio de Larrea|Dallas Mavericks|Injured|De Larrea (knee) is out for Friday's game against the Suns.|2026-12-14
+INJURY|Spencer Jones|Denver Nuggets|Injured|Jones (thumb) is scheduled to visit a specialist next week, per Vic Lombardi of Altitude Spo...|2026-12-17
+INJURY|Paul Reed|Detroit Pistons|Injured|Reed (ankle) has been ruled out for Sunday's game against the Pacers.|2026-12-14
+INJURY|Javonte Green|Detroit Pistons|Injured|Green (groin) is out for Sunday's game in Indiana.|2026-12-14
+INJURY|Jalen Duren|Detroit Pistons|Injured|Duren (ankle) won't play Sunday against the Pacers.|2026-12-13
+INJURY|Cade Cunningham|Detroit Pistons|Injured|Cunningham (knee) will miss at least two more weeks, per Shams Charania of ESPN.|2026-12-27
+INJURY|Taurean Prince|Detroit Pistons|Injured|Prince underwent arthroscopic right knee surgery Nov. 18 and will be re-evaluated in four we...|2026-12-27
+INJURY|De'Anthony Melton|Golden State Warriors|Doubtful|Melton (back) is listed as probable for Saturday's game versus the Cavaliers.|2026-12-12
+INJURY|Draymond Green|Golden State Warriors|Injured|Green (shoulder) is listed as out for Saturday's game in Cleveland.|2026-12-14
+INJURY|Charles Bassey|Golden State Warriors|Doubtful|Bassey is questionable for Saturday's game against the Cavaliers due to left quadriceps sore...|2026-12-12
+INJURY|Moses Moody|Golden State Warriors|Injured|Moody (knee) participated in parts of Wednesday's practice and will continue to increase his...|2027-01-15
+INJURY|Jimmy Butler III|Golden State Warriors|Injured|Butler (knee) has been gradually increasing the intensity of his on-court workouts and could...|2027-01-15
+INJURY|Kristaps Porzingis|Golden State Warriors|Injured|Porzingis announced on his social media that he's stepping away from basketball.|2027-01-02
+INJURY|Quenton Jackson|Indiana Pacers|Injured|Jackson (foot) is expected to miss 10-to-12 weeks, per Dustin Dopirak of The Indianapolis Star.|2027-03-02
+INJURY|Ben Sheppard|Indiana Pacers|Injured|Head coach Rick Carlise confirmed Sheppard will miss "months" after undergoing surgery to re...|2027-01-02
+INJURY|Yanic Konan Niederhauser|LA Clippers|Injured|Niederhauser (toe) has been ruled out for Thursday's game against the Rockets, Tomer Azarly ...|2026-12-13
+INJURY|Bradley Beal|LA Clippers|Injured|Beal (knee) will not be ready for the start of the regular season, NBA writer Justin Russo r...|2026-12-31
+INJURY|Jordan Miller|LA Clippers|Injured|Miller underwent surgery Wednesday to repair a torn left rotator cuff and will be re-evaluat...|2027-03-02
+INJURY|Luka Doncic|Los Angeles Lakers|Doubtful|Doncic (calf) has been ruled out for Thursday's game against the Jazz.|2026-12-14
+INJURY|Ty Jerome|Memphis Grizzlies|Injured|Jerome will miss at least three weeks due to a moderate right hamstring strain, NBA reporter...|2027-01-03
+INJURY|Cameron Boozer|Memphis Grizzlies|Injured|Boozer (ankle) will be re-evaluated in four weeks, Brett Siegel of ClutchPoints.com reports.|2026-12-21
+INJURY|GG Jackson|Memphis Grizzlies|Injured|Jackson underwent a procedure Wednesday to repair a broken fifth metatarsal in his left foot...|2027-01-18
+INJURY|Richie Saunders|Memphis Grizzlies|Injured|Saunders signed a two-way contract with the Grizzlies on Saturday, Shams Charania of ESPN re...|2027-01-18
+INJURY|Pelle Larsson|Miami Heat|Injured|Larsson (ankle) is listed as out for Saturday's game versus the Knicks.|2026-12-14
+INJURY|Gary Trent Jr.|Milwaukee Bucks|Injured|Trent (groin) won't play Saturday against the Grizzlies.|2026-12-14
+INJURY|Kyle Kuzma|Milwaukee Bucks|Injured|Kuzma (adductor) is out for Saturday's game at Memphis.|2026-12-14
+INJURY|Myles Turner|Milwaukee Bucks|Injured|The Bucks announced Monday that Turner sustained a sprained right MCL sprain according to Ma...|2027-01-12
+INJURY|Terrence Shannon Jr.|Minnesota Timberwolves|Doubtful|Shannon (wrist) is listed as questionable for Saturday's game versus Phoenix.|2026-12-12
+INJURY|Joan Beringer|Minnesota Timberwolves|Doubtful|Beringer (knee) is listed as questionable for Saturday's game against the Suns.|2026-12-12
+INJURY|Jaylen Clark|Minnesota Timberwolves|Injured|Clark (hamstring) is listed as questionable for Saturday's game against the Suns, Dane Moore...|2026-12-12
+INJURY|LaMelo Ball|Minnesota Timberwolves|Injured|Ball (ankle) has been cleared for full-contact, 5-on-5 work, but he will remain sidelined fo...|2026-12-14
+INJURY|Donte DiVincenzo|Minnesota Timberwolves|Injured|DiVincenzo (Achilles) was recalled from the G League's Iowa Wolves by Minnesota on Monday.|2027-01-03
+INJURY|Anthony Edwards|Minnesota Timberwolves|Injured|Edwards underwent a successful arthroscopic procedure on his right knee Thursday, the Timber...|2026-12-21
+INJURY|Karlo Matkovic|New Orleans Pelicans|Injured|Matkovic (Achilles) has been ruled out for Thursday's game against the Nets.|2026-12-13
+INJURY|Bennedict Mathurin|New Orleans Pelicans|Injured|Mathurin (foot) is out for Thursday's game against the Nets.|2026-12-13
+INJURY|Miles McBride|New York Knicks|Injured|McBride (groin) is out for Saturday's game against Miami, Stefan Bondy of The New York Post ...|2026-12-14
+INJURY|Jordan Clarkson|New York Knicks|Injured|Clarkson (foot) is out for Saturday's game against Miami, Stefan Bondy of The New York Post ...|2026-12-14
+INJURY|OG Anunoby|New York Knicks|Doubtful|Anunoby (hamstring) is questionable for Saturday's game against the Heat.|2026-12-12
+INJURY|Jaylin Williams|Oklahoma City Thunder|Injured|Williams (back) has been ruled out for Thursday's game against the Suns.|2026-12-13
+INJURY|Jalen Williams|Oklahoma City Thunder|Injured|Williams (ankle) has been ruled out for Monday's game against the Pacers, according to the N...|2027-03-02
+INJURY|Thomas Sorber|Oklahoma City Thunder|Injured|Sorber underwent an arthroscopic knee procedure Tuesday to address inflammation at the patel...|2027-01-31
+INJURY|Cason Wallace|Oklahoma City Thunder|Injured|Wallace underwent surgery Friday to repair a torn labrum in his left shoulder and will be re...|2027-03-02
+INJURY|Chet Holmgren|Oklahoma City Thunder|Injured|Holmgren underwent a biological treatment Friday to address a small patellar tendon tear and...|2027-01-02
+INJURY|Alex Morales|Orlando Magic|Doubtful|Morales is questionable for Saturday's game against the 76ers due to a sprained left thumb.|2026-12-13
+INJURY|Izaiyah Nelson|Orlando Magic|Injured|Nelson recently underwent a second surgery on his left ankle and is without a timetable for ...|2027-01-01
+INJURY|Noah Penda|Orlando Magic|Injured|Penda (hamstring) has been ruled out for Sunday's game at Cleveland.|2026-12-14
+INJURY|Jonathan Isaac|Orlando Magic|Injured|Isaac (knee) has been ruled out for Sunday's game against the Cavaliers.|2026-12-14
+INJURY|Paolo Banchero|Orlando Magic|Injured|Banchero (ankle) is "progressing well" in his recovery and has done some on-court work, thou...|2026-12-14
+INJURY|Dean Wade|Philadelphia 76ers|Injured|Wade (hamstring/illness) won't play in Saturday's game against the Magic, Kyle Neubeck of Al...|2026-12-14
+INJURY|Jaylen Brown|Philadelphia 76ers|Injured|Brown (hamstring) won't play Saturday against the Magic, Kyle Neubeck of AllPHLY.com reports.|2026-12-14
+INJURY|Ariel Hukporti|Philadelphia 76ers|Injured|Hukporti has sustained a season-ending ruptured right Achilles tendon, per Shams Charania of...|2027-10-01
+INJURY|Luke Kennard|Phoenix Suns|Doubtful|Kennard (back) is listed as doubtful for Saturday's game against Minnesota.|2026-12-12
+INJURY|Mark Williams|Phoenix Suns|Injured|Williams underwent surgery Thursday to repair a torn labrum in his left shoulder and will mi...|2027-02-03
+INJURY|Jrue Holiday|Portland Trail Blazers|Injured|Holiday (shoulder) won't play in Saturday's game against the Hawks.|2026-12-15
+INJURY|Damian Lillard|Portland Trail Blazers|Injured|Lillard (calf) is doubtful for Saturday's game against the Hawks.|2026-12-12
+INJURY|Vit Krejci|Portland Trail Blazers|Injured|Krejci underwent surgery on his fractured left ankle Wednesday and will be re-evaluated in e...|2027-01-12
+INJURY|Shaedon Sharpe|Portland Trail Blazers|Injured|Sharpe suffered a torn meniscus in his knee and is expected to miss six months, per Shams Ch...|2027-03-02
+INJURY|Zach LaVine|Sacramento Kings|Injured|LaVine (knee) remains sidelined for at least two more weeks after an MRI revealed patellofem...|2026-12-16
+INJURY|Ben Simmons|Sacramento Kings|Injured|Simmons underwent successful surgery Tuesday to repair a torn right Achilles tendon, James H...|2027-10-01
+INJURY|De'Aaron Fox|San Antonio Spurs|Doubtful|Fox won't return to Friday's NBA Cup game against the Celtics due to a right hamstring injur...|2026-12-13
+INJURY|Luke Kornet|San Antonio Spurs|Injured|Kornet (personal) has been ruled out for Friday's NBA Cup championship game against Boston.|2026-12-13
+INJURY|Tobias Harris|San Antonio Spurs|Injured|Harris (calf) has been ruled out for Friday's game against Boston.|2026-12-13
+INJURY|Keldon Johnson|San Antonio Spurs|Injured|Johnson will miss at least a few weeks due to a right hamstring strain, Shams Charania of ES...|2027-01-01
+INJURY|Jayden Quaintance|San Antonio Spurs|Injured|Quaintance (knee) has been ruled out for Friday's game against the Mavericks.|2026-12-13
+INJURY|Kawhi Leonard|Toronto Raptors|Injured|Leonard (knee) did not practice Saturday, though he participated in individual workouts, Jos...|2026-12-22
+INJURY|Trayce Jackson-Davis|Toronto Raptors|Injured|Jackson-Davis (ankle) will miss at least two weeks, Blake Murphy of Sportsnet.ca reports.|2026-12-22
+INJURY|Svi Mykhailiuk|Utah Jazz|Injured|Mykhailiuk (calf) is listed as questionable for Saturday's game against the Nuggets.|2026-12-12
+INJURY|Jusuf Nurkic|Utah Jazz|Doubtful|Nurkic is questionable for Saturday's game against the Nuggets due to an illness.|2026-12-12
+INJURY|Jaren Jackson Jr.|Utah Jazz|Injured|Jackson (knee) is now participating in portions of practice, according to Ben Anderson of KS...|2026-12-23
+INJURY|Josh Green|Utah Jazz|Injured|Green's sprained right ankle is scheduled for re-evaluation in roughly 10 days, Eric Spyropo...|2026-12-16
+INJURY|Deandre Ayton|Washington Wizards|Doubtful|Ayton (illness) is listed as questionable for Saturday's game versus the Hornets.|2026-12-12
+INJURY|Tristan Vukcevic|Washington Wizards|Injured|Vukcevic (hip) has been ruled out for Thursday's game at Miami.|2026-12-14
+INJURY|Justin Champagnie|Washington Wizards|Injured|Champagnie (foot) is expected to miss several months, per Josh Robbins of The Athletic.|2027-02-25
+INJURY|Jamir Watkins|Washington Wizards|Injured|The Wizards announced Thursday that Watkins has undergone surgery for a torn ACL.|2027-04-02
+MATCH|espn_401910090|NBA Schedule (ESPN)|Dec 13, 2026|01:00 AM KSA|MEM|MIL|Upcoming|vs|ESPN Live Feed / 12/12 - 5:00 PM EST
+MATCH|espn_401910091|NBA Schedule (ESPN)|Dec 13, 2026|03:00 AM KSA|WSH|CHA|Upcoming|vs|ESPN Live Feed / 12/12 - 7:00 PM EST
+MATCH|espn_401910092|NBA Schedule (ESPN)|Dec 13, 2026|03:30 AM KSA|PHI|ORL|Upcoming|vs|ESPN Live Feed / 12/12 - 7:30 PM EST
+MATCH|espn_401910093|NBA Schedule (ESPN)|Dec 13, 2026|04:00 AM KSA|CLE|GS|Upcoming|vs|ESPN Live Feed / 12/12 - 8:00 PM EST
+MATCH|espn_401910094|NBA Schedule (ESPN)|Dec 13, 2026|04:30 AM KSA|MIA|NY|Upcoming|vs|ESPN Live Feed / 12/12 - 8:30 PM EST
+MATCH|espn_401910095|NBA Schedule (ESPN)|Dec 13, 2026|05:00 AM KSA|PHX|MIN|Upcoming|vs|ESPN Live Feed / 12/12 - 9:00 PM EST
+MATCH|espn_401910096|NBA Schedule (ESPN)|Dec 13, 2026|05:30 AM KSA|UTAH|DEN|Upcoming|vs|ESPN Live Feed / 12/12 - 9:30 PM EST
+MATCH|espn_401910097|NBA Schedule (ESPN)|Dec 13, 2026|06:00 AM KSA|POR|ATL|Upcoming|vs|ESPN Live Feed / 12/12 - 10:00 PM EST
+NEWS|Dec 12, 2026 - 11:10 PM KSA|ESPN LIVE|Warriors' Draymond Green to miss 2nd straight game; no setbacks for Moses Moody|Draymond Green will miss a second consecutive game when the Warriors open a five-game road trip against the Cavaliers. Golden State says the forwar...
+NEWS|Dec 12, 2026 - 10:21 PM KSA|ESPN LIVE|Mavs' Kyrie Irving has thumb fracture but won't need surgery|Kyrie Irving is considered day-to-day with a fracture in his left thumb, Mavericks coach Dusty May announced.
+NEWS|Dec 12, 2026 - 09:00 PM KSA|ESPN LIVE|Fantasy basketball adds and NBA bets: Wendell Carter Jr., Dillon Brooks stand out|Jim McCormick breaks down Saturday's NBA slate, highlighting the fantasy streamers to add and bets to make.
+NEWS|Dec 12, 2026 - 07:06 PM KSA|ESPN LIVE|Luka Doncic gifts over 140 espresso machines to Lakers players and staff|The superstar guard was in a gift-giving mood on Friday.
+NEWS|Dec 12, 2026 - 03:34 PM KSA|ESPN LIVE|Wetzel: Betting cases test leagues' fight against corruption|Wetzel says it's troubling that the NBA apparently knew of Jontay Porter's gambling back in 2021.
+NEWS|Dec 12, 2026 - 12:02 PM KSA|ESPN LIVE|San Antonio plays Los Angeles, aims for 6th straight home win|Los Angeles Clippers (5-18, 14th in the Western Conference) vs. San Antonio Spurs (20-5, first in the Western Conference)
+NEWS|Dec 12, 2026 - 10:27 AM KSA|ESPN LIVE|NBA Cup winners, losers, all-tourney team: Tatum, Wemby lead standouts|With the 2026 NBA Cup in the books, Ben Golliver breaks down the best and worst from Year 4.
+NEWS|Dec 12, 2026 - 10:03 AM KSA|ESPN LIVE|Rockets play the Bulls, look for 8th straight win|Houston Rockets (19-5, second in the Western Conference) vs. Chicago Bulls (9-14, 10th in the Eastern Conference)
