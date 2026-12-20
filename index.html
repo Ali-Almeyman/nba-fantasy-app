@@ -711,6 +711,10 @@
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>
         <span data-nav-label="news">الأخبار</span>
       </button>
+      <button onclick="requestTabSwitch('rules')" data-tab="rules" class="nav-btn shrink-0 min-w-[74px] sm:min-w-[86px] px-2.5 py-2 flex flex-col items-center justify-center gap-1 text-[11px] font-semibold whitespace-nowrap snap-center">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        <span data-nav-label="rules">قوانين اللعبة</span>
+      </button>
       <button id="nav-admin-btn" onclick="requestTabSwitch('admin')" data-tab="admin" class="hidden nav-btn shrink-0 min-w-[70px] sm:min-w-[82px] px-2.5 py-2 flex flex-col items-center justify-center gap-1 text-[11px] font-semibold whitespace-nowrap snap-center">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
         <span data-nav-label="admin">الأدمن</span>
@@ -1305,9 +1309,52 @@
       `;
     }
 
+    window.__DISCLAIMER_TAB__ = 'notice';
+
+    window.setDisclaimerTab = function(tab) {
+      window.__DISCLAIMER_TAB__ = tab === 'rules' ? 'rules' : 'notice';
+      renderDisclaimerModalContent();
+    };
+
+    function renderDisclaimerRulesSummaryHTML() {
+      return `
+        <div class="space-y-2.5 text-xs leading-relaxed text-sec">
+          <div class="nba-soft-panel rounded-2xl p-3.5 space-y-1.5">
+            <div class="font-bold text-main flex items-center gap-1.5"><span>🏀</span><span>${t('نظام احتساب النقاط (آخر مباراة فقط)', 'Scoring System (Latest Game Only)')}</span></div>
+            <ul class="space-y-1 list-disc list-inside">
+              <li><strong>${t('النقاط (PTS):', 'Points (PTS):')}</strong> ${t('كل 10 نقاط = +1، وأي باقي فوق العشرات = +1 (1-10 = 1، 11-20 = 2، 21-30 = 3).', 'Every 10 PTS = +1, plus +1 for any remainder (1-10 = 1, 11-20 = 2, 21-30 = 3).')}</li>
+              <li><strong>${t('الريباوند (REB):', 'Rebounds (REB):')}</strong> ${t('1-4 = +1، ومن 5 فأكثر = +1 لكل 5 ريباوند (5-9 = 1، 10-14 = 2).', '1-4 = +1, and 5+ = +1 per 5 REB (5-9 = 1, 10-14 = 2).')}</li>
+              <li><strong>${t('الأسيست (AST):', 'Assists (AST):')}</strong> ${t('1-4 = +1، ومن 5 فأكثر = +2 لكل 5 أسيست (5-9 = 2، 10-14 = 4).', '1-4 = +1, and 5+ = +2 per 5 AST (5-9 = 2, 10-14 = 4).')}</li>
+              <li><strong>${t('البلوك والستيل:', 'Blocks & Steals:')}</strong> ${t('كل BLK = +1 • كل STL = +1.', 'Each BLK = +1 • Each STL = +1.')}</li>
+              <li><strong>${t('البونص:', 'Bonuses:')}</strong> ${t('5+ ثلاثيات = +2 • تقييم المباراة 8.0+/10 = +2.', '5+ 3PM = +2 • Match Rating 8.0+/10 = +2.')}</li>
+              <li>${t('تُعرض نقاط آخر مباراة لعبها اللاعب وتتحدث وتتصفر تلقائياً مع كل مباراة جديدة.', 'Displays each player’s latest game score and resets automatically on their next game.')}</li>
+            </ul>
+          </div>
+
+          <div class="nba-soft-panel rounded-2xl p-3.5 space-y-1.5">
+            <div class="font-bold text-main flex items-center gap-1.5"><span>💰</span><span>${t('التشكيلة، الميزانية، والكابتن', 'Squad, Budget & Captain')}</span></div>
+            <ul class="space-y-1 list-disc list-inside">
+              <li>${t('سقف الميزانية $120.0M لبناء 5 أساسيين (PG, SG, SF, PF, C) + 3 دكة (إلزامي 8 لاعبين قبل التثبيت) + خانة روكي مجانية ($0.0M).', '$120.0M budget for 5 starters (PG, SG, SF, PF, C) + 3 bench (all 8 required to confirm) + free Rookie slot ($0.0M).')}</li>
+              <li>${t('الكابتن (C) = 2x • الاحتياطي (V) يتفعل تلقائياً عند غياب الكابتن • التبديل التلقائي (Auto-Sub) يدخل الدكة مكان الغائب.', 'Captain (C) = 2x • Vice (V) activates if C misses • Auto-Sub replaces injured/0-pt starters from bench.')}</li>
+            </ul>
+          </div>
+
+          <div class="nba-soft-panel rounded-2xl p-3.5 space-y-1.5">
+            <div class="font-bold text-main flex items-center gap-1.5"><span>⏰</span><span>${t('الديدلاين، الانتقالات، والبطاقات', 'Deadline, Transfers & Chips')}</span></div>
+            <ul class="space-y-1 list-disc list-inside">
+              <li>${t('أسبوع NBA من الاثنين للأحد • قفل الديدلاين كل ثلاثاء 02:00 فجراً (KSA) والتعديلات بعده تُحفظ للأسبوع القادم.', 'NBA week runs Mon–Sun • Deadline locks Tue 02:00 AM KSA; edits after lock save for next week.')}</li>
+              <li>${t('الانتقالات مفتوحة قبل تثبيت أول تشكيلة فقط، بعدها انتقال مجاني أسبوعياً (بحد أقصى 2 FT) وأي انتقال إضافي يخصم -50 نقطة.', 'Unlimited transfers only before first full squad lock; then 1 FT/week (max 2 FT), extra transfers cost -50 pts.')}</li>
+              <li>${t('البطاقات: تريبل كابتن 3xC (4 أسابيع) • بوست الدكة BB (أسبوعين) • بطاقة الروكي RK (3 أسابيع) • فري هيت FH (4 أسابيع).', 'Chips: Triple Captain 3xC (4w) • Bench Boost BB (2w) • Rookie Card RK (3w) • Free Hit FH (4w).')}</li>
+            </ul>
+          </div>
+        </div>
+      `;
+    }
+
     function renderDisclaimerModalContent() {
       const box = document.getElementById('disclaimer-modal-content');
       if (!box) return;
+      const activeTab = window.__DISCLAIMER_TAB__ === 'rules' ? 'rules' : 'notice';
       box.innerHTML = `
         <div class="flex items-start justify-between gap-3">
           <div class="space-y-1.5">
@@ -1315,57 +1362,70 @@
               <span class="w-1.5 h-1.5 rounded-full" style="background: var(--positive);"></span>
               ${t('مشروع جامعي • مجاني 100%', 'University Project • 100% Free')}
             </span>
-            <h3 class="text-lg sm:text-xl font-bold text-main">${t('تنبيه هام قبل الاستخدام', 'Important Notice Before Use')}</h3>
+            <h3 class="text-lg sm:text-xl font-bold text-main">${activeTab === 'rules' ? t('📖 قوانين اللعبة باختصار', '📖 Game Rules Summary') : t('تنبيه هام قبل الاستخدام', 'Important Notice Before Use')}</h3>
           </div>
           <button type="button" onclick="acceptDisclaimerModal()" aria-label="${t('إغلاق', 'Close')}" class="w-8 h-8 rounded-xl btn-ghost text-xs font-bold shrink-0">✕</button>
         </div>
 
-        <div class="space-y-2.5 text-xs sm:text-sm leading-relaxed text-sec">
-          <div class="nba-soft-panel rounded-2xl p-3.5 flex items-start gap-2.5">
-            <svg class="w-4 h-4 mt-0.5 shrink-0 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-            <p>${t(
-              'هذا التطبيق هو مشروع جامعي من تطوير فردي (بمساعدة أدوات الذكاء الاصطناعي)، وقد لا يخلو من بعض الأخطاء التقنية البسيطة التي نعمل على تحسينها باستمرار.',
-              'This app is an independently developed university project (built with AI assistance). Minor technical issues may occur and we continuously work to improve it.'
-            )}</p>
-          </div>
-
-          <div class="rounded-2xl p-3.5 flex items-start gap-2.5 border" style="background: var(--warning-soft); border-color: rgba(245, 158, 11, 0.28); color: var(--text-main);">
-            <svg class="w-4 h-4 mt-0.5 shrink-0 text-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            <p class="font-medium">${t(
-              'التطبيق مجاني 100% بالكامل؛ إذا قام أي شخص ببيعه لك أو طلب منك أي مبلغ مالي لاستخدامه، فالرجاء التواصل معي فوراً.',
-              'This app is 100% free. If anyone sells it to you or asks for money to access it, please contact me immediately.'
-            )}</p>
-          </div>
-
-          <div class="nba-soft-panel rounded-2xl p-3.5 flex items-start gap-2.5">
-            <svg class="w-4 h-4 mt-0.5 shrink-0 text-pos" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-            <p>${t(
-              'في حال واجهت أي مشكلة أو خطأ أو كان لديك اقتراح لتطوير التطبيق، يسعدني تواصلك معي مباشرة عبر حساباتي أدناه:',
-              'If you encounter any bug, issue, or have a suggestion to improve the app, feel free to reach out via my accounts below:'
-            )}</p>
-          </div>
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl" style="background: var(--bg-input); border: 1px solid var(--border-subtle);">
+          <button type="button" onclick="setDisclaimerTab('notice')"
+                  class="py-2 px-3 rounded-xl text-xs font-bold transition ${activeTab === 'notice' ? 'btn-primary shadow-sm' : 'text-sec hover:text-main'}">
+            ⚠️ ${t('تنبيه هام', 'Important Notice')}
+          </button>
+          <button type="button" onclick="setDisclaimerTab('rules')"
+                  class="py-2 px-3 rounded-xl text-xs font-bold transition ${activeTab === 'rules' ? 'btn-primary shadow-sm' : 'text-sec hover:text-main'}">
+            📖 ${t('قوانين اللعبة', 'Game Rules')}
+          </button>
         </div>
 
-        <div class="grid grid-cols-3 gap-2 pt-0.5">
-          <a href="https://x.com/RADX_24" target="_blank" rel="noopener noreferrer"
-             class="social-pill-btn rounded-xl py-2.5 px-2 flex flex-col items-center justify-center gap-1 text-center">
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-            <span class="text-[10px] text-muted font-semibold">X</span>
-            <span class="text-[11px] font-bold" dir="ltr">@RADX_24</span>
-          </a>
-          <a href="https://www.tiktok.com/@radx17" target="_blank" rel="noopener noreferrer"
-             class="social-pill-btn rounded-xl py-2.5 px-2 flex flex-col items-center justify-center gap-1 text-center">
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
-            <span class="text-[10px] text-muted font-semibold">TikTok</span>
-            <span class="text-[11px] font-bold" dir="ltr">@radx17</span>
-          </a>
-          <a href="https://www.instagram.com/radx24q/" target="_blank" rel="noopener noreferrer"
-             class="social-pill-btn rounded-xl py-2.5 px-2 flex flex-col items-center justify-center gap-1 text-center">
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
-            <span class="text-[10px] text-muted font-semibold">Instagram</span>
-            <span class="text-[11px] font-bold" dir="ltr">@radx24q</span>
-          </a>
-        </div>
+        ${activeTab === 'rules' ? renderDisclaimerRulesSummaryHTML() : `
+          <div class="space-y-2.5 text-xs sm:text-sm leading-relaxed text-sec">
+            <div class="nba-soft-panel rounded-2xl p-3.5 flex items-start gap-2.5">
+              <svg class="w-4 h-4 mt-0.5 shrink-0 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              <p>${t(
+                'هذا التطبيق هو مشروع جامعي من تطوير فردي (بمساعدة أدوات الذكاء الاصطناعي)، وقد لا يخلو من بعض الأخطاء التقنية البسيطة التي نعمل على تحسينها باستمرار.',
+                'This app is an independently developed university project (built with AI assistance). Minor technical issues may occur and we continuously work to improve it.'
+              )}</p>
+            </div>
+
+            <div class="rounded-2xl p-3.5 flex items-start gap-2.5 border" style="background: var(--warning-soft); border-color: rgba(245, 158, 11, 0.28); color: var(--text-main);">
+              <svg class="w-4 h-4 mt-0.5 shrink-0 text-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <p class="font-medium">${t(
+                'التطبيق مجاني 100% بالكامل؛ إذا قام أي شخص ببيعه لك أو طلب منك أي مبلغ مالي لاستخدامه، فالرجاء التواصل معي فوراً.',
+                'This app is 100% free. If anyone sells it to you or asks for money to access it, please contact me immediately.'
+              )}</p>
+            </div>
+
+            <div class="nba-soft-panel rounded-2xl p-3.5 flex items-start gap-2.5">
+              <svg class="w-4 h-4 mt-0.5 shrink-0 text-pos" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              <p>${t(
+                'في حال واجهت أي مشكلة أو خطأ أو كان لديك اقتراح لتطوير التطبيق، يسعدني تواصلك معي مباشرة عبر حساباتي أدناه:',
+                'If you encounter any bug, issue, or have a suggestion to improve the app, feel free to reach out via my accounts below:'
+              )}</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 pt-0.5">
+            <a href="https://x.com/RADX_24" target="_blank" rel="noopener noreferrer"
+               class="social-pill-btn rounded-xl py-2.5 px-2 flex flex-col items-center justify-center gap-1 text-center">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+              <span class="text-[10px] text-muted font-semibold">X</span>
+              <span class="text-[11px] font-bold" dir="ltr">@RADX_24</span>
+            </a>
+            <a href="https://www.tiktok.com/@radx17" target="_blank" rel="noopener noreferrer"
+               class="social-pill-btn rounded-xl py-2.5 px-2 flex flex-col items-center justify-center gap-1 text-center">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
+              <span class="text-[10px] text-muted font-semibold">TikTok</span>
+              <span class="text-[11px] font-bold" dir="ltr">@radx17</span>
+            </a>
+            <a href="https://www.instagram.com/radx24q/" target="_blank" rel="noopener noreferrer"
+               class="social-pill-btn rounded-xl py-2.5 px-2 flex flex-col items-center justify-center gap-1 text-center">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+              <span class="text-[10px] text-muted font-semibold">Instagram</span>
+              <span class="text-[11px] font-bold" dir="ltr">@radx24q</span>
+            </a>
+          </div>
+        `}
 
         ${isPwaStandalone() ? '' : `
           <div class="pt-0.5">
@@ -1528,6 +1588,7 @@
         trades: t('التريدات', 'Trades'),
         league: t('الدوريات', 'Leagues'),
         news: t('الأخبار', 'News'),
+        rules: t('قوانين اللعبة', 'Rules'),
         admin: t('الأدمن', 'Admin')
       };
       document.querySelectorAll('[data-nav-label]').forEach(el => {
@@ -3664,6 +3725,10 @@
         {
           id: 'news', label: t('الأخبار', 'News'),
           icon: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>'
+        },
+        {
+          id: 'rules', label: t('📖 قوانين اللعبة', '📖 Rules'),
+          icon: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>'
         }
       ];
       if (owner) {
@@ -6066,6 +6131,207 @@
       </div>`;
     }
 
+    function renderRulesTab() {
+      const sections = [
+        {
+          badge: t('أ • احتساب النقاط', 'A • Scoring'),
+          icon: '🏀',
+          title: t('نظام احتساب النقاط (Scoring System)', 'Scoring System'),
+          accent: 'var(--accent)',
+          items: [
+            {
+              label: t('النقاط (PTS)', 'Points (PTS)'),
+              desc: t('كل 10 نقاط في المباراة = +1 نقطة فانتازي، وأي كسر/باقي فوق العشرات يحسب +1 إضافية (مثال: 1–10 = 1 نقطة، 11–20 = 2 نقطة، 21–30 = 3 نقاط، وهكذا).', 'Every 10 game points = +1 fantasy pt, plus +1 for any remainder above tens (e.g., 1–10 = 1 pt, 11–20 = 2 pts, 21–30 = 3 pts, etc.).')
+            },
+            {
+              label: t('الريباوند (REB)', 'Rebounds (REB)'),
+              desc: t('من 1 إلى 4 ريباوند = +1 نقطة، ومن 5 فأكثر = +1 نقطة لكل 5 ريباوند (5–9 = 1، 10–14 = 2، 15–19 = 3).', '1–4 rebounds = +1 pt; 5+ = +1 pt per 5 rebounds (5–9 = 1, 10–14 = 2, 15–19 = 3).')
+            },
+            {
+              label: t('الأسيست (AST)', 'Assists (AST)'),
+              desc: t('من 1 إلى 4 أسيست = +1 نقطة، ومن 5 فأكثر = +2 نقطة لكل 5 أسيست (5–9 = 2، 10–14 = 4، 15–19 = 6).', '1–4 assists = +1 pt; 5+ = +2 pts per 5 assists (5–9 = 2, 10–14 = 4, 15–19 = 6).')
+            },
+            {
+              label: t('البلوكات والستيلز (BLK / STL)', 'Blocks & Steals (BLK / STL)'),
+              desc: t('كل بلوك (BLK) = +1 نقطة فانتازي • كل ستيل / قطع كرة (STL) = +1 نقطة فانتازي.', 'Each Block (BLK) = +1 fantasy pt • Each Steal (STL) = +1 fantasy pt.')
+            },
+            {
+              label: t('بونص الثلاثيات (3PM Bonus)', '3-Pointers Bonus (3PM)'),
+              desc: t('تسجيل 5 ثلاثيات فأكثر في المباراة = +2 نقطة بونص.', 'Making 5+ three-pointers in a game = +2 bonus pts.')
+            },
+            {
+              label: t('بونص تقييم المباراة (Match Rating)', 'Match Rating Bonus'),
+              desc: t('الحصول على تقييم 8.0/10 فأعلى في المباراة (بحسب معادلة Hollinger GmSc) = +2 نقطة بونص.', 'Earning a Match Rating of 8.0/10 or higher (Hollinger GmSc formula) = +2 bonus pts.')
+            },
+            {
+              label: t('تحديث نقاط المباريات', 'Latest Game Reset'),
+              desc: t('النقاط الظاهرة على كل لاعب تمثل نقاط آخر مباراة لعبها، وتتحدث وتتصفر تلقائياً مع كل مباراة جديدة يلعبها.', 'Points shown on each player reflect their latest game only and automatically reset and update with every new game played.')
+            }
+          ]
+        },
+        {
+          badge: t('ب • التشكيلة والميزانية', 'B • Squad & Budget'),
+          icon: '💰',
+          title: t('التشكيلة والميزانية (Squad & Budget)', 'Squad & Budget'),
+          accent: 'var(--positive)',
+          items: [
+            {
+              label: t('سقف الميزانية', 'Budget Cap'),
+              desc: t('ميزانيتك $120.0M لبناء تشكيلتك الكاملة.', 'You have a $120.0M salary cap to build your full squad.')
+            },
+            {
+              label: t('التشكيلة الإلزامية (8 لاعبين)', 'Mandatory 8-Player Squad'),
+              desc: t('5 لاعبين أساسيين (PG, SG, SF, PF, C) + 3 لاعبين دكة (من أي مركز). لا يمكن تثبيت وحفظ التشكيلة إلا بعد إكمال الـ 8 لاعبين بالكامل.', '5 starters (PG, SG, SF, PF, C) + 3 bench players (any position). You must fill all 8 slots before confirming and saving your squad.')
+            },
+            {
+              label: t('خانة الروكي المجانية ($0.0M)', 'Free Rookie Slot ($0.0M)'),
+              desc: t('خانة إضافية مجانية للاعب من روكيز 2026-27 (تعمل عند تفعيل بطاقة الروكي)، بنظام تدوير الـ 10 روكيز (لا يتكرر نفس الروكي حتى تستخدم الـ 10).', 'An extra free slot for a 2026-27 NBA Rookie (scores when Rookie Card is active), using a 10-rookie rotation (each rookie can only be reused after all 10 are used).')
+            },
+            {
+              label: t('حماية سعر الشراء', 'Purchase Price Protection'),
+              desc: t('إذا ارتفع سعر لاعب بعد شرائك له، تبقى ميزانيتك محمية بسعر شرائك الأصلي.', 'If a player’s market price rises after you sign them, your budget stays protected at your original purchase price.')
+            }
+          ]
+        },
+        {
+          badge: t('ج • الكابتن والتبديل', 'C • Captain & Auto-Sub'),
+          icon: '👑',
+          title: t('الكابتن، الاحتياطي، والتبديل التلقائي', 'Captain, Vice & Auto-Sub'),
+          accent: '#F59E0B',
+          items: [
+            {
+              label: t('الكابتن (C • 2x)', 'Captain (C • 2x)'),
+              desc: t('تضاعف نقاط الكابتن (2x) في كل مباراة (أو 3x عند تفعيل تريبل كابتن).', 'Captain points are doubled (2x) — or tripled (3x) with Triple Captain.')
+            },
+            {
+              label: t('الكابتن الاحتياطي (V)', 'Vice-Captain (V)'),
+              desc: t('تتفعل مضاعفته (2x) تلقائياً في حال لم يشارك الكابتن الأساسي أو كان مصاباً (0 نقاط).', 'Automatically inherits the 2x multiplier if your Captain does not play or is injured (0 pts).')
+            },
+            {
+              label: t('التبديل التلقائي من الدكة (Auto-Sub)', 'Automatic Bench Substitution'),
+              desc: t('إذا لم يشارك أي لاعب أساسي أو كان مصاباً (0 نقاط)، يدخل مكانه تلقائياً أول لاعب جاهز وشارك من الدكة.', 'If any starter misses a game or is injured (0 pts), the first fit playing bench player automatically subs in.')
+            }
+          ]
+        },
+        {
+          badge: t('د • الديدلاين والقفل', 'D • Deadline & Lock'),
+          icon: '⏰',
+          title: t('الديدلاين، قفل الأسبوع، وتحضير الأسبوع القادم', 'Deadline & Weekly Lock'),
+          accent: 'var(--nba-red)',
+          items: [
+            {
+              label: t('أسبوع الـ NBA الرسمي', 'Official NBA Week'),
+              desc: t('يمتد أسبوع الـ NBA الرسمي من يوم الاثنين إلى يوم الأحد.', 'Each official NBA gameweek runs from Monday to Sunday.')
+            },
+            {
+              label: t('موعد قفل الديدلاين', 'Weekly Deadline Lock'),
+              desc: t('يُقفل الديدلاين كل يوم ثلاثاء الساعة 02:00 فجراً بتوقيت السعودية (KSA).', 'Deadline locks every Tuesday at 02:00 AM Saudi Time (KSA).')
+            },
+            {
+              label: t('التجميد وتحضير الأسبوع القادم', 'Freeze & Next Week Prep'),
+              desc: t('بعد قفل الديدلاين: تتجمد نقاط وتشكيلة وكابتن وبطاقات الأسبوع الحالي حفاظاً على العدالة، وأي تعديل أو انتقال أو تغيير كابتن أو تفعيل بطاقة تقوم به يُحفظ تلقائياً في «تحضير الأسبوع القادم».', 'After deadline lock, current week scores, lineup, captains, and chips freeze for fairness. Any transfer, captain change, or chip activation automatically saves to "Prep Next Week".')
+            }
+          ]
+        },
+        {
+          badge: t('هـ • الانتقالات', 'E • Transfers'),
+          icon: '🔄',
+          title: t('الانتقالات والخصم (Transfers & Penalties)', 'Transfers & Penalties'),
+          accent: '#38BDF8',
+          items: [
+            {
+              label: t('قبل تثبيت أول تشكيلة', 'Before First Squad Confirmation'),
+              desc: t('الانتقالات مجانية وغير محدودة قبل تثبيت أول تشكيلة كاملة (الـ 8 لاعبين) فقط.', 'Transfers are free and unlimited ONLY before confirming your first full 8-player squad.')
+            },
+            {
+              label: t('رصيد الانتقالات المجانية (FT)', 'Weekly Free Transfers (FT)'),
+              desc: t('بعد تثبيت التشكيلة الأولى: تحصل على انتقال مجاني كل أسبوع (يتراكم بحد أقصى انتقالين مجانيين 2 FT).', 'After confirming your initial squad, you receive 1 Free Transfer per week (rolls over up to a max of 2 FT).')
+            },
+            {
+              label: t('خصم الانتقالات الإضافية (-50 PTS)', 'Extra Transfer Penalty (-50 PTS)'),
+              desc: t('أي انتقال إضافي فوق رصيدك المجاني يخصم -50 نقطة من مجموعك.', 'Each extra transfer beyond your free allowance deducts -50 points from your total score.')
+            }
+          ]
+        },
+        {
+          badge: t('و • البطاقات والأسعار', 'F • Chips & Prices'),
+          icon: '🃏',
+          title: t('البطاقات الخاصة وفترة الانتظار', 'Chips, Cooldowns & Dynamic Prices'),
+          accent: '#A855F7',
+          items: [
+            {
+              label: t('تريبل كابتن (Triple Captain - 3xC)', 'Triple Captain (3xC)'),
+              desc: t('يضرب نقاط الكابتن ×3 بدلاً من ×2 • فترة الانتظار: 4 أسابيع.', 'Multiplies Captain points by 3x instead of 2x • Cooldown: 4 weeks.')
+            },
+            {
+              label: t('بوست الدكة (Bench Boost - BB)', 'Bench Boost (BB)'),
+              desc: t('تُحتسب نقاط لاعبي الدكة الـ 3 مع الأساسيين • فترة الانتظار: أسبوعين.', 'Counts all 3 bench players’ points alongside your starters • Cooldown: 2 weeks.')
+            },
+            {
+              label: t('بطاقة الروكي (Rookie Card - RK)', 'Rookie Card (RK)'),
+              desc: t('تفعّل احتساب نقاط خانة الروكي المجانية • فترة الانتظار: 3 أسابيع.', 'Activates scoring for your free Rookie slot • Cooldown: 3 weeks.')
+            },
+            {
+              label: t('فري هيت (Free Hit - FH)', 'Free Hit (FH)'),
+              desc: t('انتقالات مجانية غير محدودة بدون خصم لأسبوع واحد • فترة الانتظار: 4 أسابيع.', 'Unlimited free transfers with zero point penalty for one gameweek • Cooldown: 4 weeks.')
+            },
+            {
+              label: t('محرك الأسعار الديناميكية (±$0.5M)', 'Dynamic Price Engine (±$0.5M)'),
+              desc: t('تتغير أسعار اللاعبين بمقدار ±$0.5M مع نهاية كل أسبوع حسب الأداء ونسبة الإقبال في الانتقالات.', 'Player prices rise or fall by ±$0.5M at the end of each week based on performance and transfer demand.')
+            }
+          ]
+        }
+      ];
+
+      return `
+        <div class="space-y-4">
+          <div class="nba-surface rounded-3xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+            <div class="space-y-1.5">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold" style="background: var(--accent-soft); color: var(--accent);">
+                📖 ${t('الدليل الرسمي • NBA Fantasy 2026-27', 'Official Rulebook • NBA Fantasy 2026-27')}
+              </span>
+              <h1 class="text-xl sm:text-2xl font-extrabold text-main">${t('قوانين لعبة NBA Fantasy', 'NBA Fantasy Game Rules')}</h1>
+              <p class="text-xs sm:text-sm text-sec max-w-2xl">
+                ${t(
+                  'كل ما تحتاج معرفته حول احتساب النقاط، بناء التشكيلة، الكابتن، الديدلاين، الانتقالات، والبطاقات الخاصة.',
+                  'Everything you need to know about scoring, squad building, captains, weekly deadlines, transfers, and chips.'
+                )}
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="requestTabSwitch('squad')" class="px-4 py-2.5 rounded-xl btn-primary font-bold text-xs sm:text-sm">
+                🏀 ${t('العودة لتشكيلتي', 'Back to My Squad')}
+              </button>
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-4">
+            ${sections.map(sec => `
+              <section class="nba-surface rounded-3xl p-4 sm:p-5 space-y-3.5 flex flex-col">
+                <div class="flex items-start justify-between gap-3 border-b border-[var(--border-subtle)] pb-3">
+                  <div class="space-y-1">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold" style="background: var(--bg-input); color: ${sec.accent}; border: 1px solid var(--border-subtle);">
+                      ${sec.badge}
+                    </span>
+                    <h2 class="text-base sm:text-lg font-bold text-main">${sec.title}</h2>
+                  </div>
+                  <span class="w-10 h-10 rounded-2xl nba-soft-panel flex items-center justify-center text-xl shrink-0">${sec.icon}</span>
+                </div>
+                <div class="space-y-2.5 flex-1">
+                  ${sec.items.map(it => `
+                    <div class="nba-soft-panel rounded-2xl p-3 space-y-1">
+                      <div class="text-xs sm:text-sm font-bold text-main">${it.label}</div>
+                      <p class="text-xs text-sec leading-relaxed">${it.desc}</p>
+                    </div>
+                  `).join('')}
+                </div>
+              </section>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
     function renderAdminTab() {
       if (!isOwnerAdmin()) {
         return `<div class="nba-surface rounded-3xl p-8 text-center space-y-3"><h2 class="text-lg font-bold text-err">${t('هذه الصفحة محصورة لمالك الدوري فقط', 'Restricted to League Owner Only')}</h2><button onclick="requestTabSwitch('squad')" class="px-5 py-2.5 rounded-xl btn-primary font-bold text-xs">${t('العودة لتشكيلتي', 'Back to My Squad')}</button></div>`;
@@ -6339,11 +6605,13 @@
       else if (appState.activeTab === 'trades') root.innerHTML = renderTradesTab();
       else if (appState.activeTab === 'league') root.innerHTML = renderLeagueTab();
       else if (appState.activeTab === 'news') root.innerHTML = renderNewsTab();
+      else if (appState.activeTab === 'rules') root.innerHTML = renderRulesTab();
       else if (appState.activeTab === 'admin') root.innerHTML = renderAdminTab();
       updateCountdown();
     }
 
-    window.openDisclaimerModal = function() {
+    window.openDisclaimerModal = function(tab = 'notice') {
+      window.__DISCLAIMER_TAB__ = tab === 'rules' ? 'rules' : 'notice';
       renderDisclaimerModalContent();
       document.getElementById('disclaimer-modal')?.classList.remove('hidden');
     };
