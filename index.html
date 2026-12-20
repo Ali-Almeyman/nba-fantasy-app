@@ -429,13 +429,25 @@
     .fpl-player-token.is-swap-selected .fpl-clean-plate { box-shadow: 0 0 0 2.5px #F59E0B; }
     #drag-ghost-el { position: fixed; z-index: 200; pointer-events: none; transform: translate(-50%, -55%) scale(1.06); opacity: 0.95; }
 
-    /* شريط التنقل السفلي للجوال (عائم وناعم مع تمرير أفقي بدون تكدّس) */
+    /* شريط التنقل السفلي للجوال (عائم وناعم مع تمرير أفقي بدون تكدّس + حماية فوق أي شارة خارجية) */
     .mobile-dock {
       background: var(--bg-header);
       backdrop-filter: blur(22px) saturate(160%);
       -webkit-backdrop-filter: blur(22px) saturate(160%);
       border-top: 1px solid var(--border-subtle);
-      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-bottom: max(env(safe-area-inset-bottom, 0px), 10px);
+      z-index: 9999 !important;
+    }
+    /* إخفاء أي شارة استضافة خارجية عائمة (مثل Powered by Netlify) دون التأثير على التطبيق */
+    [class*="netlify"],
+    [id*="netlify"],
+    iframe[src*="netlify"],
+    a[href*="netlify.com"][style*="position: fixed"],
+    a[href*="netlify.app"][style*="position: fixed"] {
+      display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+      z-index: -1 !important;
     }
     .nav-btn {
       color: var(--text-muted);
@@ -663,8 +675,13 @@
     <div id="pwa-install-modal-content" class="nba-surface rounded-3xl w-full max-w-md max-h-[92vh] overflow-y-auto custom-scroll p-5 sm:p-6 space-y-4"></div>
   </div>
 
+  <!-- نافذة تعيين الكابتن والكابتن الاحتياطي السريعة -->
+  <div id="captain-picker-modal" onclick="if(event.target===this) closeCaptainModal()" class="hidden fixed inset-0 z-[137] modal-backdrop flex items-center justify-center p-3 sm:p-4">
+    <div id="captain-picker-modal-content" class="nba-surface rounded-3xl w-full max-w-md max-h-[92vh] overflow-y-auto custom-scroll p-5 sm:p-6 space-y-4"></div>
+  </div>
+
   <!-- الشريط السفلي للتنقل على الجوال والتابلت (يدعم التمرير الأفقي الناعم لجميع التبويبات) -->
-  <nav id="bottom-nav" class="hidden lg:hidden fixed bottom-0 left-0 right-0 z-[80] mobile-dock">
+  <nav id="bottom-nav" class="hidden lg:hidden fixed bottom-0 left-0 right-0 z-[9999] mobile-dock">
     <div id="bottom-nav-grid" class="max-w-5xl mx-auto flex items-center gap-1 px-2 py-1.5 overflow-x-auto no-scrollbar snap-x">
       <button onclick="requestTabSwitch('squad')" data-tab="squad" class="nav-btn active shrink-0 min-w-[70px] sm:min-w-[82px] px-2.5 py-2 flex flex-col items-center justify-center gap-1 text-[11px] font-semibold whitespace-nowrap snap-center">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/><circle cx="12" cy="12" r="3"/></svg>
@@ -1545,6 +1562,7 @@
       renderSupportModalContent();
       renderDisclaimerModalContent();
       renderPwaInstallModalContent();
+      if (typeof renderCaptainModalContent === 'function') renderCaptainModalContent();
       renderUnsavedModalContent();
       renderProfileModalContent();
     }
@@ -4175,11 +4193,11 @@
         : '';
 
       const capBadge = isOrigCap
-        ? `<span class="absolute -top-1 -left-1 z-20 px-1.5 py-0.5 rounded-full ${lineup.activeChip === 'tc' ? 'bg-amber-400 text-slate-950' : 'bg-[#1D428A] text-white'} border-2 border-white text-[10px] font-bold shadow">${lineup.activeChip === 'tc' ? '3xC' : 'C'}</span>`
+        ? `<span class="absolute -top-1.5 -left-1.5 z-20 min-w-[22px] h-[22px] px-1.5 rounded-full border-2 border-white text-[10px] font-extrabold flex items-center justify-center shadow-md" style="background: linear-gradient(135deg, #FBBF24 0%, #D97706 100%); color: #0B1020;">${lineup.activeChip === 'tc' ? '3xC' : 'C'}</span>`
         : isVice
-        ? `<span class="absolute -top-1 -left-1 z-20 px-1.5 py-0.5 rounded-full ${scoreEval.viceActivated ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-white'} border-2 border-white text-[10px] font-bold shadow">${scoreEval.viceActivated ? '2xV' : 'V'}</span>`
+        ? `<span class="absolute -top-1.5 -left-1.5 z-20 min-w-[22px] h-[22px] px-1.5 rounded-full border-2 border-white text-[10px] font-extrabold flex items-center justify-center shadow-md" style="${scoreEval.viceActivated ? 'background: linear-gradient(135deg, #FBBF24 0%, #D97706 100%); color: #0B1020;' : 'background: linear-gradient(135deg, #38BDF8 0%, #1D428A 100%); color: #FFFFFF;'}">${scoreEval.viceActivated ? '2xV' : 'V'}</span>`
         : isAutoSub
-        ? `<span class="absolute -top-1 -left-1 z-20 px-1.5 py-0.5 rounded-full bg-emerald-600 text-white border border-white text-[9px] font-bold shadow">SUB</span>`
+        ? `<span class="absolute -top-1.5 -left-1.5 z-20 px-1.5 py-0.5 rounded-full bg-emerald-600 text-white border border-white text-[9px] font-bold shadow">SUB</span>`
         : '';
 
       const shortName = getPlayerShortName(p.name, p.team);
@@ -4386,7 +4404,13 @@
                   </button>
                 ` : ''}
               </div>
-              <div class="flex flex-wrap items-center gap-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="openCaptainModal()"
+                        class="px-3 py-1.5 rounded-xl font-extrabold text-[11px] sm:text-xs inline-flex items-center gap-1.5 shadow-sm transition hover:brightness-110 active:scale-[0.98]"
+                        style="background: linear-gradient(135deg, #FBBF24 0%, #D97706 100%); color: #0B1020;">
+                  <span>👑</span>
+                  <span>${t('تعيين الكابتن والاحتياطي', 'Set Captain / Vice')}</span>
+                </button>
                 <button onclick="setPitchTheme('fpl')" class="px-2.5 py-1 rounded-lg font-semibold ${appState.pitchTheme === 'fpl' ? 'btn-primary' : 'btn-ghost'}">${t('أخضر FPL', 'FPL Green')}</button>
                 <button onclick="setPitchTheme('hardwood')" class="px-2.5 py-1 rounded-lg font-semibold ${appState.pitchTheme === 'hardwood' ? 'btn-primary' : 'btn-ghost'}">${t('باركيه NBA', 'NBA Hardwood')}</button>
                 <button onclick="setPitchTheme('city')" class="px-2.5 py-1 rounded-lg font-semibold ${appState.pitchTheme === 'city' ? 'btn-primary' : 'btn-ghost'}">NBA Cup</button>
@@ -4866,18 +4890,26 @@
               ? `<div class="p-3 rounded-xl text-xs font-bold text-center" style="background:var(--danger-soft);color:var(--danger);">${t('استخدمت هذا الروكي مسبقاً في الخانة المجانية — يمكنك شراؤه بالميزانية في الخانات العادية.', 'You already used this rookie in the free slot — you can still buy them in regular slots.')}</div>`
               : `<button onclick="assignPlayerToSlot('${p.id}', '${ctx.slotType}', ${ctx.slotIndex})" class="w-full py-3 rounded-xl btn-primary font-bold text-sm">${t(`إضافة ${p.name} إلى التشكيلة`, `Add ${p.name} to Squad`)}</button>`
             ) : `
+              ${ctx.slotType === 'starter' ? `
+                <div class="grid grid-cols-2 gap-2">
+                  <button onclick="setCaptain('${p.id}')" class="py-3 rounded-xl font-extrabold text-xs shadow-sm transition hover:brightness-110 flex items-center justify-center gap-1.5"
+                          style="${appState.draftLineup.captainId === p.id ? 'background: linear-gradient(135deg, #FBBF24 0%, #D97706 100%); color: #0B1020; box-shadow: 0 0 0 2px #FFF;' : 'background: linear-gradient(135deg, #F59E0B 0%, #B45309 100%); color: #0B1020;'}">
+                    <span>👑</span>
+                    <span>${t('تعيين كابتن (C 2x)', 'Make Captain (C 2x)')}</span>
+                  </button>
+                  <button onclick="setViceCaptain('${p.id}')" class="py-3 rounded-xl font-extrabold text-xs shadow-sm transition hover:brightness-110 flex items-center justify-center gap-1.5"
+                          style="${appState.draftLineup.viceCaptainId === p.id ? 'background: linear-gradient(135deg, #38BDF8 0%, #1D428A 100%); color: #FFFFFF; box-shadow: 0 0 0 2px #FFF;' : 'background: linear-gradient(135deg, #2563EB 0%, #1E3A8A 100%); color: #FFFFFF;'}">
+                    <span>🛡️</span>
+                    <span>${t('تعيين كابتن احتياطي (V)', 'Make Vice-Captain (V)')}</span>
+                  </button>
+                </div>
+              ` : ''}
               <div class="grid grid-cols-2 gap-2">
                 ${ctx.slotType !== 'rookie'
                   ? `<button onclick="beginTapSwap('${ctx.slotType}', ${ctx.slotIndex})" class="py-2.5 rounded-xl btn-primary font-bold text-xs">${t('تبديل داخلي بالتشكيلة', 'Swap Inside Squad')}</button>`
                   : `<button onclick="closePlayerDetailModal(); requestTabSwitch('transfers'); openPlayerPicker('rookie', 0);" class="py-2.5 rounded-xl btn-primary font-bold text-xs">${t('تغيير الروكي', 'Change Rookie')}</button>`}
                 <button onclick="closePlayerDetailModal(); requestTabSwitch('transfers'); openPlayerPicker('${ctx.slotType}', ${ctx.slotIndex});" class="py-2.5 rounded-xl btn-ghost font-bold text-xs">${t('بيع وشراء بديل', 'Transfer Out / Replace')}</button>
               </div>
-              ${ctx.slotType === 'starter' ? `
-                <div class="grid grid-cols-2 gap-2">
-                  <button onclick="setCaptain('${p.id}')" class="py-2.5 rounded-xl btn-accent font-bold text-xs">${t('تعيين كابتن (C)', 'Make Captain (C)')}</button>
-                  <button onclick="setViceCaptain('${p.id}')" class="py-2.5 rounded-xl btn-ghost font-bold text-xs">${t('تعيين نائب كابتن (V)', 'Make Vice-Captain (V)')}</button>
-                </div>
-              ` : ''}
             `}
           </div>
         </div>
@@ -4932,22 +4964,187 @@
       renderAll();
     };
 
+    function ensureCaptainAndViceAssigned(l) {
+      if (!l || !Array.isArray(l.starters)) return;
+      const validStarters = l.starters.map(getPlayer).filter(Boolean);
+      if (!validStarters.length) return;
+      const starterIds = new Set(validStarters.map(p => p.id));
+      const byPriceDesc = [...validStarters].sort((a, b) => (b.price - a.price) || (b.pts - a.pts));
+
+      if (!l.captainId || !starterIds.has(l.captainId)) {
+        l.captainId = byPriceDesc[0].id;
+      }
+      if (!l.viceCaptainId || !starterIds.has(l.viceCaptainId) || l.viceCaptainId === l.captainId) {
+        const nextBest = byPriceDesc.find(p => p.id !== l.captainId);
+        l.viceCaptainId = nextBest ? nextBest.id : null;
+      }
+    }
+
+    function renderCaptainModalContent() {
+      const box = document.getElementById('captain-picker-modal-content');
+      if (!box) return;
+      const l = appState.draftLineup;
+      const locked = isCurrentWeekLocked();
+      const w = leagueConfig.weekInfo;
+      const starters = (l.starters || [null, null, null, null, null]).map((pid, idx) => ({
+        pid,
+        pos: POSITIONS[idx],
+        player: getPlayer(pid)
+      }));
+      const filledStarters = starters.filter(s => s.player);
+
+      box.innerHTML = `
+        <div class="flex items-start justify-between gap-3">
+          <div class="space-y-1">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold" style="background: rgba(245, 158, 11, 0.18); color: #F59E0B;">
+              👑 ${t('مضاعفة النقاط • 2x / 3x', 'Points Multiplier • 2x / 3x')}
+            </span>
+            <h3 class="text-base sm:text-lg font-bold text-main">${t('تعيين الكابتن والاحتياطي', 'Set Captain & Vice-Captain')}</h3>
+          </div>
+          <button type="button" onclick="closeCaptainModal()" aria-label="${t('إغلاق', 'Close')}" class="w-8 h-8 rounded-xl btn-ghost text-xs font-bold shrink-0">✕</button>
+        </div>
+
+        ${locked ? `
+          <div class="rounded-2xl p-3 text-xs leading-relaxed border" style="background: var(--accent-soft); border-color: var(--accent-border); color: var(--text-main);">
+            <strong>${t(`الأسبوع ${w.weekNumber} مقفل حالياً:`, `Week ${w.weekNumber} is currently locked:`)}</strong>
+            ${t(`سيتم تعيين الكابتن والاحتياطي تلقائياً لتشكيلة الأسبوع القادم (الأسبوع ${w.nextWeekNumber}).`, `Your Captain & Vice-Captain will be automatically assigned for next week (Week ${w.nextWeekNumber}).`)}
+          </div>
+        ` : ''}
+
+        ${filledStarters.length === 0 ? `
+          <div class="nba-soft-panel rounded-2xl p-4 text-center text-xs text-sec space-y-2">
+            <p>${t('اختر لاعبيك الأساسيين الـ 5 أولاً لتتمكن من تعيين الكابتن والاحتياطي.', 'Pick your 5 starters first to assign your Captain and Vice-Captain.')}</p>
+            <button type="button" onclick="closeCaptainModal(); requestTabSwitch('transfers');" class="px-4 py-2 rounded-xl btn-primary font-bold text-xs">${t('الذهاب للانتقالات', 'Go to Transfers')}</button>
+          </div>
+        ` : `
+          <div class="space-y-2">
+            ${starters.map(s => {
+              if (!s.player) {
+                return `
+                  <div class="nba-soft-panel rounded-2xl p-3 flex items-center justify-between gap-2 opacity-60">
+                    <div class="text-xs font-semibold text-sec">${s.pos} — ${t('خانة أساسية فارغة', 'Empty Starter Slot')}</div>
+                  </div>
+                `;
+              }
+              const p = s.player;
+              const isCap = l.captainId === p.id;
+              const isVice = l.viceCaptainId === p.id;
+              return `
+                <div class="nba-soft-panel rounded-2xl p-3 flex items-center justify-between gap-2.5 ${isCap ? 'ring-2 ring-amber-400' : isVice ? 'ring-2 ring-sky-400' : ''}">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    ${renderPlayerPhotoHTML(p, 'w-10 h-10 shrink-0', isCap ? 'border-amber-400' : isVice ? 'border-sky-400' : 'border-white/30')}
+                    <div class="min-w-0">
+                      <div class="text-xs sm:text-sm font-bold text-main truncate">${escapeHtml(p.name)}</div>
+                      <div class="text-[10px] text-sec tabular">${s.pos} • ${p.team} • $${p.price.toFixed(1)}M • ${p.pts} PTS</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="quickAssignCaptain('${p.id}', 'c')"
+                            class="px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold whitespace-nowrap transition active:scale-95"
+                            style="${isCap ? 'background: linear-gradient(135deg, #FBBF24 0%, #D97706 100%); color: #0B1020;' : 'background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border-subtle);'}">
+                      ${t('كابتن (C 2x)', 'Captain (C 2x)')}
+                    </button>
+                    <button type="button" onclick="quickAssignCaptain('${p.id}', 'v')"
+                            class="px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold whitespace-nowrap transition active:scale-95"
+                            style="${isVice ? 'background: linear-gradient(135deg, #38BDF8 0%, #1D428A 100%); color: #FFFFFF;' : 'background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border-subtle);'}">
+                      ${t('احتياطي (V)', 'Vice (V)')}
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `}
+
+        <button type="button" onclick="closeCaptainModal()" class="w-full py-2.5 rounded-xl btn-primary font-bold text-xs sm:text-sm">
+          ${t('تم • إغلاق', 'Done • Close')}
+        </button>
+      `;
+    }
+
+    window.openCaptainModal = function() {
+      renderCaptainModalContent();
+      document.getElementById('captain-picker-modal')?.classList.remove('hidden');
+    };
+
+    window.closeCaptainModal = function() {
+      document.getElementById('captain-picker-modal')?.classList.add('hidden');
+    };
+
+    window.quickAssignCaptain = function(pid, role) {
+      const l = appState.draftLineup;
+      const p = getPlayer(pid);
+      if (!p || !l.starters.includes(pid)) return;
+      const locked = isCurrentWeekLocked();
+
+      if (role === 'c') {
+        const prevCap = l.captainId;
+        l.captainId = pid;
+        if (l.viceCaptainId === pid) {
+          l.viceCaptainId = (prevCap && prevCap !== pid && l.starters.includes(prevCap)) ? prevCap : null;
+        }
+      } else {
+        const prevVice = l.viceCaptainId;
+        l.viceCaptainId = pid;
+        if (l.captainId === pid) {
+          l.captainId = (prevVice && prevVice !== pid && l.starters.includes(prevVice)) ? prevVice : null;
+        }
+      }
+      ensureCaptainAndViceAssigned(l);
+
+      // إذا كانت التشكيلة مكتملة ولا توجد انتقالات معلقة، احفظ اختيار الكابتن/الاحتياطي فوراً
+      const filledStarters = (l.starters || []).filter(id => Boolean(id && getPlayer(id))).length;
+      const filledBench = (l.bench || []).filter(id => Boolean(id && getPlayer(id))).length;
+      const ti = getTransferImpact(l, appState.confirmedLineup);
+      const canInstantSave = Boolean(appState.confirmedLineup.initialSquadConfirmed) && filledStarters === 5 && filledBench === 3 && ti.changes === 0;
+
+      if (canInstantSave) {
+        appState.confirmedLineup.captainId = l.captainId;
+        appState.confirmedLineup.viceCaptainId = l.viceCaptainId;
+        if (!locked) {
+          appState.confirmedLineup.lockedWeekSnapshot = createLockedSnap(appState.confirmedLineup, leagueConfig.weekInfo.weekNumber);
+        } else {
+          appState.squadViewMode = 'next';
+        }
+        appState.confirmedLineup.roundPoints = evaluateLineupScore(getInspectableLineup(appState.confirmedLineup)).total;
+        l.roundPoints = appState.confirmedLineup.roundPoints;
+        appState.hasUnsavedChanges = false;
+        saveCurrentAccountToStorage();
+        if (fbDb && appState.uid && appState.authMode === 'firebase') {
+          syncManagerToFirestore(true);
+        }
+      } else {
+        if (locked) appState.squadViewMode = 'next';
+        appState.hasUnsavedChanges = true;
+      }
+
+      renderAll();
+      renderCaptainModalContent();
+      const roleAr = role === 'c' ? 'كابتن (C 2x)' : 'كابتن احتياطي (V)';
+      const roleEn = role === 'c' ? 'Captain (C 2x)' : 'Vice-Captain (V)';
+      showToast(locked
+        ? t(`تم تعيين ${p.name} كـ ${roleAr} للأسبوع ${leagueConfig.weekInfo.nextWeekNumber} وحفظه!`, `Assigned ${p.name} as ${roleEn} for Week ${leagueConfig.weekInfo.nextWeekNumber}!`)
+        : t(`تم تعيين ${p.name} كـ ${roleAr} بنجاح!`, `Assigned ${p.name} as ${roleEn}!`), 'success');
+    };
+
     window.setCaptain = function(pid) {
       appState.draftLineup.captainId = pid;
       if (appState.draftLineup.viceCaptainId === pid) appState.draftLineup.viceCaptainId = null;
+      ensureCaptainAndViceAssigned(appState.draftLineup);
       appState.hasUnsavedChanges = true;
       closePlayerDetailModal();
       renderAll();
-      showToast(t(`تم تعيين ${getPlayer(pid)?.name || ''} كابتن للفريق.`, `${getPlayer(pid)?.name || ''} set as Team Captain.`), 'success');
+      showToast(t(`تم تعيين ${getPlayer(pid)?.name || ''} كابتن للفريق (C 2x).`, `${getPlayer(pid)?.name || ''} set as Team Captain (C 2x).`), 'success');
     };
 
     window.setViceCaptain = function(pid) {
       appState.draftLineup.viceCaptainId = pid;
       if (appState.draftLineup.captainId === pid) appState.draftLineup.captainId = null;
+      ensureCaptainAndViceAssigned(appState.draftLineup);
       appState.hasUnsavedChanges = true;
       closePlayerDetailModal();
       renderAll();
-      showToast(t('تم تعيين نائب الكابتن.', 'Vice-Captain updated.'), 'success');
+      showToast(t(`تم تعيين ${getPlayer(pid)?.name || ''} كابتن احتياطي (V).`, `${getPlayer(pid)?.name || ''} set as Vice-Captain (V).`), 'success');
     };
 
     // ========================================================================
@@ -5079,6 +5276,9 @@
           showToast(t(`تم تطبيق خصم -${ti.penalty} نقطة (${ti.extra} انتقال إضافي).`, `Applied -${ti.penalty} pts penalty (${ti.extra} extra transfer(s)).`), 'warning');
         }
       }
+
+      // تعيين تلقائي لأغلى لاعب أساسي كابتن (C) وثاني أغلى لاعب كابتن احتياطي (V) إذا لم يُعيّنا
+      ensureCaptainAndViceAssigned(l);
 
       if (isCurrentWeekLocked()) {
         // الحماية ضد الغش: نقاط وكابتن وبطاقة الأسبوع المقفل تبقى مجمدة بالكامل!
