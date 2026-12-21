@@ -75,6 +75,8 @@ ESPN_TEAM_NORM = {
     "CHO": "CHA",
 }
 
+ALL_30_NBA_CODES = sorted({ESPN_TEAM_NORM.get(t.upper(), t.upper()) for t in ALL_30_ESPN_TEAMS})
+
 VALID_POSITIONS = {"PG", "SG", "SF", "PF", "C"}
 
 AR_MONTHS = {
@@ -369,11 +371,11 @@ def format_ksa_lock_labels(lock_utc, target_round_num):
 
 def partition_calendar_into_rounds(game_dates):
     """
-    تقسيم أيام مباريات موسم الـ NBA الفعلي إلى جولات متكاملة وحتمية (Deterministic):
+    تقسيم أيام مباريات موسم الـ NBA الفعلي إلى جولات نظيفة بدون أي تداخل:
     - تُفصل السلاسل المتواصلة تلقائياً عند أيام التوقف الرسمية (مثل ليلة الكريسماس أو All-Star).
-    - داخل كل سلسلة أيام مباريات متتالية: كل جولة تمتد 2 إلى 3 أيام متتالية (تفضيل 3 أيام،
-      وتحويل بقايا 4 أيام إلى 2+2 حتى تلعب جميع فرق الـ NBA في الجولة بدون أي تشتت).
-    - بهذا تبقى أرقام الجولات وتواريخها ثابتة 100% طوال الموسم ولا تتغير بتغير اليوم!
+    - كل جولة تتكون من يومي مباريات متتاليين فقط (2 Game Days) لمنع أي تداخل بين الجولات نهائياً.
+    - الفريق الوحيد الذي يلعب مباراتين في نفس الجولة هو من لديه باك تو باك حقيقي (⚡ B2B) في اليومين المتتاليين.
+    - أي فريق بدون مباراة في يومي الجولة يُوسم بـ (😴 راحة / Blank) وتبدأ مباراته القادمة في الجولة التالية.
     """
     sorted_dates = sorted(set(game_dates))
     if not sorted_dates:
@@ -387,27 +389,57 @@ def partition_calendar_into_rounds(game_dates):
             runs[-1].append(d)
 
     rounds = []
-    r_num = 1
+    seq_num = 1
     for run in runs:
-        n = len(run)
-        i = 0
-        while i < n:
-            rem = n - i
-            if rem == 4:
-                rounds.append({"roundNumber": r_num, "dates": run[i:i + 2]})
-                r_num += 1
-                rounds.append({"roundNumber": r_num, "dates": run[i + 2:i + 4]})
-                r_num += 1
-                break
-            elif rem <= 3:
-                rounds.append({"roundNumber": r_num, "dates": run[i:n]})
-                r_num += 1
-                break
-            else:
-                rounds.append({"roundNumber": r_num, "dates": run[i:i + 3]})
-                r_num += 1
-                i += 3
+        for i in range(0, len(run), 2):
+            rounds.append({"seqNumber": seq_num, "roundNumber": seq_num, "dates": run[i:i + 2]})
+            seq_num += 1
     return rounds
+
+
+def fetch_nba_standings_gp_stats(sources_ok):
+    """
+    استخراج متوسط ووسيط عدد المباريات الملعوبة (GP) عبر فرق الـ NBA الـ 30
+    من جدول الترتيب الرسمي لحساب رقم الجولة الفعلي (1..82).
+    """
+    try:
+        data = fetch_json("https://site.api.espn.com/apis/v2/sports/basketball/nba/standings", timeout=12)
+        team_gps = {}
+        for conf in (data.get("children") or []):
+            if not isinstance(conf, dict):
+                continue
+            entries = (conf.get("standings") or {}).get("entries") or []
+            for ent in entries:
+                if not isinstance(ent, dict):
+                    continue
+                t_obj = ent.get("team") if isinstance(ent.get("team"), dict) else {}
+                code = normalize_team_code(t_obj.get("abbreviation", ""))
+                if not code:
+                    continue
+                smap = {}
+                for s in (ent.get("stats") or []):
+                    if isinstance(s, dict) and s.get("name"):
+                        smap[s["name"]] = safe_float(s.get("value"), 0.0)
+                gp = int(round(smap.get("wins", 0.0) + smap.get("losses", 0.0)))
+                if gp >= 0:
+                    team_gps[code] = gp
+        if len(team_gps) >= 20:
+            vals = sorted(team_gps.values())
+            avg_gp = sum(vals) / len(vals)
+            mid = len(vals) // 2
+            median_gp = vals[mid] if len(vals) % 2 == 1 else (vals[mid - 1] + vals[mid]) / 2.0
+            sources_ok.append("ESPN_Standings_GP")
+            return {
+                "ok": True,
+                "avgGp": round(avg_gp, 2),
+                "medianGp": round(median_gp, 1),
+                "minGp": vals[0],
+                "maxGp": vals[-1],
+                "teamsCount": len(vals),
+            }
+    except Exception:
+        pass
+    return {"ok": False, "avgGp": 0.0, "medianGp": 0.0, "minGp": 0, "maxGp": 0, "teamsCount": 0}
 
 
 def build_season_rounds_from_espn(now_et_date):
@@ -451,15 +483,15 @@ def build_season_rounds_from_espn(now_et_date):
 
 
 def build_fallback_round_info(now_utc=None):
-    """معلومات جولة احتياطية آمنة في حال تعذر جلب جدول ESPN"""
+    """معلومات جولة احتياطية آمنة (دورة يومين) في حال تعذر جلب جدول ESPN"""
     now_utc = now_utc or datetime.now(timezone.utc)
     now_et = now_utc.astimezone(ET_TZ).date()
     diff_days = max(0, (now_et - REGULAR_SEASON_START_ET).days)
-    r_num = (diff_days // 3) + 1
-    r_start = REGULAR_SEASON_START_ET + timedelta(days=(r_num - 1) * 3)
-    r_end = r_start + timedelta(days=2)
+    r_num = max(1, min(82, (diff_days // 2) + 1))
+    r_start = REGULAR_SEASON_START_ET + timedelta(days=(r_num - 1) * 2)
+    r_end = r_start + timedelta(days=1)
     n_start = r_end + timedelta(days=1)
-    n_end = n_start + timedelta(days=2)
+    n_end = n_start + timedelta(days=1)
 
     curr_first = datetime(r_start.year, r_start.month, r_start.day, 23, 0, tzinfo=timezone.utc)
     curr_last = datetime(r_end.year, r_end.month, r_end.day, 23, 0, tzinfo=timezone.utc) + timedelta(hours=5)
@@ -477,15 +509,18 @@ def build_fallback_round_info(now_utc=None):
 
     return {
         "roundNumber": r_num,
+        "currentRoundNumber": r_num,
         "nextRoundNumber": r_num + 1,
         "prevRoundNumber": max(0, r_num - 1),
+        "displayScoreRoundNumber": r_num if is_locked else max(1, r_num - 1),
+        "scoresFromPreviousRound": not is_locked,
         "status": "LOCKED" if is_locked else "OPEN",
         "isCurrentRoundLocked": is_locked,
         "hasLiveGames": False,
         "startDateEt": r_start.isoformat(),
         "endDateEt": r_end.isoformat(),
-        "gameDatesEt": [(r_start + timedelta(days=i)).isoformat() for i in range(3)],
-        "nextGameDatesEt": [(n_start + timedelta(days=i)).isoformat() for i in range(3)],
+        "gameDatesEt": [r_start.isoformat(), r_end.isoformat()],
+        "nextGameDatesEt": [n_start.isoformat(), n_end.isoformat()],
         "dateRangeAr": dr_ar,
         "dateRangeEn": dr_en,
         "nextDateRangeAr": ndr_ar,
@@ -500,6 +535,8 @@ def build_fallback_round_info(now_utc=None):
         "liveGames": 0,
         "upcomingGames": 0,
         "eventIds": [],
+        "standingsAvgGp": 0.0,
+        "standingsMedianGp": 0.0,
         "teamRoundSchedule": {},
         "nextTeamRoundSchedule": {},
         "upcomingRounds": [],
@@ -780,13 +817,14 @@ def _is_event_finished(ev_rec):
     return False
 
 
-def _build_team_round_schedule(round_events):
+def _build_team_round_schedule(round_events, is_round_locked=False):
     """
-    بناء جدول كل فريق داخل الجولة وكشف:
-    1) باك تو باك (B2B): مباراتان في يومين متتاليين (الفرق = يوم واحد)
-    2) دبل جولة (Double / 2G): مباراتان في نفس الجولة ولكن ليسا متتاليين
+    بناء جدول جميع فرق الـ NBA الـ 30 داخل جولة اليومين وكشف:
+    1) باك تو باك (⚡ B2B): مباراتان في اليومين المتتاليين (الفرق = يوم واحد)
+    2) راحة (😴 Blank): لا توجد للفريق أي مباراة في يومي الجولة (غير مقفل ويمكن تعديل لاعبيه)
+    3) حالة انتهاء مباريات الفريق رسمياً (allGamesFinal) وحالة قفل لاعبي الفريق (isTeamLocked)
     """
-    team_games = {}
+    team_games = {t_code: [] for t_code in ALL_30_NBA_CODES}
     for ev in sorted(round_events, key=lambda x: x["evUtc"]):
         for t_code, opp_code, is_home in (
             (ev["home"], ev["away"], True),
@@ -804,6 +842,8 @@ def _build_team_round_schedule(round_events):
                 "isHome": is_home,
                 "status": ev["status"],
                 "state": ev["state"],
+                "completed": ev.get("completed", False),
+                "statusName": ev.get("statusName", ""),
                 "score": ev["score"],
                 "notes": ev["notes"],
             })
@@ -813,11 +853,14 @@ def _build_team_round_schedule(round_events):
         games.sort(key=lambda g: (g["isoKsa"], g["dateEt"]))
         unique_dates = sorted({g["dateEtObj"] for g in games})
         round_games_count = len(games)
+        is_blank = (round_games_count == 0)
         is_b2b = any(
             (unique_dates[i + 1] - unique_dates[i]).days == 1
             for i in range(len(unique_dates) - 1)
         )
         is_double = (round_games_count >= 2) and (not is_b2b)
+        all_games_final = True if is_blank else all(_is_event_finished(g) for g in games)
+        is_team_locked = bool(is_round_locked and (not is_blank) and (not all_games_final))
 
         b2b_date_set = set()
         for i in range(len(unique_dates) - 1):
@@ -839,6 +882,7 @@ def _build_team_round_schedule(round_events):
                 "isHome": g["isHome"],
                 "status": g["status"],
                 "state": g["state"],
+                "isFinal": _is_event_finished(g),
                 "score": g["score"],
                 "notes": g["notes"],
                 "isB2BGame": g["dateEtObj"] in b2b_date_set,
@@ -846,11 +890,14 @@ def _build_team_round_schedule(round_events):
 
         schedule[t_code] = {
             "roundGamesCount": round_games_count,
+            "isBlank": is_blank,
             "isBackToBack": is_b2b,
             "isDoubleRound": is_double,
-            "badgeType": "b2b" if is_b2b else ("double" if is_double else "single"),
-            "badgeAr": "⚡ باك تو باك" if is_b2b else ("🔥 دبل (مباراتين)" if is_double else ""),
-            "badgeEn": "⚡ B2B" if is_b2b else ("🔥 2G Double" if is_double else ""),
+            "allGamesFinal": all_games_final,
+            "isTeamLocked": is_team_locked,
+            "badgeType": "blank" if is_blank else ("b2b" if is_b2b else ("double" if is_double else "single")),
+            "badgeAr": "😴 راحة" if is_blank else ("⚡ باك تو باك" if is_b2b else ("🔥 دبل (مباراتين)" if is_double else "")),
+            "badgeEn": "😴 Blank" if is_blank else ("⚡ B2B" if is_b2b else ("🔥 2G Double" if is_double else "")),
             "games": clean_games,
         }
     return schedule
@@ -865,10 +912,11 @@ def fetch_schedule_and_boxscores(
     matches_out,
     sources_ok,
 ):
-    print("  [2/4] Fetching Auto-Rounds Schedule, B2B/Double Detection & Box Scores...")
+    print("  [2/4] Fetching 2-Day Clean Rounds, Real 30-Team GP Round Number, B2B/Blank & Box Scores...")
     now_utc = datetime.now(timezone.utc)
     now_et = now_utc.astimezone(ET_TZ).date()
 
+    standings_gp = fetch_nba_standings_gp_stats(sources_ok)
     season_rounds, today_sb_data = build_season_rounds_from_espn(now_et)
     if not season_rounds:
         return build_fallback_round_info(now_utc)
@@ -885,19 +933,17 @@ def fetch_schedule_and_boxscores(
     else:
         anchor_idx = len(season_rounds) - 1
 
-    # بناء خريطة تاريخ -> رقم الجولة لجميع أيام الموسم
-    date_to_round_num = {}
-    round_by_num = {}
-    for rd in season_rounds:
-        round_by_num[rd["roundNumber"]] = rd
+    # خريطة مؤقتة تاريخ -> مؤشر الجولة (idx) في تقويم الـ 2-Day Rounds
+    date_to_round_idx = {}
+    for idx, rd in enumerate(season_rounds):
         for d in rd["dates"]:
-            date_to_round_num[d] = rd["roundNumber"]
+            date_to_round_idx[d] = idx
 
-    # تجميع كل التواريخ المطلوب جلبها: الجولات المجاورة (-2..+3) + نافذة (-6..+10) يوم
+    # تجميع كل التواريخ المطلوب جلبها: الجولات المجاورة (-3..+4) + نافذة (-6..+10) يوم
     dates_to_fetch = set()
     for off in range(-6, 11):
         dates_to_fetch.add(now_et + timedelta(days=off))
-    for idx in range(max(0, anchor_idx - 2), min(len(season_rounds), anchor_idx + 4)):
+    for idx in range(max(0, anchor_idx - 3), min(len(season_rounds), anchor_idx + 5)):
         for d in season_rounds[idx]["dates"]:
             dates_to_fetch.add(d)
 
@@ -912,13 +958,13 @@ def fetch_schedule_and_boxscores(
 
     day_results = run_parallel(fetch_day_scoreboard, sorted_fetch_dates, max_workers=8)
     all_events_by_id = {}
-    events_by_round = {}
+    events_by_ridx = {}
     all_team_dates = {}
 
     for d_obj, data in day_results:
         if not isinstance(data, dict):
             continue
-        r_num = date_to_round_num.get(d_obj)
+        r_idx = date_to_round_idx.get(d_obj)
         for ev in (data.get("events") or []):
             if not isinstance(ev, dict):
                 continue
@@ -956,7 +1002,8 @@ def fetch_schedule_and_boxscores(
                 "evId": ev_id,
                 "dateEt": d_obj,
                 "dateEtStr": d_obj.isoformat(),
-                "roundNumber": r_num,
+                "roundIdx": r_idx,
+                "roundNumber": None,
                 "evUtc": ev_utc,
                 "evIsoRaw": ev_iso_raw,
                 "date": en_date,
@@ -974,8 +1021,8 @@ def fetch_schedule_and_boxscores(
                 "notes": short_detail,
             }
             all_events_by_id[ev_id] = ev_rec
-            if r_num is not None:
-                events_by_round.setdefault(r_num, []).append(ev_rec)
+            if r_idx is not None:
+                events_by_ridx.setdefault(r_idx, []).append(ev_rec)
 
             all_team_dates.setdefault(h_code, set()).add(d_obj)
             all_team_dates.setdefault(a_code, set()).add(d_obj)
@@ -983,34 +1030,58 @@ def fetch_schedule_and_boxscores(
     if not all_events_by_id:
         return build_fallback_round_info(now_utc)
 
-    # تحديد الجولة النشطة الحالية: أول جولة في النطاق لم تنتهِ جميع مبارياتها بعد!
+    # تحديد الجولة النشطة الحالية: أول جولة (يومين) في النطاق لم تنتهِ جميع مبارياتها بعد
     candidate_indices = list(range(max(0, anchor_idx - 1), min(len(season_rounds), anchor_idx + 3)))
     curr_round_idx = None
     for idx in candidate_indices:
-        rd = season_rounds[idx]
-        r_evs = events_by_round.get(rd["roundNumber"], [])
+        r_evs = events_by_ridx.get(idx, [])
         if r_evs and not all(_is_event_finished(e) for e in r_evs):
             curr_round_idx = idx
             break
 
     if curr_round_idx is None:
-        # إذا انتهت كل الجولات المجلوبة في النطاق (مثل نهاية الموسم) أو لم تتطابق، اختر أقرب جولة
         for idx in reversed(candidate_indices):
-            if events_by_round.get(season_rounds[idx]["roundNumber"]):
+            if events_by_ridx.get(idx):
                 curr_round_idx = idx
                 break
         if curr_round_idx is None:
             curr_round_idx = anchor_idx
 
     curr_rd = season_rounds[curr_round_idx]
-    curr_round_num = curr_rd["roundNumber"]
     prev_rd = season_rounds[curr_round_idx - 1] if curr_round_idx > 0 else None
     next_rd = season_rounds[curr_round_idx + 1] if (curr_round_idx + 1) < len(season_rounds) else None
-    prev_round_num = prev_rd["roundNumber"] if prev_rd else max(0, curr_round_num - 1)
-    next_round_num = next_rd["roundNumber"] if next_rd else (curr_round_num + 1)
 
-    curr_events = sorted(events_by_round.get(curr_round_num, []), key=lambda e: e["evUtc"])
-    next_events = sorted(events_by_round.get(next_round_num, []), key=lambda e: e["evUtc"])
+    curr_events = sorted(events_by_ridx.get(curr_round_idx, []), key=lambda e: e["evUtc"])
+    next_events = sorted(events_by_ridx.get(curr_round_idx + 1, []), key=lambda e: e["evUtc"]) if next_rd else []
+
+    live_count = sum(1 for e in curr_events if e["state"] == "in")
+    finished_count = sum(1 for e in curr_events if _is_event_finished(e))
+    upcoming_count = max(0, len(curr_events) - live_count - finished_count)
+    all_curr_done = len(curr_events) > 0 and finished_count == len(curr_events)
+
+    # حساب رقم الجولة الفعلي للـ NBA (1..82) من واقع متوسط المباريات الملعوبة (GP) عبر الـ 30 فريقاً
+    # نطرح أثر المباريات المنتهية داخل الجولة الجارية (2/30 لكل مباراة) حتى يبقى رقم الجولة ثابتاً طوال يومي الجولة!
+    if standings_gp.get("ok"):
+        avg_gp_now = float(standings_gp["avgGp"])
+        if all_curr_done:
+            curr_round_num = max(1, min(82, int(round(avg_gp_now))))
+        else:
+            avg_gp_before_round = avg_gp_now - (2.0 * finished_count / 30.0)
+            curr_round_num = max(1, min(82, int(round(avg_gp_before_round)) + 1))
+    else:
+        curr_round_num = max(1, min(82, curr_rd["seqNumber"]))
+
+    # ترقيم كل الجولات في الموسم تسلسلياً انطلاقاً من رقم الجولة الفعلي
+    for idx, rd in enumerate(season_rounds):
+        rd["roundNumber"] = max(1, min(82, curr_round_num + (idx - curr_round_idx)))
+    for ev in all_events_by_id.values():
+        if ev["roundIdx"] is not None:
+            ev["roundNumber"] = season_rounds[ev["roundIdx"]]["roundNumber"]
+        else:
+            ev["roundNumber"] = curr_round_num
+
+    prev_round_num = prev_rd["roundNumber"] if prev_rd else max(0, curr_round_num - 1)
+    next_round_num = next_rd["roundNumber"] if next_rd else min(82, curr_round_num + 1)
 
     # حساب مواعيد الديدلاين الدقيقة: قبل انطلاق أول مباراة في الجولة بـ 15 دقيقة
     def _round_timing(rd_obj, r_evs):
@@ -1028,11 +1099,8 @@ def fetch_schedule_and_boxscores(
     curr_first_utc, curr_last_utc, curr_lock_utc = _round_timing(curr_rd, curr_events)
     next_first_utc, next_last_utc, next_lock_utc = _round_timing(next_rd, next_events)
 
-    live_count = sum(1 for e in curr_events if e["state"] == "in")
-    finished_count = sum(1 for e in curr_events if _is_event_finished(e))
-    upcoming_count = max(0, len(curr_events) - live_count - finished_count)
-    all_curr_done = len(curr_events) > 0 and finished_count == len(curr_events)
     is_curr_locked = (now_utc >= curr_lock_utc) or live_count > 0 or finished_count > 0
+    has_curr_round_tipped_off = (now_utc >= curr_first_utc) or live_count > 0 or finished_count > 0
 
     if all_curr_done:
         round_status = "FINISHED"
@@ -1042,6 +1110,10 @@ def fetch_schedule_and_boxscores(
         round_status = "LOCKED"
     else:
         round_status = "OPEN"
+
+    # لا نُصفّر نقاط الجولة المنتهية قبل انطلاق أول مباراة في الجولة الجديدة!
+    scores_from_prev_round = (not has_curr_round_tipped_off) and (prev_round_num > 0)
+    display_score_round_num = prev_round_num if scores_from_prev_round else curr_round_num
 
     active_lock_utc = next_lock_utc if is_curr_locked else curr_lock_utc
     target_round_for_lock = next_round_num if is_curr_locked else curr_round_num
@@ -1054,24 +1126,24 @@ def fetch_schedule_and_boxscores(
         ndr_en = format_date_range_en(next_rd["dates"][0], next_rd["dates"][-1])
     else:
         n0 = curr_rd["dates"][-1] + timedelta(days=1)
-        n1 = n0 + timedelta(days=2)
+        n1 = n0 + timedelta(days=1)
         ndr_ar = format_date_range_ar(n0, n1)
         ndr_en = format_date_range_en(n0, n1)
 
-    # جداول الفرق مع كشف B2B و Double للجولة الحالية والقادمة
-    curr_team_schedule = _build_team_round_schedule(curr_events)
-    next_team_schedule = _build_team_round_schedule(next_events)
+    # جداول الـ 30 فريقاً مع كشف B2B و Blank وحالة القفل الصارم لكل فريق
+    curr_team_schedule = _build_team_round_schedule(curr_events, is_round_locked=is_curr_locked)
+    next_team_schedule = _build_team_round_schedule(next_events, is_round_locked=False)
 
-    # دالة كشف هل مباراة محددة لفريق جزء من B2B على مستوى الجدول الكامل (يومين متتاليين)
+    # كشف هل مباراة محددة لفريق جزء من B2B على مستوى الجدول الكامل (يومين متتاليين)
     def is_team_game_b2b_global(team_code, d_obj):
         ds = all_team_dates.get(team_code) or set()
         return ((d_obj - timedelta(days=1)) in ds) or ((d_obj + timedelta(days=1)) in ds)
 
-    # حفظ قائمة الجولات القادمة (الحالية + 3 قادمة) لتشغيل الانتقال التلقائي في المتصفح بدقة
+    # حفظ قائمة الجولات القادمة (الحالية + 4 قادمة) للانتقال التلقائي في المتصفح
     upcoming_rounds_meta = []
-    for idx in range(curr_round_idx, min(len(season_rounds), curr_round_idx + 4)):
+    for idx in range(curr_round_idx, min(len(season_rounds), curr_round_idx + 5)):
         rd = season_rounds[idx]
-        r_evs = sorted(events_by_round.get(rd["roundNumber"], []), key=lambda e: e["evUtc"])
+        r_evs = sorted(events_by_ridx.get(idx, []), key=lambda e: e["evUtc"])
         f_u, l_u, lk_u = _round_timing(rd, r_evs)
         upcoming_rounds_meta.append({
             "roundNumber": rd["roundNumber"],
@@ -1086,8 +1158,11 @@ def fetch_schedule_and_boxscores(
 
     round_info = {
         "roundNumber": curr_round_num,
+        "currentRoundNumber": curr_round_num,
         "nextRoundNumber": next_round_num,
         "prevRoundNumber": prev_round_num,
+        "displayScoreRoundNumber": display_score_round_num,
+        "scoresFromPreviousRound": scores_from_prev_round,
         "status": round_status,
         "isCurrentRoundLocked": is_curr_locked,
         "hasLiveGames": live_count > 0,
@@ -1109,6 +1184,8 @@ def fetch_schedule_and_boxscores(
         "liveGames": live_count,
         "upcomingGames": upcoming_count,
         "eventIds": [e["evId"] for e in curr_events],
+        "standingsAvgGp": standings_gp.get("avgGp", 0.0),
+        "standingsMedianGp": standings_gp.get("medianGp", 0.0),
         "teamRoundSchedule": curr_team_schedule,
         "nextTeamRoundSchedule": next_team_schedule,
         "upcomingRounds": upcoming_rounds_meta,
@@ -1124,24 +1201,23 @@ def fetch_schedule_and_boxscores(
         },
     }
 
-    # تجهيز قائمة المباريات الرئيسية (جميع مباريات الجولة الحالية + الجولة القادمة) مع وسم B2B و Double
+    # تجهيز قائمة المباريات الرئيسية مع رقم الجولة الدقيق ووسم B2B
     boxscore_events = []
     for ev in sorted(all_events_by_id.values(), key=lambda x: x["evUtc"]):
         r_num = ev["roundNumber"]
-        in_curr_round = (r_num == curr_round_num)
-        in_next_round = (r_num == next_round_num)
-        in_prev_round = (r_num == prev_round_num)
+        in_curr_round = (ev["roundIdx"] == curr_round_idx)
+        in_next_round = (ev["roundIdx"] == curr_round_idx + 1)
+        in_prev_round = (ev["roundIdx"] == curr_round_idx - 1)
+        in_display_score_round = in_prev_round if scores_from_prev_round else in_curr_round
 
         h_code = ev["home"]
         a_code = ev["away"]
         d_obj = ev["dateEt"]
 
-        h_b2b = is_team_game_b2b_global(h_code, d_obj)
-        a_b2b = is_team_game_b2b_global(a_code, d_obj)
         h_sched = (curr_team_schedule if in_curr_round else (next_team_schedule if in_next_round else {})).get(h_code, {})
         a_sched = (curr_team_schedule if in_curr_round else (next_team_schedule if in_next_round else {})).get(a_code, {})
-        h_b2b = bool(h_b2b or h_sched.get("isBackToBack"))
-        a_b2b = bool(a_b2b or a_sched.get("isBackToBack"))
+        h_b2b = bool(h_sched.get("isBackToBack") if (in_curr_round or in_next_round) else is_team_game_b2b_global(h_code, d_obj))
+        a_b2b = bool(a_sched.get("isBackToBack") if (in_curr_round or in_next_round) else is_team_game_b2b_global(a_code, d_obj))
         h_dbl = bool(h_sched.get("isDoubleRound"))
         a_dbl = bool(a_sched.get("isDoubleRound"))
 
@@ -1174,8 +1250,10 @@ def fetch_schedule_and_boxscores(
                 "awayDouble": a_dbl,
             }
 
-        # تجميع الـ 3 مباريات القادمة لكل فريق مع وسم الباك تو باك (⚡ B2B)
+        # تجميع الـ 3 مباريات القادمة لكل فريق مع رقم الجولة ووسم الباك تو باك (⚡ B2B)
         if ev["state"] == "pre":
+            h_up_b2b = bool(is_team_game_b2b_global(h_code, d_obj) or h_b2b)
+            a_up_b2b = bool(is_team_game_b2b_global(a_code, d_obj) or a_b2b)
             team_upcoming_out.setdefault(h_code, []).append({
                 "evId": ev["evId"],
                 "opp": a_code,
@@ -1186,8 +1264,8 @@ def fetch_schedule_and_boxscores(
                 "time": ev["timeKsa"],
                 "isoKsa": ev["isoKsa"],
                 "roundNumber": r_num,
-                "isB2B": h_b2b,
-                "isBackToBack": h_b2b,
+                "isB2B": h_up_b2b,
+                "isBackToBack": h_up_b2b,
                 "isDoubleRound": h_dbl,
             })
             team_upcoming_out.setdefault(a_code, []).append({
@@ -1200,8 +1278,8 @@ def fetch_schedule_and_boxscores(
                 "time": ev["timeKsa"],
                 "isoKsa": ev["isoKsa"],
                 "roundNumber": r_num,
-                "isB2B": a_b2b,
-                "isBackToBack": a_b2b,
+                "isB2B": a_up_b2b,
+                "isBackToBack": a_up_b2b,
                 "isDoubleRound": a_dbl,
             })
 
@@ -1218,6 +1296,7 @@ def fetch_schedule_and_boxscores(
                 "roundNumber": r_num,
                 "inCurrentRound": in_curr_round,
                 "inPrevRound": in_prev_round,
+                "inDisplayScoreRound": in_display_score_round,
                 "state": ev["state"],
                 "status": ev["status"],
                 "clock": ev["notes"],
@@ -1294,6 +1373,7 @@ def fetch_schedule_and_boxscores(
                     "roundNumber": ev["roundNumber"],
                     "inCurrentRound": ev["inCurrentRound"],
                     "inPrevRound": ev["inPrevRound"],
+                    "inDisplayScoreRound": ev["inDisplayScoreRound"],
                     "status": ev["status"],
                     "state": ev["state"],
                     "clock": ev["clock"],
@@ -1303,33 +1383,33 @@ def fetch_schedule_and_boxscores(
                     "roundGamesCount": int(t_round_sched.get("roundGamesCount", 1)) if ev["inCurrentRound"] else 1,
                 })
 
-    # تجميع نقاط الجولة الحالية (جمع مباراتي B2B/الدبل) + آخر 3 مباريات + نقاط الجولة السابقة
+    # تجميع نقاط الجولة المعروضة (جمع مباراتي B2B) + آخر 3 مباريات (برقم الجولة) + نقاط الجولة السابقة
     for key, games_list in player_recent_out.items():
-        # إزالة أي تكرار لنفس المباراة إن وجد
         dedup_map = {}
         for g in games_list:
             dedup_map[g["evId"]] = g
         games_list = sorted(dedup_map.values(), key=lambda g: g.get("isoKsa", ""), reverse=True)
 
-        curr_round_games = sorted(
-            [g for g in games_list if g.get("inCurrentRound")],
+        display_round_games = sorted(
+            [g for g in games_list if g.get("inDisplayScoreRound")],
             key=lambda g: g.get("isoKsa", ""),
         )
         prev_round_games = [g for g in games_list if g.get("inPrevRound")]
         if prev_round_games:
             prev_round_fpts_out[key] = sum(g["fpts"] for g in prev_round_games)
 
-        round_pts_sum = sum(g["fpts"] for g in curr_round_games)
+        round_pts_sum = sum(g["fpts"] for g in display_round_games)
         latest = games_list[0]
         t_sched = curr_team_schedule.get(latest["team"], {})
         is_b2b = bool(t_sched.get("isBackToBack", False))
         is_dbl = bool(t_sched.get("isDoubleRound", False))
+        is_blank = bool(t_sched.get("isBlank", False))
         r_games_cnt = int(t_sched.get("roundGamesCount", 0))
 
-        # تنقية كائنات currentRoundGames للعرض المباشر في نافذة التفاصيل
         compact_round_games = [
             {
                 "evId": g["evId"],
+                "roundNumber": g["roundNumber"],
                 "dateEt": g["dateEt"],
                 "date": g["date"],
                 "dateEn": g["dateEn"],
@@ -1351,10 +1431,10 @@ def fetch_schedule_and_boxscores(
                 "ratingBonus": g["ratingBonus"],
                 "mins": g["mins"],
                 "fpts": g["fpts"],
-                "isBackToBack": is_b2b,
-                "isDoubleRound": is_dbl,
+                "isBackToBack": is_b2b if not scores_from_prev_round else (len(display_round_games) >= 2),
+                "isDoubleRound": False,
             }
-            for g in curr_round_games
+            for g in display_round_games
         ]
         if compact_round_games:
             player_round_games_out[key] = compact_round_games
@@ -1371,10 +1451,12 @@ def fetch_schedule_and_boxscores(
             "rating": latest.get("rating", 0.0),
             "mins": latest["mins"],
             "latestFpts": latest["fpts"],
+            "roundNumber": display_score_round_num,
             "roundFpts": round_pts_sum,
             "weekFpts": round_pts_sum,
-            "roundGamesPlayed": len(curr_round_games),
+            "roundGamesPlayed": len(display_round_games),
             "roundGamesCount": r_games_cnt,
+            "isBlank": is_blank,
             "isBackToBack": is_b2b,
             "isDoubleRound": is_dbl,
             "currentRoundGames": compact_round_games,
@@ -1385,10 +1467,11 @@ def fetch_schedule_and_boxscores(
         sources_ok.append("ESPN_BoxScores")
 
     b2b_cnt = sum(1 for v in curr_team_schedule.values() if v.get("isBackToBack"))
-    dbl_cnt = sum(1 for v in curr_team_schedule.values() if v.get("isDoubleRound"))
+    blank_teams = sorted([t for t, v in curr_team_schedule.items() if v.get("isBlank")])
+    locked_teams_cnt = sum(1 for v in curr_team_schedule.values() if v.get("isTeamLocked"))
     print(
-        f"        -> Round {curr_round_num} ({round_status}: {finished_count}/{len(curr_events)} done, {live_count} LIVE) | "
-        f"B2B teams: {b2b_cnt}, Double(2G) teams: {dbl_cnt} | "
+        f"        -> Round {curr_round_num} (avgGP={standings_gp.get('avgGp', 0)}, {round_status}: {finished_count}/{len(curr_events)} done, {live_count} LIVE) | "
+        f"B2B: {b2b_cnt}, Blank: {len(blank_teams)} {blank_teams}, LockedTeams: {locked_teams_cnt} | "
         f"BoxScores: {len(stats_out)} players, {len(matches_out)} matches."
     )
     return round_info
@@ -1619,16 +1702,19 @@ def main():
     deadline_info = round_info["deadline"]
     injuries_sync_ok = fetch_injuries_and_news(injuries_out, news_out, sources_ok)
 
-    # إرفاق حالة الباك تو باك والدبل لكل لاعب في القائمة الكاملة
+    # إرفاق حالة الباك تو باك والراحة (Blank) والقفل لكل لاعب في القائمة الكاملة
     curr_team_sched = round_info.get("teamRoundSchedule") or {}
     next_team_sched = round_info.get("nextTeamRoundSchedule") or {}
     for p in all_players_list:
         ts = curr_team_sched.get(p["team"], {})
         nts = next_team_sched.get(p["team"], {})
         p["roundGamesCount"] = int(ts.get("roundGamesCount", 0))
+        p["isBlankRound"] = bool(ts.get("isBlank", p["roundGamesCount"] == 0))
         p["isBackToBack"] = bool(ts.get("isBackToBack", False))
         p["isDoubleRound"] = bool(ts.get("isDoubleRound", False))
+        p["isTeamLocked"] = bool(ts.get("isTeamLocked", False))
         p["nextRoundGamesCount"] = int(nts.get("roundGamesCount", 0))
+        p["nextIsBlankRound"] = bool(nts.get("isBlank", p["nextRoundGamesCount"] == 0))
         p["nextIsBackToBack"] = bool(nts.get("isBackToBack", False))
         p["nextIsDoubleRound"] = bool(nts.get("isDoubleRound", False))
 
@@ -1682,13 +1768,15 @@ def main():
                     f"NEWS|{clean(n['date'])}|{clean(n['tag'])}|{clean(n['title'])}|{clean(n['body'])}\n"
                 )
 
-        # 2) بناء الحمولة الموحدة لواجهة الويب (roundInfo + توافق weekInfo + B2B/Double + currentRoundGames)
+        # 2) بناء الحمولة الموحدة لواجهة الويب (2-Day Clean Rounds + Real GP Round Number + B2B/Blank + Strict Lock)
         round_payload_clean = {k: v for k, v in round_info.items() if k != "deadline"}
         web_payload = {
-            "version": "4.0",
+            "version": "4.1",
             "timestamp": now_ksa_str,
             "sources": src_summary,
             "injuriesSyncOk": injuries_sync_ok,
+            "currentRoundNumber": round_info["roundNumber"],
+            "nextRoundNumber": round_info["nextRoundNumber"],
             "roundInfo": round_payload_clean,
             "weekInfo": {
                 "weekNumber": round_info["roundNumber"],
@@ -1751,16 +1839,16 @@ def main():
             json.dump(web_payload, jf, ensure_ascii=False, indent=2)
 
         b2b_teams = [t for t, v in curr_team_sched.items() if v.get("isBackToBack")]
-        dbl_teams = [t for t, v in curr_team_sched.items() if v.get("isDoubleRound")]
+        blank_teams = [t for t, v in curr_team_sched.items() if v.get("isBlank")]
         print("----------------------------------------------------------------------")
         print(f"  [OK] Saved unified live data to: {OUTPUT_FILE}, {WEB_OUTPUT_FILE} & {JSON_OUTPUT_FILE}")
-        print(f"       NBA Round      : Round {round_info['roundNumber']} ({round_info['status']} • {round_info['finishedGames']}/{round_info['totalGames']} games done)")
-        print(f"       Round Window   : {round_info['dateRangeEn']} | Next: Round {round_info['nextRoundNumber']} ({round_info['nextDateRangeEn']})")
+        print(f"       NBA Round      : Round {round_info['roundNumber']} (avgGP={round_info.get('standingsAvgGp', 0)}, {round_info['status']} • {round_info['finishedGames']}/{round_info['totalGames']} games done)")
+        print(f"       Round Window   : {round_info['dateRangeEn']} (2 Game Days) | Next: Round {round_info['nextRoundNumber']} ({round_info['nextDateRangeEn']})")
         print(f"       Next Lock      : {deadline_info['lockLabelEn']}")
-        print(f"       B2B / Double   : {len(b2b_teams)} B2B teams, {len(dbl_teams)} Double (2G) teams")
+        print(f"       B2B / Blank    : {len(b2b_teams)} B2B teams, {len(blank_teams)} Blank teams {blank_teams}")
         print(f"       Total Players  : {len(all_players_list)} active NBA players (ALL 30 Teams)")
-        print(f"       Round BoxScore : {len(player_round_games_out)} players with Round {round_info['roundNumber']} games")
-        print(f"       Next 3-Games   : {len(team_upcoming_out)} NBA teams scheduled (with B2B flags)")
+        print(f"       Round BoxScore : {len(player_round_games_out)} players with Round {round_info['displayScoreRoundNumber']} games")
+        print(f"       Next 3-Games   : {len(team_upcoming_out)} NBA teams scheduled (with Round # & B2B flags)")
         print(f"       Injury Reports : {len(injuries_out)} players (Return + Report Dates)")
         print(f"       Arabic News    : {len(news_out)} deduplicated articles (4 sources)")
         print("----------------------------------------------------------------------\n")

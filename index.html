@@ -635,6 +635,40 @@
       border: 1px solid rgba(255, 255, 255, 0.55);
       box-shadow: 0 2px 8px rgba(220, 38, 38, 0.45);
     }
+
+    .badge-blank {
+      background: linear-gradient(135deg, #475569 0%, #334155 100%);
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.32);
+    }
+    .badge-blank-soft {
+      background: rgba(100, 116, 139, 0.16);
+      color: #475569;
+      border: 1px solid rgba(100, 116, 139, 0.34);
+    }
+    [data-theme="nba-dark"] .badge-blank-soft,
+    [data-theme="finals-gold"] .badge-blank-soft {
+      background: rgba(148, 163, 184, 0.16);
+      color: #CBD5E1;
+      border: 1px solid rgba(148, 163, 184, 0.32);
+    }
+
+    .badge-lock-strict {
+      background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
+      color: #FBBF24;
+      border: 1.5px solid rgba(251, 191, 36, 0.85);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+    .badge-unlock-final {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      color: #FFFFFF;
+      border: 1.5px solid rgba(255, 255, 255, 0.80);
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.38);
+    }
+    .fpl-player-token.is-player-locked .fpl-clean-plate {
+      box-shadow: 0 0 0 1.5px rgba(245, 158, 11, 0.72), 0 6px 16px rgba(0, 0, 0, 0.28);
+    }
   </style>
 </head>
 <body class="pb-28 lg:pb-10">
@@ -936,13 +970,13 @@
       const seasonStartMs = Date.UTC(2026, 9, 20); // 20 أكتوبر 2026 افتتاح الموسم العادي
       const etMidnightMs = Date.UTC(etNow.getUTCFullYear(), etNow.getUTCMonth(), etNow.getUTCDate());
       const diffDays = Math.max(0, Math.floor((etMidnightMs - seasonStartMs) / 86400000));
-      const roundNumber = Math.floor(diffDays / 3) + 1;
-      const nextRoundNumber = roundNumber + 1;
+      const roundNumber = Math.max(1, Math.min(82, Math.floor(diffDays / 2) + 1));
+      const nextRoundNumber = Math.min(82, roundNumber + 1);
 
-      const rStart = new Date(seasonStartMs + (roundNumber - 1) * 3 * 86400000);
-      const rEnd = new Date(rStart.getTime() + 2 * 86400000);
+      const rStart = new Date(seasonStartMs + (roundNumber - 1) * 2 * 86400000);
+      const rEnd = new Date(rStart.getTime() + 86400000);
       const nStart = new Date(rEnd.getTime() + 86400000);
-      const nEnd = new Date(nStart.getTime() + 2 * 86400000);
+      const nEnd = new Date(nStart.getTime() + 86400000);
 
       const isoDay = d => d.toISOString().slice(0, 10);
       const currFirstMs = rStart.getTime() + 23 * 3600000;
@@ -951,6 +985,7 @@
       const nextFirstMs = nStart.getTime() + 23 * 3600000;
       const nextLockMs = nextFirstMs - DEADLINE_LEAD_MS;
       const isCurrentRoundLocked = nowMs >= currLockMs;
+      const hasTippedOff = nowMs >= currFirstMs;
       const activeLockMs = isCurrentRoundLocked ? nextLockMs : currLockMs;
       const targetR = isCurrentRoundLocked ? nextRoundNumber : roundNumber;
       const { lockLabel, lockLabelEn } = formatLockLabelsKsa(activeLockMs, targetR);
@@ -962,8 +997,11 @@
 
       return {
         roundNumber,
+        currentRoundNumber: roundNumber,
         nextRoundNumber,
         prevRoundNumber: Math.max(0, roundNumber - 1),
+        displayScoreRoundNumber: hasTippedOff ? roundNumber : Math.max(1, roundNumber - 1),
+        scoresFromPreviousRound: !hasTippedOff,
         weekNumber: roundNumber,
         nextWeekNumber: nextRoundNumber,
         status: isCurrentRoundLocked ? 'LOCKED' : 'OPEN',
@@ -972,8 +1010,8 @@
         hasLiveGames: false,
         startDateEt: isoDay(rStart),
         endDateEt: isoDay(rEnd),
-        gameDatesEt: [isoDay(rStart), isoDay(new Date(rStart.getTime() + 86400000)), isoDay(rEnd)],
-        nextGameDatesEt: [isoDay(nStart), isoDay(new Date(nStart.getTime() + 86400000)), isoDay(nEnd)],
+        gameDatesEt: [isoDay(rStart), isoDay(rEnd)],
+        nextGameDatesEt: [isoDay(nStart), isoDay(nEnd)],
         dateRangeAr,
         dateRangeEn,
         nextDateRangeAr,
@@ -990,6 +1028,8 @@
         liveGames: 0,
         upcomingGames: 0,
         eventIds: [],
+        standingsAvgGp: 0,
+        standingsMedianGp: 0,
         teamRoundSchedule: {},
         nextTeamRoundSchedule: {},
         upcomingRounds: [],
@@ -1287,8 +1327,9 @@
     const normalizeName = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
     const cloneObj = o => JSON.parse(JSON.stringify(o));
     const getPlayer = id => NBA_PLAYERS.find(p => p.id === id) || null;
-    const getCurrentRoundNumber = () => Number(leagueConfig.roundInfo?.roundNumber || leagueConfig.weekInfo?.weekNumber || 1);
+    const getCurrentRoundNumber = () => Number(leagueConfig.roundInfo?.currentRoundNumber || leagueConfig.roundInfo?.roundNumber || leagueConfig.weekInfo?.weekNumber || 1);
     const getNextRoundNumber = () => Number(leagueConfig.roundInfo?.nextRoundNumber || leagueConfig.weekInfo?.nextWeekNumber || (getCurrentRoundNumber() + 1));
+    const getScoreDisplayRoundNumber = () => Number(leagueConfig.roundInfo?.displayScoreRoundNumber || getCurrentRoundNumber());
     const isCurrentRoundLocked = () => Boolean(leagueConfig.roundInfo?.isCurrentRoundLocked ?? leagueConfig.weekInfo?.isCurrentWeekLocked);
     const isCurrentWeekLocked = () => isCurrentRoundLocked();
     const getCurrentRoundStatus = () => {
@@ -1324,41 +1365,120 @@
     }
 
     function getPlayerRoundBadgeInfo(p, which = 'current') {
-      if (!p) return { roundGamesCount: 0, isBackToBack: false, isDoubleRound: false, badgeType: 'single' };
+      if (!p) return { roundGamesCount: 0, isBlank: false, isBackToBack: false, isDoubleRound: false, badgeType: 'single' };
       const sched = getTeamRoundSchedule(p.team, which);
       if (sched) {
+        const isBlank = Boolean(sched.isBlank || Number(sched.roundGamesCount || 0) === 0);
         return {
           roundGamesCount: Number(sched.roundGamesCount || 0),
+          isBlank,
           isBackToBack: Boolean(sched.isBackToBack),
           isDoubleRound: Boolean(sched.isDoubleRound),
-          badgeType: sched.badgeType || (sched.isBackToBack ? 'b2b' : (sched.isDoubleRound ? 'double' : 'single'))
+          badgeType: sched.badgeType || (isBlank ? 'blank' : (sched.isBackToBack ? 'b2b' : (sched.isDoubleRound ? 'double' : 'single')))
         };
       }
       if (which === 'next') {
         const isB = Boolean(p.nextIsBackToBack);
         const isD = Boolean(p.nextIsDoubleRound) && !isB;
+        const isBlk = Boolean(p.nextIsBlankRound);
         return {
           roundGamesCount: Number(p.nextRoundGamesCount || 0),
+          isBlank: isBlk,
           isBackToBack: isB,
           isDoubleRound: isD,
-          badgeType: isB ? 'b2b' : (isD ? 'double' : 'single')
+          badgeType: isBlk ? 'blank' : (isB ? 'b2b' : (isD ? 'double' : 'single'))
         };
       }
       const isB = Boolean(p.isBackToBack);
       const isD = Boolean(p.isDoubleRound) && !isB;
+      const isBlk = Boolean(p.isBlankRound);
       return {
         roundGamesCount: Number(p.roundGamesCount || 0),
+        isBlank: isBlk,
         isBackToBack: isB,
         isDoubleRound: isD,
-        badgeType: isB ? 'b2b' : (isD ? 'double' : 'single')
+        badgeType: isBlk ? 'blank' : (isB ? 'b2b' : (isD ? 'double' : 'single'))
       };
     }
 
-    function getPlayerRoundBreakdown(p) {
-      if (!p) return { roundNumber: getCurrentRoundNumber(), isBackToBack: false, isDoubleRound: false, roundGamesCount: 0, totalFpts: 0, games: [] };
-      const rNum = getCurrentRoundNumber();
-      const norm = normalizeName(p.name);
+    // نظام قفل اللاعبين الصارم (Strict Player Lock):
+    // بمجرد انطلاق الجولة، كل لاعب في تشكيلة المدرب ولفريقه مباراة في الجولة يُقفل تماماً حتى تنتهي مباراته رسمياً (FINAL) بدون أي استثناء (حتى لو أُصيب أو DNP).
+    // اللاعب الذي فريقه في حالة راحة (😴 Blank) غير مقفل ويمكن التعديل عليه بحرية.
+    function getPlayerLockState(pid) {
+      const p = getPlayer(pid);
+      const currR = getCurrentRoundNumber();
+      if (!p) {
+        return { isLocked: false, isBlank: false, isUnlockedAfterFinal: false, roundNumber: currR, reasonAr: '', reasonEn: '' };
+      }
+
       const sched = getTeamRoundSchedule(p.team, 'current');
+      const games = (sched && Array.isArray(sched.games)) ? sched.games : [];
+      const isBlank = Boolean(sched ? (sched.isBlank || games.length === 0) : Boolean(p.isBlankRound));
+
+      if (isBlank) {
+        return { isLocked: false, isBlank: true, isUnlockedAfterFinal: false, roundNumber: currR, reasonAr: '', reasonEn: '' };
+      }
+
+      if (!isCurrentRoundLocked()) {
+        return { isLocked: false, isBlank: false, isUnlockedAfterFinal: false, roundNumber: currR, reasonAr: '', reasonEn: '' };
+      }
+
+      const conf = appState.confirmedLineup || {};
+      const snap = conf.lockedRoundSnapshot || conf.lockedWeekSnapshot || null;
+      const inConfirmedSquad = Boolean(
+        conf.initialSquadConfirmed && (
+          (snap && ((snap.starters || []).includes(pid) || (snap.bench || []).includes(pid) || snap.rookieSlot === pid)) ||
+          (conf.starters || []).includes(pid) ||
+          (conf.bench || []).includes(pid) ||
+          conf.rookieSlot === pid
+        )
+      );
+      if (!inConfirmedSquad) {
+        return { isLocked: false, isBlank: false, isUnlockedAfterFinal: false, roundNumber: currR, reasonAr: '', reasonEn: '' };
+      }
+
+      const allGamesFinal = games.length > 0 && games.every(g => {
+        if (g.isFinal === true) return true;
+        const st = String(g.state || '').toLowerCase();
+        const lbl = String(g.status || '').toUpperCase();
+        return st === 'post' || lbl === 'FINISHED' || lbl === 'FINAL';
+      });
+
+      if (allGamesFinal) {
+        return {
+          isLocked: false,
+          isBlank: false,
+          isUnlockedAfterFinal: true,
+          roundNumber: currR,
+          reasonAr: `انتهت مباراته في الجولة ${currR} — مفتوح للتعديل`,
+          reasonEn: `Round ${currR} game final — unlocked for edits`
+        };
+      }
+
+      return {
+        isLocked: true,
+        isBlank: false,
+        isUnlockedAfterFinal: false,
+        roundNumber: currR,
+        reasonAr: `مقفل حتى تنتهي مباراته في الجولة ${currR}`,
+        reasonEn: `Locked until his Round ${currR} game finishes`
+      };
+    }
+
+    function guardPlayerLockOrToast(pid) {
+      const lockSt = getPlayerLockState(pid);
+      if (!lockSt.isLocked) return false;
+      const p = getPlayer(pid);
+      showToast(`🔒 ${p ? p.name + ': ' : ''}${t(lockSt.reasonAr, lockSt.reasonEn)}`, 'warning');
+      return true;
+    }
+
+    function getPlayerRoundBreakdown(p) {
+      const scoreR = getScoreDisplayRoundNumber();
+      if (!p) return { roundNumber: scoreR, isBlank: false, isBackToBack: false, isDoubleRound: false, roundGamesCount: 0, totalFpts: 0, games: [] };
+      const showingPrev = Boolean(leagueConfig.roundInfo?.scoresFromPreviousRound);
+      const norm = normalizeName(p.name);
+      const sched = showingPrev ? null : getTeamRoundSchedule(p.team, 'current');
       const playedList = Array.isArray(window.__PLAYER_ROUND_GAMES__[norm])
         ? window.__PLAYER_ROUND_GAMES__[norm]
         : (Array.isArray(p.currentRoundGames) ? p.currentRoundGames : []);
@@ -1376,6 +1496,7 @@
           if (box) {
             games.push({
               gameNum: idx + 1,
+              roundNumber: Number(box.roundNumber || scoreR),
               evId,
               opp: box.opp || sg.opp,
               isHome: typeof box.isHome === 'boolean' ? box.isHome : sg.isHome,
@@ -1403,9 +1524,10 @@
           } else {
             const stLower = String(sg.state || '').toLowerCase();
             const isLive = stLower === 'in' || String(sg.status || '').toUpperCase() === 'LIVE';
-            const isFin = stLower === 'post' || String(sg.status || '').toLowerCase() === 'finished';
+            const isFin = Boolean(sg.isFinal) || stLower === 'post' || String(sg.status || '').toLowerCase() === 'finished';
             games.push({
               gameNum: idx + 1,
+              roundNumber: scoreR,
               evId,
               opp: sg.opp,
               isHome: Boolean(sg.isHome),
@@ -1429,6 +1551,7 @@
         playedList.forEach((box, idx) => {
           games.push({
             gameNum: idx + 1,
+            roundNumber: Number(box.roundNumber || scoreR),
             evId: String(box.evId || idx),
             opp: box.opp || 'NBA',
             isHome: Boolean(box.isHome),
@@ -1459,10 +1582,11 @@
       const badgeInfo = getPlayerRoundBadgeInfo(p, 'current');
       const totalFpts = games.reduce((acc, g) => acc + (typeof g.fpts === 'number' ? g.fpts : 0), 0);
       return {
-        roundNumber: rNum,
-        isBackToBack: badgeInfo.isBackToBack,
-        isDoubleRound: badgeInfo.isDoubleRound,
-        roundGamesCount: Math.max(badgeInfo.roundGamesCount, games.length),
+        roundNumber: scoreR,
+        isBlank: !showingPrev && Boolean(badgeInfo.isBlank),
+        isBackToBack: showingPrev ? (games.length >= 2) : badgeInfo.isBackToBack,
+        isDoubleRound: showingPrev ? false : badgeInfo.isDoubleRound,
+        roundGamesCount: showingPrev ? games.length : Math.max(badgeInfo.roundGamesCount, games.length),
         hasLiveGame: games.some(g => g.state === 'in'),
         totalFpts,
         games
@@ -1680,11 +1804,11 @@
       return `
         <div class="space-y-2.5 text-xs leading-relaxed text-sec">
           <div class="nba-soft-panel rounded-2xl p-3.5 space-y-1.5">
-            <div class="font-bold text-main flex items-center gap-1.5"><span>🏀</span><span>${t('نظام الجولات والباك تو باك (⚡ B2B) والدبل (🔥 2G)', 'Auto-Rounds, Back-to-Back (⚡ B2B) & Double (🔥 2G)')}</span></div>
+            <div class="font-bold text-main flex items-center gap-1.5"><span>🏀</span><span>${t('نظام الجولات (يومين فقط) + ⚡ B2B + 😴 راحة + 🔒 قفل اللاعبين', '2-Day Clean Rounds, ⚡ B2B, 😴 Blank & 🔒 Strict Player Lock')}</span></div>
             <ul class="space-y-1 list-disc list-inside">
-              <li><strong>${t('نظام الجولات التلقائي:', 'Auto-Rounds System:')}</strong> ${t('كل جولة تمتد عبر 2 إلى 3 أيام مباريات متتالية حتى تلعب جميع فرق الـ NBA مباراتها، ولا تنتهي الجولة إلا بانتهاء آخر مباراة فيها.', 'Each Round spans 2–3 consecutive game days until all scheduled NBA teams play; a Round ends only when its final game finishes.')}</li>
-              <li><strong>${t('⚡ باك تو باك (B2B) و 🔥 دبل (2G):', '⚡ B2B & 🔥 2G Double:')}</strong> ${t('إذا لعب اللاعب مباراتين في نفس الجولة (يومين متتاليين = ⚡ B2B، أو غير متتاليين = 🔥 2G) تُجمع نقاط المباراتين معاً وتظهر الشارة على اللاعب وتفصيل كل مباراة داخل بطاقته.', 'If a player has 2 games in the same Round (consecutive days = ⚡ B2B, non-consecutive = 🔥 2G), BOTH games’ fantasy points are summed together with badges and a full per-game breakdown.')}</li>
-              <li><strong>${t('🔴 النقاط الحية المباشرة:', '🔴 Real-Time Live Scoring:')}</strong> ${t('تبدأ كل جولة جديدة من 0 PTS للجميع، وتزيد النقاط لحظياً كل 45 ثانية أثناء المباريات مباشرة من ESPN وتتصفر تلقائياً مع بداية الجولة التالية.', 'Every new Round starts at 0 PTS for all players, updates live every 45s directly from ESPN during games, and resets automatically next Round.')}</li>
+              <li><strong>${t('جولات يومين بدون تداخل (1–82):', 'Clean 2-Day Rounds (1–82):')}</strong> ${t('كل جولة تتكون من يومي مباريات متتاليين فقط، ويُحسب رقم الجولة الفعلي من متوسط مباريات الـ 30 فريقاً. الفريق الوحيد بمباراتين هو الباك تو باك (⚡ B2B) وتُجمع نقاطهما، ومن لا مباراة له يُوسم بـ (😴 راحة / Blank).', 'Each Round spans strictly 2 consecutive game days (zero overlap), numbered from the 30 teams’ GP (1–82). Only true Back-to-Backs (⚡ B2B) play twice (summed), while idle teams show 😴 Blank.')}</li>
+              <li><strong>${t('🔒 قفل اللاعبين الصارم حتى نهاية المباراة:', '🔒 Strict Player Lock Until FINAL:')}</strong> ${t('بعد قفل الديدلاين، يُقفل كل لاعب في تشكيلتك ولفريقه مباراة في الجولة (🔒) ويُمنع بيعه أو تبديله أو تغيير شارته بدون أي استثناء (حتى لو أُصيب أو DNP) حتى تنتهي مباراته رسمياً (FINAL) فينفك قفله (🔓). لاعبو فرق الراحة (😴 Blank) غير مقفلين.', 'After deadline lock, any squad player with a Round game is strictly locked (🔒) from transfers, swaps, or captain changes (no exceptions even for sudden injury/DNP) until their game ends (FINAL → 🔓). Blank-team players stay unlocked.')}</li>
+              <li><strong>${t('🔴 النقاط الحية المباشرة وعدم التصفير المبكر:', '🔴 Real-Time Live Scoring & No Premature Reset:')}</strong> ${t('تبقى نقاط الجولة المنتهية ظاهرة للمعاينة ولا تتصفر إلا عند انطلاق أول مباراة في الجولة الجديدة، ثم تتحدث لحظياً كل 45 ثانية من ESPN.', 'Finished Round points remain visible until the new Round’s first game tips off, then update live every 45s from ESPN.')}</li>
             </ul>
           </div>
 
@@ -3324,9 +3448,12 @@
           existing.price = est;
         }
         if (typeof item.roundGamesCount === 'number') existing.roundGamesCount = item.roundGamesCount;
+        if (typeof item.isBlankRound === 'boolean') existing.isBlankRound = item.isBlankRound;
         if (typeof item.isBackToBack === 'boolean') existing.isBackToBack = item.isBackToBack;
         if (typeof item.isDoubleRound === 'boolean') existing.isDoubleRound = item.isDoubleRound;
+        if (typeof item.isTeamLocked === 'boolean') existing.isTeamLocked = item.isTeamLocked;
         if (typeof item.nextRoundGamesCount === 'number') existing.nextRoundGamesCount = item.nextRoundGamesCount;
+        if (typeof item.nextIsBlankRound === 'boolean') existing.nextIsBlankRound = item.nextIsBlankRound;
         if (typeof item.nextIsBackToBack === 'boolean') existing.nextIsBackToBack = item.nextIsBackToBack;
         if (typeof item.nextIsDoubleRound === 'boolean') existing.nextIsDoubleRound = item.nextIsDoubleRound;
       } else if (validTeam) {
@@ -3358,9 +3485,12 @@
           transfersOut: 0,
           roundGamesCount: Number(item.roundGamesCount || 0),
           roundGamesPlayed: 0,
+          isBlankRound: Boolean(item.isBlankRound),
           isBackToBack: Boolean(item.isBackToBack),
           isDoubleRound: Boolean(item.isDoubleRound),
+          isTeamLocked: Boolean(item.isTeamLocked),
           nextRoundGamesCount: Number(item.nextRoundGamesCount || 0),
+          nextIsBlankRound: Boolean(item.nextIsBlankRound),
           nextIsBackToBack: Boolean(item.nextIsBackToBack),
           nextIsDoubleRound: Boolean(item.nextIsDoubleRound),
           currentRoundGames: [],
@@ -3414,11 +3544,14 @@
         p.roundGamesPlayed = rGames.length;
         if (tSched) {
           p.roundGamesCount = Number(tSched.roundGamesCount || 0);
+          p.isBlankRound = Boolean(tSched.isBlank || p.roundGamesCount === 0);
           p.isBackToBack = Boolean(tSched.isBackToBack);
           p.isDoubleRound = Boolean(tSched.isDoubleRound);
+          p.isTeamLocked = Boolean(tSched.isTeamLocked);
         }
         if (nSched) {
           p.nextRoundGamesCount = Number(nSched.roundGamesCount || 0);
+          p.nextIsBlankRound = Boolean(nSched.isBlank || p.nextRoundGamesCount === 0);
           p.nextIsBackToBack = Boolean(nSched.isBackToBack);
           p.nextIsDoubleRound = Boolean(nSched.isDoubleRound);
         }
@@ -3683,8 +3816,12 @@
       leagueConfig.roundInfo = {
         ...ri,
         roundNumber: nextNum,
-        nextRoundNumber: nextNum + 1,
+        currentRoundNumber: nextNum,
+        nextRoundNumber: Math.min(82, nextNum + 1),
         prevRoundNumber: finishedRoundNum,
+        // لا نُصفّر نقاط الجولة المنتهية قبل انطلاق أول مباراة في الجولة الجديدة!
+        displayScoreRoundNumber: isNewLocked ? nextNum : finishedRoundNum,
+        scoresFromPreviousRound: !isNewLocked,
         status: isNewLocked ? 'LOCKED' : 'OPEN',
         isCurrentRoundLocked: isNewLocked,
         hasLiveGames: false,
@@ -3728,19 +3865,21 @@
         };
       }
 
-      // تصفير جميع نقاط اللاعبين لبداية الجولة الجديدة!
-      window.__PLAYER_ROUND_GAMES__ = {};
+      // تبقى نقاط الجولة المنتهية ظاهرة للمعاينة دون تصفيرها إلا عند انطلاق أول مباراة في الجولة الجديدة
       liveScoreEngine.boxScoreCache = {};
       liveScoreEngine.liveEventCount = 0;
       liveScoreEngine.finishedRoundEventCount = 0;
       liveScoreEngine.totalRoundEventCount = Number(nextMeta?.totalGames || 0);
+      if (isNewLocked) {
+        window.__PLAYER_ROUND_GAMES__ = {};
+      }
       refreshAllPlayersRoundMetadata(false);
 
       runDynamicPriceEngine(true);
 
       if (appState.loggedIn && appState.confirmedLineup) {
         handleAutoRoundRollover(appState.confirmedLineup);
-        appState.confirmedLineup.roundPoints = 0;
+        appState.confirmedLineup.roundPoints = isNewLocked ? 0 : evaluateLineupScore(getActiveScoringLineup(appState.confirmedLineup)).total;
         appState.confirmedLineup.roundPointsRound = nextNum;
         if (!appState.hasUnsavedChanges) {
           appState.draftLineup = cloneObj(appState.confirmedLineup);
@@ -3754,7 +3893,7 @@
           appState.draftLineup.lastProcessedRound = appState.confirmedLineup.lastProcessedRound;
           appState.draftLineup.lastProcessedWeek = appState.confirmedLineup.lastProcessedWeek;
           appState.draftLineup.totalPoints = appState.confirmedLineup.totalPoints;
-          appState.draftLineup.roundPoints = 0;
+          appState.draftLineup.roundPoints = appState.confirmedLineup.roundPoints;
           appState.draftLineup.roundPointsRound = nextNum;
         }
         saveCurrentAccountToStorage();
@@ -3765,8 +3904,8 @@
       renderAll();
       showToast(
         t(
-          `انتهت الجولة ${finishedRoundNum}! بدأت الجولة ${nextNum} الآن (0 PTS للجميع + انتقال مجاني جديد).`,
-          `Round ${finishedRoundNum} finished! Round ${nextNum} is now OPEN (reset to 0 PTS + 1 Free Transfer).`
+          `انتهت الجولة ${finishedRoundNum}! فُتحت الجولة ${nextNum} للتحضير (+1 انتقال مجاني) وتبقى نقاط الجولة ${finishedRoundNum} ظاهرة حتى انطلاق أول مباراة في الجولة ${nextNum}.`,
+          `Round ${finishedRoundNum} finished! Round ${nextNum} is now OPEN (+1 Free Transfer). Round ${finishedRoundNum} points remain visible until Round ${nextNum} tips off.`
         ),
         'success'
       );
@@ -3869,19 +4008,24 @@
           }
         });
 
-        // تحديث جدول الفرق في الجولة الحالية (teamRoundSchedule) بالحالة الحية
+        // تحديث جدول الفرق في الجولة الحالية (teamRoundSchedule) بالحالة الحية وفك القفل تلقائياً عند انتهاء المباريات (FINAL)
         const currSched = ri.teamRoundSchedule || {};
         Object.values(currSched).forEach(tObj => {
-          (tObj.games || []).forEach(g => {
+          const tGames = Array.isArray(tObj.games) ? tObj.games : [];
+          tGames.forEach(g => {
             const liveEv = fetchedByEvId.get(String(g.evId || ''));
             if (liveEv) {
               g.status = liveEv.status;
               g.state = liveEv.state;
+              g.isFinal = Boolean(liveEv.done || liveEv.state === 'post');
               g.score = liveEv.score;
               g.notes = liveEv.clock;
               if (liveEv.state !== 'pre') g.time = liveEv.clock || 'Final';
             }
           });
+          const isBlankTeam = Boolean(tObj.isBlank || tGames.length === 0);
+          tObj.allGamesFinal = isBlankTeam || tGames.every(g => Boolean(g.isFinal) || g.state === 'post' || String(g.status || '').toUpperCase() === 'FINISHED');
+          tObj.isTeamLocked = Boolean(ri.isCurrentRoundLocked && !isBlankTeam && !tObj.allGamesFinal);
         });
 
         // حساب إحصائيات الجولة الحية (جارية / منتهية / قادمة)
@@ -3913,6 +4057,15 @@
           });
         }
 
+        // تصفير نقاط الجولة السابقة فقط عند انطلاق أول مباراة فعلياً في الجولة الجديدة!
+        const firstTipMs = Date.parse(ri.firstGameIso || '');
+        const hasTippedOffNow = liveCnt > 0 || doneCnt > 0 || (!isNaN(firstTipMs) && Date.now() >= firstTipMs);
+        if (ri.scoresFromPreviousRound && hasTippedOffNow) {
+          window.__PLAYER_ROUND_GAMES__ = {};
+          ri.scoresFromPreviousRound = false;
+          ri.displayScoreRoundNumber = getCurrentRoundNumber();
+        }
+
         // جلب Box Score الحي للمباريات الجارية الآن (LIVE) والمنتهية حديثاً داخل الجولة الحالية
         if (eventsToFetchBox.length > 0) {
           const boxResponses = await Promise.allSettled(
@@ -3933,8 +4086,9 @@
               players: rows
             };
 
-            // دمج الإحصائيات الحية في window.__PLAYER_ROUND_GAMES__ مع الحفاظ على مباراتي B2B / الدبل
+            // دمج الإحصائيات الحية في window.__PLAYER_ROUND_GAMES__ مع الحفاظ على مباراتي B2B
             rows.forEach(row => {
+              row.roundNumber = getCurrentRoundNumber();
               const list = Array.isArray(window.__PLAYER_ROUND_GAMES__[row.normKey])
                 ? [...window.__PLAYER_ROUND_GAMES__[row.normKey]]
                 : [];
@@ -4936,9 +5090,11 @@
     function renderUpcomingFixtureCardHTML(fx) {
       const isB2B = Boolean(fx.isB2B || fx.isBackToBack);
       const isDbl = Boolean(fx.isDoubleRound) && !isB2B;
+      const fxRound = Number(fx.roundNumber || 0);
       const dateStr = fx.isoKsa ? fmtDateByLang(fx.isoKsa) : (fx.rawDate ? fmtDateByLang(fx.rawDate) : (isEn() ? (fx.dateEn || fx.date) : fx.date));
       return `
         <div class="p-2.5 rounded-xl nba-soft-panel flex flex-col items-center text-center gap-1 relative ${isB2B ? 'ring-1 ring-amber-500/60' : ''}">
+          ${fxRound > 0 ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold" style="background: var(--accent-soft); color: var(--accent);">${t(`مباراة الجولة ${fxRound}`, `Round ${fxRound}`)}</span>` : ''}
           ${renderTeamLogoHTML(fx.opp, 'w-8 h-8')}
           <div class="text-[11px] font-bold text-main">${fx.isHome ? 'vs' : '@'} ${fx.opp}</div>
           <div class="text-[10px] text-sec">${fx.isHome ? t('على أرضه', 'Home') : t('خارج أرضه', 'Away')}</div>
@@ -4955,11 +5111,13 @@
     function renderPlayerRoundBreakdownInnerHTML(p) {
       const bd = getPlayerRoundBreakdown(p);
       const rNum = bd.roundNumber;
-      const badgeHTML = bd.isBackToBack
+      const badgeHTML = bd.isBlank
+        ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-extrabold badge-blank">${t(`😴 راحة في الجولة ${rNum}`, `😴 Blank (Round ${rNum})`)}</span>`
+        : bd.isBackToBack
         ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-extrabold badge-b2b">${t('⚡ باك تو باك — مجموع مباراتين', '⚡ Back-to-Back — 2-Game Total')}</span>`
         : bd.isDoubleRound
         ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-extrabold badge-double">${t('🔥 دبل جولة — مجموع مباراتين', '🔥 Double Round — 2-Game Total')}</span>`
-        : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold" style="background: var(--bg-input); color: var(--text-sec);">${bd.roundGamesCount > 0 ? t('مباراة واحدة في الجولة', '1 Game This Round') : t('لا توجد مباراة مجدولة في هذه الجولة', 'No Game Scheduled This Round')}</span>`;
+        : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold" style="background: var(--bg-input); color: var(--text-sec);">${bd.roundGamesCount > 0 ? t(`مباراة الجولة ${rNum}`, `Round ${rNum} Game`) : t('لا توجد مباراة في هذه الجولة', 'No Game This Round')}</span>`;
 
       const livePill = bd.hasLiveGame
         ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold badge-live-pill"><span class="live-dot-pulse" style="background:#fff;width:6px;height:6px;"></span>LIVE</span>`
@@ -4967,7 +5125,10 @@
 
       const gameRowsHTML = bd.games.length
         ? bd.games.map(g => {
-            const gameTitle = t(`المباراة ${g.gameNum}`, `Game ${g.gameNum}`);
+            const gRound = Number(g.roundNumber || rNum);
+            const gameTitle = bd.games.length >= 2
+              ? t(`مباراة ${g.gameNum} • الجولة ${gRound}`, `Game ${g.gameNum} • Round ${gRound}`)
+              : t(`مباراة الجولة ${gRound}`, `Round ${gRound} Game`);
             const dateDisp = g.isoKsa ? fmtDateByLang(g.isoKsa) : (isEn() ? (g.dateEn || g.date) : g.date);
             if (g.played) {
               const has3pmBonus = (g.threePm || 0) >= leagueConfig.rules.threePmBonusThreshold;
@@ -5037,9 +5198,11 @@
               </div>
             `;
           }).join('')
-        : `<div class="text-[11px] text-sec text-center py-2">${t('لا توجد مباريات مسجلة في هذه الجولة حتى الآن (0 PTS).', 'No games recorded in this round yet (0 PTS).')}</div>`;
+        : (bd.isBlank
+          ? `<div class="p-3 rounded-xl text-[11px] text-sec text-center border border-dashed" style="background: var(--bg-card); border-color: var(--border-strong);">${t(`😴 فريق ${getTeamName(p.team)} في حالة راحة (Blank) في الجولة ${rNum} — تبدأ مباراته القادمة في الجولة ${getNextRoundNumber()}، ولا يخضع اللاعب للقفل.`, `😴 ${getTeamName(p.team)} has a Blank in Round ${rNum} — their next game starts in Round ${getNextRoundNumber()}, so this player is unlocked.`)}</div>`
+          : `<div class="text-[11px] text-sec text-center py-2">${t('لا توجد مباريات مسجلة في هذه الجولة حتى الآن (0 PTS).', 'No games recorded in this round yet (0 PTS).')}</div>`);
 
-      // سطر المجموع النهائي للجولة بالصيغة التوضيحية (المباراة 1 (15) + المباراة 2 (14) = 29 PTS)
+      // سطر المجموع النهائي للجولة بالصيغة التوضيحية
       let formulaLine = '';
       if (bd.games.length >= 2) {
         const parts = bd.games.map(g => {
@@ -5052,7 +5215,7 @@
       }
 
       return `
-        <div class="rounded-2xl p-3.5 space-y-2.5 border" style="background: var(--bg-elevated); border-color: ${bd.isBackToBack ? 'rgba(245,158,11,0.45)' : bd.isDoubleRound ? 'rgba(239,68,68,0.42)' : 'var(--accent-border)'};">
+        <div class="rounded-2xl p-3.5 space-y-2.5 border" style="background: var(--bg-elevated); border-color: ${bd.isBackToBack ? 'rgba(245,158,11,0.45)' : bd.isBlank ? 'var(--border-strong)' : 'var(--accent-border)'};">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-1.5">
               <span class="text-xs sm:text-sm font-extrabold text-main">${t(`تفاصيل نقاط الجولة ${rNum}`, `Round ${rNum} Breakdown`)}</span>
@@ -5072,13 +5235,17 @@
     function renderRecentGameRowHTML(g) {
       const has3pmBonus = (g.threePm || 0) >= 5;
       const hasRatBonus = (g.rating || 0) >= 8.0;
+      const gRound = Number(g.roundNumber || 0);
       return `
         <div class="p-2.5 rounded-xl nba-soft-panel flex items-center justify-between gap-2 text-xs">
           <div class="flex items-center gap-2 min-w-0">
             ${renderTeamLogoHTML(g.opp, 'w-7 h-7')}
             <div class="min-w-0">
-              <div class="font-bold text-main truncate">${g.isHome ? 'vs' : '@'} ${g.opp} <span class="text-[10px] font-normal text-muted">• ${g.date || ''}</span></div>
-              <div class="text-[10px] text-sec tabular">${g.pts}P • ${g.reb}R • ${g.ast}A • ${g.blk}B • ${g.stl}S • ${g.threePm || 0} 3PM</div>
+              <div class="flex flex-wrap items-center gap-1 font-bold text-main">
+                ${gRound > 0 ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold shrink-0" style="background: var(--accent-soft); color: var(--accent);">${t(`مباراة الجولة ${gRound}`, `Round ${gRound} Game`)}</span>` : ''}
+                <span class="truncate">${g.isHome ? 'vs' : '@'} ${g.opp} <span class="text-[10px] font-normal text-muted">• ${g.date || ''}</span></span>
+              </div>
+              <div class="text-[10px] text-sec tabular mt-0.5">${g.pts}P • ${g.reb}R • ${g.ast}A • ${g.blk}B • ${g.stl}S • ${g.threePm || 0} 3PM</div>
             </div>
           </div>
           <div class="${isEn() ? 'text-right' : 'text-left'} shrink-0 space-y-0.5">
@@ -5410,8 +5577,12 @@
       if (isEffCap) displayPts = displayPts * (lineup.activeChip === 'tc' ? 3 : 2);
       const rookieOff = (slotType === 'rookie' && lineup.activeChip !== 'rk');
 
-      // شارات الباك تو باك (⚡ B2B) والدبل (🔥 2G) والحالة الحية (🔴 LIVE) والوميض الأخضر
+      // شارات الباك تو باك (⚡ B2B) والراحة (😴 Blank) والقفل الصارم (🔒 / 🔓) والحالة الحية (🔴 LIVE)
       const roundBadge = getPlayerRoundBadgeInfo(p, badgeRoundScope);
+      const lockSt = !isInspect ? getPlayerLockState(p.id) : { isLocked: false, isBlank: roundBadge.isBlank, isUnlockedAfterFinal: false };
+      const isPlayerStrictlyLocked = Boolean(lockSt.isLocked);
+      const isUnlockedAfterFinal = Boolean(!isInspect && lockSt.isUnlockedAfterFinal);
+      const scoreR = getScoreDisplayRoundNumber();
       const isLivePlayer = badgeRoundScope === 'current' && Boolean(p.isLiveNow);
       const recentlyIncreased = Boolean(
         badgeRoundScope === 'current' &&
@@ -5419,7 +5590,9 @@
         (Date.now() - liveScoreEngine.recentPointsIncrease[p.id]) < 4500
       );
 
-      const multiGameRibbon = roundBadge.isBackToBack
+      const multiGameRibbon = roundBadge.isBlank
+        ? `<span class="px-1.5 py-[1px] rounded-full text-[8px] sm:text-[9px] font-extrabold badge-blank leading-tight whitespace-nowrap">${t('😴 راحة', '😴 Blank')}</span>`
+        : roundBadge.isBackToBack
         ? `<span class="px-1.5 py-[1px] rounded-full text-[8px] sm:text-[9px] font-extrabold badge-b2b leading-tight whitespace-nowrap">${t('⚡ باك تو باك', '⚡ B2B')}</span>`
         : roundBadge.isDoubleRound
         ? `<span class="px-1.5 py-[1px] rounded-full text-[8px] sm:text-[9px] font-extrabold badge-double leading-tight whitespace-nowrap">${t('🔥 دبل', '🔥 2G')}</span>`
@@ -5429,10 +5602,16 @@
         ? `<span class="inline-flex items-center gap-0.5 px-1.5 py-[1px] rounded-full text-[8px] font-extrabold badge-live-pill leading-tight whitespace-nowrap"><span class="live-dot-pulse" style="background:#fff;width:5px;height:5px;"></span>LIVE</span>`
         : '';
 
+      const lockCornerBadge = isPlayerStrictlyLocked
+        ? `<span title="${escapeHtml(t(lockSt.reasonAr, lockSt.reasonEn))}" class="absolute -top-1.5 -right-1.5 z-30 w-5 h-5 rounded-full badge-lock-strict text-[10px] flex items-center justify-center">🔒</span>`
+        : isUnlockedAfterFinal
+        ? `<span title="${escapeHtml(t(lockSt.reasonAr, lockSt.reasonEn))}" class="absolute -top-1.5 -right-1.5 z-30 w-5 h-5 rounded-full badge-unlock-final text-[9px] flex items-center justify-center">🔓</span>`
+        : '';
+
       const statusBadge = p.status === 'injured'
-        ? `<span class="absolute -top-1 -right-1 z-20 w-5 h-5 rounded-full bg-red-600 border-2 border-white text-[10px] text-white flex items-center justify-center font-bold shadow">!</span>`
+        ? `<span class="absolute ${lockCornerBadge ? 'top-4' : '-top-1'} -right-1 z-20 w-5 h-5 rounded-full bg-red-600 border-2 border-white text-[10px] text-white flex items-center justify-center font-bold shadow">!</span>`
         : p.status === 'doubtful'
-        ? `<span class="absolute -top-1 -right-1 z-20 w-5 h-5 rounded-full bg-amber-400 text-slate-950 border-2 border-white text-[10px] flex items-center justify-center font-bold shadow">?</span>`
+        ? `<span class="absolute ${lockCornerBadge ? 'top-4' : '-top-1'} -right-1 z-20 w-5 h-5 rounded-full bg-amber-400 text-slate-950 border-2 border-white text-[10px] flex items-center justify-center font-bold shadow">?</span>`
         : '';
 
       const capBadge = isOrigCap
@@ -5451,7 +5630,7 @@
       if (mode === 'photos') {
         visual = `
           <div class="relative flex items-center justify-center pt-1 pb-1">
-            ${capBadge}${statusBadge}
+            ${capBadge}${lockCornerBadge}${statusBadge}
             ${renderPlayerPhotoHTML(p, 'w-[66px] h-[66px] sm:w-[74px] sm:h-[74px]', slotType === 'rookie' ? 'border-amber-400' : 'border-white')}
             <span class="absolute bottom-0 right-0 px-1.5 py-0.5 rounded bg-slate-950/90 text-[9px] font-bold text-white">${p.team}</span>
           </div>
@@ -5459,14 +5638,14 @@
       } else if (mode === 'kits') {
         visual = `
           <div class="relative jersey-stage-shadow">
-            ${capBadge}${statusBadge}
+            ${capBadge}${lockCornerBadge}${statusBadge}
             ${render3DJerseySVG(p.team, p.number, slotType === 'rookie', 74, side, p.name)}
           </div>
         `;
       } else {
         visual = `
           <div class="relative jersey-stage-shadow">
-            ${capBadge}${statusBadge}
+            ${capBadge}${lockCornerBadge}${statusBadge}
             ${render3DJerseySVG(p.team, p.number, slotType === 'rookie', 74, side, p.name)}
             <div class="absolute -bottom-1 -right-1 z-20">${renderPlayerPhotoHTML(p, 'w-8 h-8', 'border-white')}</div>
           </div>
@@ -5474,18 +5653,24 @@
       }
 
       const nextFx = getTeamNext3(p.team)[0];
-      const nextLabel = nextFx ? `${nextFx.isHome ? 'vs' : '@'} ${nextFx.opp}` : p.team;
+      const nextLabel = roundBadge.isBlank ? t('راحة', 'Blank') : (nextFx ? `${nextFx.isHome ? 'vs' : '@'} ${nextFx.opp}` : p.team);
       const shownPrice = slotType === 'rookie' ? '$0M' : `$${p.price.toFixed(1)}M`;
       const ptsSpanClass = rookieOff
         ? 'text-amber-700'
         : (isLivePlayer ? 'text-red-600 font-extrabold' : 'text-emerald-700 font-extrabold');
+      const roundShortPts = isEn() ? `${displayPts}pt • R${scoreR}` : `${displayPts}pt • ج${scoreR}`;
       const rightLabel = isTransfer
-        ? `<span class="text-[#1D428A]">${t('تبديل', 'Swap')}</span>`
-        : `<span class="inline-flex items-center gap-0.5 ${ptsSpanClass} ${recentlyIncreased ? 'pts-flash-up' : ''}">${isLivePlayer ? '<span class="live-dot-pulse" style="width:5px;height:5px;"></span>' : ''}${rookieOff ? t('مطفأة', 'OFF') : `${displayPts}pt`}</span>`;
+        ? (isPlayerStrictlyLocked
+          ? `<span class="text-amber-700 font-extrabold">🔒 ${t('مقفل', 'Locked')}</span>`
+          : `<span class="text-[#1D428A]">${t('تبديل', 'Swap')}</span>`)
+        : `<span class="inline-flex items-center gap-0.5 ${ptsSpanClass} ${recentlyIncreased ? 'pts-flash-up' : ''}">${isLivePlayer ? '<span class="live-dot-pulse" style="width:5px;height:5px;"></span>' : ''}${rookieOff ? t('مطفأة', 'OFF') : roundShortPts}</span>`;
+
+      const effectiveDragAttr = (isManage && p && slotType !== 'rookie' && !isPlayerStrictlyLocked)
+        ? dragAttr : '';
 
       return `
-        <div ${dataAttrs} ${clickAttr} ${dragAttr}
-             class="fpl-player-token ${isManage && slotType !== 'rookie' ? 'draggable-token' : ''} ${isSwapSelected ? 'is-swap-selected' : ''} flex flex-col items-center w-[98px] sm:w-[118px] select-none">
+        <div ${dataAttrs} ${clickAttr} ${effectiveDragAttr}
+             class="fpl-player-token ${isManage && slotType !== 'rookie' && !isPlayerStrictlyLocked ? 'draggable-token' : ''} ${isPlayerStrictlyLocked ? 'is-player-locked' : ''} ${isSwapSelected ? 'is-swap-selected' : ''} flex flex-col items-center w-[104px] sm:w-[122px] select-none">
           ${visual}
           ${(multiGameRibbon || liveTopBadge) ? `
             <div class="relative z-20 -mt-1.5 mb-0.5 flex items-center justify-center gap-1 flex-wrap">
@@ -5494,9 +5679,9 @@
           ` : ''}
           <div class="fpl-clean-plate ${multiGameRibbon || liveTopBadge ? '' : 'mt-1'}">
             <div class="fpl-clean-name text-[10px] sm:text-[11px]" dir="ltr">${shortName}</div>
-            <div class="fpl-clean-sub text-[9px] sm:text-[10px]">
-              <span dir="ltr" class="truncate">${nextLabel} • ${shownPrice}</span>
-              ${rightLabel}
+            <div class="fpl-clean-sub text-[8.5px] sm:text-[9.5px] gap-1">
+              <span dir="ltr" class="truncate">${isTransfer ? `${nextLabel} • ${shownPrice}` : shownPrice}</span>
+              <span class="shrink-0 whitespace-nowrap">${rightLabel}</span>
             </div>
           </div>
         </div>
@@ -5517,9 +5702,9 @@
           <!-- لوحات NBA الإعلانية العلوية -->
           <div class="relative z-10 flex items-center justify-center gap-2 sm:gap-3 mb-2">
             <div class="px-3.5 py-1 rounded-lg bg-[#1D428A]/90 border border-white/25 text-[10px] font-bold text-white tracking-wider">NBA FANTASY</div>
-            <div class="px-3.5 py-1 rounded-lg bg-[#C8102E]/90 border border-white/25 text-[10px] font-bold text-white tracking-wider inline-flex items-center gap-1.5">
+            <div class="px-3.5 py-1 rounded-lg bg-[#C8102E]/90 border border-white/25 text-[10px] font-extrabold text-white tracking-wider inline-flex items-center gap-1.5">
               ${isLiveBanner ? '<span class="live-dot-pulse" style="background:#fff;width:6px;height:6px;"></span>' : ''}
-              <span>ROUND ${displayRNum}${isLiveBanner ? ' • LIVE' : ''}</span>
+              <span>${t(`الجولة ${displayRNum}${isLiveBanner ? ' • مباشر' : ''}`, `ROUND ${displayRNum}${isLiveBanner ? ' • LIVE' : ''}`)}</span>
             </div>
           </div>
 
@@ -5575,6 +5760,7 @@
       const ri = leagueConfig.roundInfo || leagueConfig.weekInfo;
       const currR = getCurrentRoundNumber();
       const nextR = getNextRoundNumber();
+      const scoreR = getScoreDisplayRoundNumber();
       const locked = isCurrentRoundLocked();
       const rStatus = getCurrentRoundStatus();
       const snap = appState.confirmedLineup.lockedRoundSnapshot || appState.confirmedLineup.lockedWeekSnapshot;
@@ -5635,23 +5821,23 @@
               ${renderSyncStatusBadgeHTML()}
             </div>
 
-            <!-- شريط الـ 3 أرقام الرئيسي (مثل FPL تماماً) -->
+            <!-- شريط الـ 3 أرقام الرئيسي برقم الجولة الفعلي -->
             <div class="grid grid-cols-3 gap-2.5">
               <div class="nba-soft-panel rounded-2xl p-3 text-center">
-                <div class="text-[11px] font-semibold text-sec">${t('متوسط الجولة', 'Round Average')}</div>
+                <div class="text-[11px] font-semibold text-sec">${t(`متوسط الجولة ${scoreR}`, `Round ${scoreR} Average`)}</div>
                 <div class="text-xl sm:text-2xl font-bold text-main tabular mt-0.5">${wkMetrics.avgPts}</div>
                 <div class="text-[10px] text-muted">PTS</div>
               </div>
               <div class="rounded-2xl p-3 text-center text-white relative overflow-hidden" style="background: linear-gradient(135deg, #1D428A 0%, #17346E 100%);">
                 <div class="text-[11px] font-semibold text-blue-100 inline-flex items-center justify-center gap-1.5">
                   ${myLivePlayersCount > 0 ? '<span class="live-dot-pulse"></span>' : ''}
-                  <span>${t(`نقاطك (الجولة ${currR})`, `Your Pts (Round ${currR})`)}</span>
+                  <span>${t(`نقاطك (الجولة ${scoreR})`, `Your Points (Round ${scoreR})`)}</span>
                 </div>
                 <div class="text-2xl sm:text-3xl font-bold tabular mt-0.5">${displayedMyPts}</div>
                 <div class="text-[10px] text-blue-200 tabular">${t('المجموع', 'Total')}: ${displayedTotalPts} PTS</div>
               </div>
               <button onclick="openHighestScorerModal()" class="nba-soft-panel hover:border-[var(--accent)] rounded-2xl p-3 text-center transition group">
-                <div class="text-[11px] font-semibold text-sec group-hover:text-accent">${t('أعلى نقاط ↗', 'Highest ↗')}</div>
+                <div class="text-[11px] font-semibold text-sec group-hover:text-accent">${t(`أعلى نقاط (الجولة ${scoreR}) ↗`, `Highest (Round ${scoreR}) ↗`)}</div>
                 <div class="text-xl sm:text-2xl font-bold text-pos tabular mt-0.5">${wkMetrics.highestPts}</div>
                 <div class="text-[10px] text-accent font-semibold">${t('عرض التشكيلة', 'View Squad')}</div>
               </button>
@@ -5764,7 +5950,8 @@
                 </span>
               `}
               <span class="inline-flex items-center gap-1 text-[10px] font-bold text-amber-500">⚡ ${t('باك تو باك', 'B2B')}</span>
-              <span class="inline-flex items-center gap-1 text-[10px] font-bold text-red-500">🔥 ${t('دبل 2G', '2G Double')}</span>
+              <span class="inline-flex items-center gap-1 text-[10px] font-bold text-sec">😴 ${t('راحة', 'Blank')}</span>
+              <span class="inline-flex items-center gap-1 text-[10px] font-bold text-warn">🔒 ${t('مقفل حتى نهاية مباراته', 'Locked until FINAL')}</span>
             </div>
             <div class="flex items-center gap-2.5">
               <span id="live-last-updated-text" class="text-[11px] text-muted font-semibold tabular">${formatLiveUpdatedAgoText()}</span>
@@ -5913,6 +6100,10 @@
       const pidB = getSlotPlayerId(l, dst.slotType, dst.slotIndex);
       if (!pidA && !pidB) return;
 
+      // قفل اللاعبين الصارم: يمنع تبديل أي لاعب لم تنتهِ مباراته في الجولة الحالية رسمياً
+      if (pidA && guardPlayerLockOrToast(pidA)) { appState.swapSource = null; renderAll(); return; }
+      if (pidB && guardPlayerLockOrToast(pidB)) { appState.swapSource = null; renderAll(); return; }
+
       setSlotPlayerId(l, src.slotType, src.slotIndex, pidB);
       setSlotPlayerId(l, dst.slotType, dst.slotIndex, pidA);
 
@@ -5927,6 +6118,8 @@
 
     window.startTouchDragSwap = function(ev, slotType, slotIndex) {
       if (ev.button && ev.button !== 0) return;
+      const srcPid = getSlotPlayerId(appState.draftLineup, slotType, slotIndex);
+      if (srcPid && getPlayerLockState(srcPid).isLocked) return;
       const sourceEl = ev.currentTarget;
       dragState = { slotType, slotIndex, sourceEl, startX: ev.clientX, startY: ev.clientY, active: false, ghostEl: null, currentTarget: null };
 
@@ -5986,6 +6179,8 @@
 
     window.cancelSwapMode = function() { appState.swapSource = null; renderAll(); };
     window.beginTapSwap = function(slotType, slotIndex) {
+      const pid = getSlotPlayerId(appState.draftLineup, slotType, slotIndex);
+      if (pid && guardPlayerLockOrToast(pid)) return;
       closePlayerDetailModal();
       appState.swapSource = { slotType, slotIndex };
       renderAll();
@@ -6004,11 +6199,19 @@
         openPlayerPicker(slotType, slotIndex);
         return;
       }
+      // قفل اللاعبين الصارم: حتى في تبويب الانتقالات أو تحضير الجولة القادمة، يُمنع بيع أو تبديل اللاعب المقفل ويُعرض سبب القفل مع معاينة تفاصيله
+      if (getPlayerLockState(pid).isLocked) {
+        guardPlayerLockOrToast(pid);
+        openPlayerDetailModal(pid, { mode: 'manage', slotType, slotIndex });
+        return;
+      }
       if (courtMode === 'transfers') openPlayerPicker(slotType, slotIndex);
       else openPlayerDetailModal(pid, { mode: 'manage', slotType, slotIndex });
     };
 
     window.openPlayerPicker = function(slotType, slotIndex) {
+      const existingPid = getSlotPlayerId(appState.draftLineup, slotType, slotIndex);
+      if (existingPid && guardPlayerLockOrToast(existingPid)) return;
       pickerState.slotType = slotType;
       pickerState.slotIndex = slotIndex;
       pickerState.statusFilter = 'all';
@@ -6116,7 +6319,9 @@
           : p.status === 'doubtful'
           ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold" style="background:var(--warning-soft);color:var(--warning);">${t('مشكوك', 'GTD')}</span>` : '';
         const bInfo = getPlayerRoundBadgeInfo(p, pickerRoundScope);
-        const schedTag = bInfo.isBackToBack
+        const schedTag = bInfo.isBlank
+          ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold badge-blank-soft" title="${t(`فريق في راحة في الجولة ${pickerRoundNum}`, `Blank in Round ${pickerRoundNum}`)}">${t('😴 راحة', '😴 Blank')}</span>`
+          : bInfo.isBackToBack
           ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold badge-b2b" title="${t(`باك تو باك في الجولة ${pickerRoundNum}`, `Back-to-Back in Round ${pickerRoundNum}`)}">${t('⚡ باك تو باك', '⚡ B2B')}</span>`
           : bInfo.isDoubleRound
           ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold badge-double-soft" title="${t(`مباراتين في الجولة ${pickerRoundNum}`, `Double Round in Round ${pickerRoundNum}`)}">${t('🔥 دبل', '🔥 2G')}</span>`
@@ -6165,7 +6370,10 @@
       const pr = isRookie ? 0.0 : p.price;
       const rec = (window.__PLAYER_RECENT_GAMES__[normalizeName(p.name)] || []).slice(0, 3);
       const nx = getTeamNext3(p.team);
-      const currR = getCurrentRoundNumber();
+      const scoreR = getScoreDisplayRoundNumber();
+      const lockSt = getPlayerLockState(p.id);
+      const isPlayerStrictlyLocked = Boolean(lockSt.isLocked);
+      const isUnlockedAfterFinal = Boolean(lockSt.isUnlockedAfterFinal);
 
       content.innerHTML = `
         <div class="p-5 space-y-4 max-h-[88vh] overflow-y-auto custom-scroll">
@@ -6178,13 +6386,25 @@
                   <span class="text-[11px] font-semibold ${p.status === 'injured' ? 'text-err' : p.status === 'doubtful' ? 'text-warn' : 'text-pos'}">
                     ${p.status === 'injured' ? t('مصاب (OUT)', 'Injured (OUT)') : p.status === 'doubtful' ? t('مشكوك (GTD)', 'Questionable (GTD)') : t('جاهز (FIT)', 'Healthy (FIT)')}
                   </span>
+                  ${isPlayerStrictlyLocked ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold badge-lock-strict">🔒 ${t('مقفل', 'Locked')}</span>` : isUnlockedAfterFinal ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold badge-unlock-final">🔓 ${t('مفتوح', 'Unlocked')}</span>` : ''}
                 </div>
                 <h3 class="text-lg font-bold text-main mt-1">${p.name}</h3>
-                <div class="text-xs font-bold text-pos tabular mt-0.5">$${pr.toFixed(1)}M • <span class="text-main">${p.pts} PTS ${t(`الجولة ${currR}`, `Round ${currR}`)}</span></div>
+                <div class="text-xs font-bold text-pos tabular mt-0.5">$${pr.toFixed(1)}M • <span class="text-main">${p.pts} PTS</span> <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold" style="background: var(--accent-soft); color: var(--accent);">${t(`الجولة ${scoreR}`, `Round ${scoreR}`)}</span></div>
               </div>
             </div>
             <button onclick="closePlayerDetailModal()" class="w-8 h-8 rounded-lg btn-ghost font-bold text-xs">✕</button>
           </div>
+
+          ${isPlayerStrictlyLocked ? `
+            <div class="p-3 rounded-xl text-xs space-y-1 border" style="background: var(--warning-soft); border-color: rgba(245,158,11,0.45); color: var(--text-main);">
+              <div class="font-extrabold text-warn flex items-center gap-1.5"><span>🔒</span><span>${t(lockSt.reasonAr, lockSt.reasonEn)}</span></div>
+              <div class="text-[11px] text-sec leading-relaxed">${t('لا يمكن بيع اللاعب أو تبديله بين الأساسيين والدكة أو تغيير شارة الكابتن/الاحتياطي عليه حتى تنتهي مباراته رسمياً (FINAL) — بدون أي استثناء حتى لو أُصيب فجأة أو لم يشارك (DNP).', 'Cannot be sold, swapped between starters & bench, or have Captain/Vice changed until his Round game officially finishes (FINAL) — no exceptions even for sudden injury or DNP.')}</div>
+            </div>
+          ` : isUnlockedAfterFinal ? `
+            <div class="p-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 border" style="background: var(--positive-soft); border-color: rgba(34,197,94,0.35); color: var(--positive);">
+              <span>🔓</span><span>${t(lockSt.reasonAr, lockSt.reasonEn)}</span>
+            </div>
+          ` : ''}
 
           ${p.status !== 'fit' ? `
             <div class="p-3 rounded-xl text-xs space-y-0.5" style="background:var(--danger-soft);color:var(--danger);">
@@ -6226,7 +6446,12 @@
             ` : ctx.mode === 'pick' ? (usedRk
               ? `<div class="p-3 rounded-xl text-xs font-bold text-center" style="background:var(--danger-soft);color:var(--danger);">${t('استخدمت هذا الروكي مسبقاً في الخانة المجانية — يمكنك شراؤه بالميزانية في الخانات العادية.', 'You already used this rookie in the free slot — you can still buy them in regular slots.')}</div>`
               : `<button onclick="assignPlayerToSlot('${p.id}', '${ctx.slotType}', ${ctx.slotIndex})" class="w-full py-3 rounded-xl btn-primary font-bold text-sm">${t(`إضافة ${p.name} إلى التشكيلة`, `Add ${p.name} to Squad`)}</button>`
-            ) : `
+            ) : isPlayerStrictlyLocked ? `
+              <div class="p-3 rounded-xl text-xs font-extrabold text-center border" style="background: var(--bg-elevated); border-color: rgba(245,158,11,0.45); color: var(--warning);">
+                🔒 ${t(lockSt.reasonAr, lockSt.reasonEn)}
+              </div>
+              <button onclick="closePlayerDetailModal()" class="w-full py-2.5 rounded-xl btn-ghost font-bold text-xs">${t('إغلاق', 'Close')}</button>
+            ` : `
               ${ctx.slotType === 'starter' ? `
                 <div class="grid grid-cols-2 gap-2">
                   <button onclick="setCaptain('${p.id}')" class="py-3 rounded-xl font-extrabold text-xs shadow-sm transition hover:brightness-110 flex items-center justify-center gap-1.5"
@@ -6260,6 +6485,8 @@
 
     window.assignPlayerToSlot = function(pid, slotType, slotIndex) {
       const l = appState.draftLineup;
+      const existingPid = getSlotPlayerId(l, slotType, slotIndex);
+      if (existingPid && guardPlayerLockOrToast(existingPid)) return;
       ensurePurchasePrices(l);
       const p = getPlayer(pid);
       if (slotType === 'rookie') {
@@ -6293,6 +6520,7 @@
     window.removePlayerFromSlot = function(slotType, slotIndex) {
       const l = appState.draftLineup;
       const oldId = getSlotPlayerId(l, slotType, slotIndex);
+      if (oldId && guardPlayerLockOrToast(oldId)) return;
       setSlotPlayerId(l, slotType, slotIndex, null);
       if (l.captainId === oldId) l.captainId = l.starters.find(Boolean) || null;
       if (l.viceCaptainId === oldId) l.viceCaptainId = null;
@@ -6367,23 +6595,32 @@
               const p = s.player;
               const isCap = l.captainId === p.id;
               const isVice = l.viceCaptainId === p.id;
+              const pLock = getPlayerLockState(p.id);
+              const capLocked = Boolean(l.captainId && getPlayerLockState(l.captainId).isLocked);
+              const viceLocked = Boolean(l.viceCaptainId && getPlayerLockState(l.viceCaptainId).isLocked);
+              const disableC = pLock.isLocked || (capLocked && !isCap);
+              const disableV = pLock.isLocked || (viceLocked && !isVice);
               return `
-                <div class="nba-soft-panel rounded-2xl p-3 flex items-center justify-between gap-2.5 ${isCap ? 'ring-2 ring-amber-400' : isVice ? 'ring-2 ring-sky-400' : ''}">
+                <div class="nba-soft-panel rounded-2xl p-3 flex items-center justify-between gap-2.5 ${isCap ? 'ring-2 ring-amber-400' : isVice ? 'ring-2 ring-sky-400' : ''} ${pLock.isLocked ? 'opacity-80' : ''}">
                   <div class="flex items-center gap-2.5 min-w-0">
                     ${renderPlayerPhotoHTML(p, 'w-10 h-10 shrink-0', isCap ? 'border-amber-400' : isVice ? 'border-sky-400' : 'border-white/30')}
                     <div class="min-w-0">
-                      <div class="text-xs sm:text-sm font-bold text-main truncate">${escapeHtml(p.name)}</div>
+                      <div class="flex items-center gap-1.5">
+                        <span class="text-xs sm:text-sm font-bold text-main truncate">${escapeHtml(p.name)}</span>
+                        ${pLock.isLocked ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold badge-lock-strict shrink-0">🔒</span>` : ''}
+                      </div>
                       <div class="text-[10px] text-sec tabular">${s.pos} • ${p.team} • $${p.price.toFixed(1)}M • ${p.pts} PTS</div>
+                      ${pLock.isLocked ? `<div class="text-[9px] text-warn font-bold mt-0.5">${t(pLock.reasonAr, pLock.reasonEn)}</div>` : ''}
                     </div>
                   </div>
                   <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" onclick="quickAssignCaptain('${p.id}', 'c')"
-                            class="px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold whitespace-nowrap transition active:scale-95"
+                    <button type="button" onclick="quickAssignCaptain('${p.id}', 'c')" ${disableC ? 'disabled' : ''}
+                            class="px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold whitespace-nowrap transition ${disableC ? 'opacity-45 cursor-not-allowed' : 'active:scale-95'}"
                             style="${isCap ? 'background: linear-gradient(135deg, #FBBF24 0%, #D97706 100%); color: #0B1020;' : 'background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border-subtle);'}">
                       ${t('كابتن (C 2x)', 'Captain (C 2x)')}
                     </button>
-                    <button type="button" onclick="quickAssignCaptain('${p.id}', 'v')"
-                            class="px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold whitespace-nowrap transition active:scale-95"
+                    <button type="button" onclick="quickAssignCaptain('${p.id}', 'v')" ${disableV ? 'disabled' : ''}
+                            class="px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold whitespace-nowrap transition ${disableV ? 'opacity-45 cursor-not-allowed' : 'active:scale-95'}"
                             style="${isVice ? 'background: linear-gradient(135deg, #38BDF8 0%, #1D428A 100%); color: #FFFFFF;' : 'background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border-subtle);'}">
                       ${t('احتياطي (V)', 'Vice (V)')}
                     </button>
@@ -6413,7 +6650,10 @@
       const l = appState.draftLineup;
       const p = getPlayer(pid);
       if (!p || !l.starters.includes(pid)) return;
-      const locked = isCurrentWeekLocked();
+      if (guardPlayerLockOrToast(pid)) return;
+      if (role === 'c' && l.captainId && l.captainId !== pid && guardPlayerLockOrToast(l.captainId)) return;
+      if (role === 'v' && l.viceCaptainId && l.viceCaptainId !== pid && guardPlayerLockOrToast(l.viceCaptainId)) return;
+      const locked = isCurrentRoundLocked();
 
       if (role === 'c') {
         const prevCap = l.captainId;
@@ -6470,6 +6710,8 @@
     };
 
     window.setCaptain = function(pid) {
+      if (guardPlayerLockOrToast(pid)) return;
+      if (appState.draftLineup.captainId && appState.draftLineup.captainId !== pid && guardPlayerLockOrToast(appState.draftLineup.captainId)) return;
       appState.draftLineup.captainId = pid;
       if (appState.draftLineup.viceCaptainId === pid) appState.draftLineup.viceCaptainId = null;
       ensureCaptainAndViceAssigned(appState.draftLineup);
@@ -6480,6 +6722,8 @@
     };
 
     window.setViceCaptain = function(pid) {
+      if (guardPlayerLockOrToast(pid)) return;
+      if (appState.draftLineup.viceCaptainId && appState.draftLineup.viceCaptainId !== pid && guardPlayerLockOrToast(appState.draftLineup.viceCaptainId)) return;
       appState.draftLineup.viceCaptainId = pid;
       if (appState.draftLineup.captainId === pid) appState.draftLineup.captainId = null;
       ensureCaptainAndViceAssigned(appState.draftLineup);
@@ -6506,25 +6750,61 @@
       const newStarters = [null, null, null, null, null];
       const newBench = [null, null, null];
       const newPrices = {};
+      let preservedLockedCount = 0;
 
-      // 1) اختيار أفضل سوبر ستار متاح كقائد
-      const stars = fitPool.filter(p => p.price >= 45).sort((a, b) => computeAiPlayerScore(b) - computeAiPlayerScore(a));
-      if (stars.length) {
-        const star = stars[0];
+      // احترام القفل الصارم: الإبقاء على أي لاعب مقفل في خانته الأصلية دون المساس به
+      (l.starters || []).forEach((pid, idx) => {
+        if (pid && getPlayerLockState(pid).isLocked) {
+          const lp = getPlayer(pid);
+          if (lp) {
+            const cost = getEffectivePlayerCost(pid, l);
+            newStarters[idx] = pid;
+            used.add(pid);
+            rem = Math.round((rem - cost) * 10) / 10;
+            newPrices[pid] = cost;
+            preservedLockedCount++;
+          }
+        }
+      });
+      (l.bench || []).forEach((pid, idx) => {
+        if (pid && getPlayerLockState(pid).isLocked) {
+          const lp = getPlayer(pid);
+          if (lp) {
+            const cost = getEffectivePlayerCost(pid, l);
+            newBench[idx] = pid;
+            used.add(pid);
+            rem = Math.round((rem - cost) * 10) / 10;
+            newPrices[pid] = cost;
+            preservedLockedCount++;
+          }
+        }
+      });
+
+      if (preservedLockedCount >= 8) {
+        showToast(t(`جميع لاعبي تشكيلتك مقفلون حالياً حتى تنتهي مبارياتهم في الجولة ${getCurrentRoundNumber()}.`, `All 8 players in your squad are locked until their Round ${getCurrentRoundNumber()} games finish.`), 'warning');
+        return;
+      }
+
+      // 1) اختيار أفضل سوبر ستار متاح كقائد (إن كان مركزه شاغراً)
+      const stars = fitPool.filter(p => !used.has(p.id) && p.price >= 45 && p.price <= rem - 20).sort((a, b) => computeAiPlayerScore(b) - computeAiPlayerScore(a));
+      for (const star of stars) {
         const idx = POSITIONS.indexOf(star.pos);
-        if (idx >= 0) {
+        if (idx >= 0 && !newStarters[idx]) {
           newStarters[idx] = star.id;
           used.add(star.id);
           rem = Math.round((rem - star.price) * 10) / 10;
           newPrices[star.id] = star.price;
+          break;
         }
       }
 
-      // 2) دكة اقتصادية عالية القيمة مقابل السعر
+      // 2) إكمال الدكة الشاغرة بلاعبين اقتصاديين
       const benchPool = fitPool.filter(p => !used.has(p.id) && p.price <= 7.5)
         .sort((a, b) => (computeAiPlayerScore(b) / b.price) - (computeAiPlayerScore(a) / a.price));
       for (let b = 0; b < 3; b++) {
-        const pick = benchPool.find(p => !used.has(p.id) && p.price <= Math.min(7.5, rem - 38));
+        if (newBench[b]) continue;
+        const pick = benchPool.find(p => !used.has(p.id) && p.price <= Math.min(7.5, Math.max(2.5, rem - 20)))
+          || NBA_PLAYERS.filter(p => !used.has(p.id) && !p.isRookie2026 && p.price <= rem).sort((a, b2) => a.price - b2.price)[0];
         if (pick) {
           newBench[b] = pick.id;
           used.add(pick.id);
@@ -6533,12 +6813,12 @@
         }
       }
 
-      // 3) إكمال بقية المراكز الأساسية بأعلى إنتاج فانتازي ضمن الميزانية
+      // 3) إكمال بقية المراكز الأساسية الشاغرة بأعلى إنتاج فانتازي ضمن الميزانية
       const openSlots = [0, 1, 2, 3, 4].filter(i => !newStarters[i]);
       openSlots.forEach((idx, order) => {
         const pos = POSITIONS[idx];
         const leftAfter = openSlots.length - order - 1;
-        const maxBudget = Math.max(4.0, Math.round((rem - leftAfter * 8.0) * 10) / 10);
+        const maxBudget = Math.max(3.0, Math.round((rem - leftAfter * 4.0) * 10) / 10);
         const pick = fitPool.filter(p => !used.has(p.id) && p.pos === pos && p.price <= maxBudget)
           .sort((a, b) => computeAiPlayerScore(b) - computeAiPlayerScore(a))[0]
           || NBA_PLAYERS.filter(p => !used.has(p.id) && !p.isRookie2026 && p.pos === pos && p.price <= rem)
@@ -6551,10 +6831,13 @@
         }
       });
 
-      // 4) أفضل روكي مجاني غير مستخدم
-      const bestRk = NBA_PLAYERS.filter(p => p.isRookie2026 && p.status === 'fit' && !used.has(p.id) && !l.usedRookiesHistory.includes(p.id))
-        .sort((a, b) => computeAiPlayerScore(b) - computeAiPlayerScore(a))[0]
-        || NBA_PLAYERS.find(p => p.isRookie2026 && !used.has(p.id));
+      // 4) أفضل روكي مجاني غير مستخدم (مع احترام قفل الروكي الحالي إن كان مقفلاً)
+      const rkLocked = Boolean(l.rookieSlot && getPlayerLockState(l.rookieSlot).isLocked);
+      const bestRk = rkLocked ? getPlayer(l.rookieSlot) : (
+        NBA_PLAYERS.filter(p => p.isRookie2026 && p.status === 'fit' && !used.has(p.id) && !l.usedRookiesHistory.includes(p.id))
+          .sort((a, b) => computeAiPlayerScore(b) - computeAiPlayerScore(a))[0]
+        || NBA_PLAYERS.find(p => p.isRookie2026 && !used.has(p.id))
+      );
 
       l.starters = newStarters;
       l.bench = newBench;
@@ -6562,12 +6845,14 @@
       l.purchasePrices = { ...(appState.confirmedLineup.purchasePrices || {}), ...newPrices };
 
       const ranked = l.starters.map(getPlayer).filter(Boolean).sort((a, b) => computeAiPlayerScore(b) - computeAiPlayerScore(a));
-      l.captainId = ranked[0]?.id || null;
-      l.viceCaptainId = ranked[1]?.id || null;
+      const keepLockedCap = l.captainId && getPlayerLockState(l.captainId).isLocked && l.starters.includes(l.captainId);
+      const keepLockedVice = l.viceCaptainId && getPlayerLockState(l.viceCaptainId).isLocked && l.starters.includes(l.viceCaptainId);
+      if (!keepLockedCap) l.captainId = ranked.find(p => !keepLockedVice || p.id !== l.viceCaptainId)?.id || ranked[0]?.id || null;
+      if (!keepLockedVice) l.viceCaptainId = ranked.find(p => p.id !== l.captainId)?.id || null;
 
       appState.aiSummaryText = t(
-        `تم اختيار ${ranked[0]?.name || ''} ككابتن و${ranked[1]?.name || ''} كنائب كابتن مع الروكي المجاني ${bestRk?.name || ''} بميزانية مستخدمة $${(BUDGET_LIMIT - rem).toFixed(1)}M من $120.0M.`,
-        `Selected ${ranked[0]?.name || ''} as Captain, ${ranked[1]?.name || ''} as Vice-Captain, and free Rookie ${bestRk?.name || ''} using $${(BUDGET_LIMIT - rem).toFixed(1)}M / $120.0M.`
+        `تم بناء التشكيلة${preservedLockedCount > 0 ? ` (مع الإبقاء على ${preservedLockedCount} لاعب مقفل في الجولة ${getCurrentRoundNumber()})` : ''} بميزانية مستخدمة $${(BUDGET_LIMIT - rem).toFixed(1)}M من $120.0M.`,
+        `Built squad${preservedLockedCount > 0 ? ` (kept ${preservedLockedCount} locked Round ${getCurrentRoundNumber()} player(s))` : ''} using $${(BUDGET_LIMIT - rem).toFixed(1)}M / $120.0M.`
       );
       appState.hasUnsavedChanges = true;
       renderAll();
@@ -7491,46 +7776,46 @@
           ]
         },
         {
-          badge: t('ب • الجولات والباك تو باك والدبل', 'B • Rounds, B2B & Double'),
+          badge: t('ب • الجولات النظيفة (يومين فقط)', 'B • Clean 2-Day Rounds'),
           icon: '⚡',
-          title: t('نظام الجولات التلقائي + ⚡ B2B و 🔥 2G', 'Auto-Rounds, ⚡ B2B & 🔥 2G Double'),
+          title: t('حساب الجولات (يومين فقط) + ⚡ B2B و 😴 راحة', '2-Day Clean Rounds, ⚡ B2B & 😴 Blank'),
           accent: '#F59E0B',
           items: [
             {
-              label: t('نظام الجولات التلقائي (Auto-Rounds)', 'Auto-Rounds System'),
-              desc: t('تمتد كل جولة عبر نافذة 2 إلى 3 أيام مباريات متتالية من جدول NBA الفعلي حتى تلعب جميع فرق الدوري المجدولة مباراتها؛ ولا تنتهي الجولة بعد مباراة واحدة بل بانتهاء آخر مباراة في الجولة بالكامل.', 'Each Round spans a 2–3 consecutive game-day window from the official NBA schedule so all scheduled teams play. A Round only concludes when the final game of that Round finishes.')
+              label: t('حساب الجولات النظيف (يومان فقط — بدون تداخل)', 'Clean 2-Game-Day Rounds (Zero Overlap)'),
+              desc: t('تتكون كل جولة من يومي مباريات متتاليين فقط (2 Game Days) لمنع أي تداخل بين الجولات نهائياً. ويُحسب رقم الجولة الفعلي تلقائياً من متوسط المباريات الملعوبة (GP) عبر فرق الـ NBA الـ 30 (من الجولة 1 حتى الجولة 82).', 'Each Round spans strictly 2 consecutive game days (zero overlap between rounds). The actual Round number (1–82) is calculated automatically from the 30 NBA teams’ official Games Played (GP).')
             },
             {
               label: t('⚡ باك تو باك (Back-to-Back • B2B)', '⚡ Back-to-Back (B2B)'),
-              desc: t('إذا لعب فريق اللاعب مباراتين في يومين متتاليين داخل الجولة (الفرق = يوم واحد)، تظهر عليه شارة برتقالية «⚡ باك تو باك / ⚡ B2B» وتُجمع نقاط المباراتين معاً في رصيد الجولة (المباراة 1 + المباراة 2).', 'When a player’s team plays two games on consecutive days in the Round (1-day gap), they get an amber "⚡ B2B" badge and BOTH games’ fantasy points are summed into their Round total (Game 1 + Game 2).')
+              desc: t('الفريق الوحيد الذي يلعب مباراتين في نفس الجولة هو من لديه باك تو باك حقيقي في اليومين المتتاليين، وتظهر على لاعبيه شارة «⚡ باك تو باك / ⚡ B2B» وتُجمع نقاط المباراتين معاً في رصيد الجولة (المباراة 1 + المباراة 2).', 'The only teams playing twice in the same Round are true Back-to-Backs on consecutive days. Their players show the "⚡ B2B" badge and BOTH games’ points are summed together (Game 1 + Game 2).')
             },
             {
-              label: t('🔥 دبل جولة (Double Round • 2G)', '🔥 Double Round (2G)'),
-              desc: t('إذا لعب فريق اللاعب مباراتين في نفس الجولة ولكن ليسا في يومين متتاليين (مثل اليوم الأول واليوم الثالث في جولة من 3 أيام)، تظهر شارة «🔥 دبل / 🔥 2G» وتُجمع نقاط المباراتين معاً أيضاً!', 'When a team plays two non-consecutive games inside the same Round (e.g. Day 1 and Day 3 of a 3-day Round), they receive a "🔥 2G" badge and both games’ points are summed together too!')
+              label: t('😴 فريق في حالة راحة (Blank)', '😴 Blank Round Team'),
+              desc: t('أي فريق لا توجد له مباراة خلال يومي الجولة يظهر عليه وسم «😴 راحة / 😴 Blank»، وتبدأ مباراته القادمة في الجولة التالية بدون أي تداخل، ويبقى لاعبوه غير مقفلين طوال الجولة.', 'Any team without a scheduled game in the 2-day Round displays "😴 Blank". Their next game starts cleanly in the following Round, and their players remain unlocked for transfers and lineup prep.')
             },
             {
-              label: t('تفصيل مباريات الجولة داخل البطاقة', 'In-Card Round Breakdown'),
-              desc: t('اضغط على أي لاعب لعرض صندوق «تفاصيل نقاط الجولة» الذي يوضح شارة الباك تو باك أو الدبل وسطر كل مباراة على حدة مع الإحصائيات والمجموع النهائي للجولة (مثلاً: المباراة 1 (15) + المباراة 2 (14) = 29 PTS).', 'Tap any player to view their "Round Breakdown" panel showing their B2B/2G badge, each game’s stats & points individually (or "Not started yet"), and the final combined Round total.')
+              label: t('بقاء النقاط للمعاينة حتى انطلاق الجولة الجديدة', 'No Premature Score Reset'),
+              desc: t('تبقى نقاط الجولة المنتهية ظاهرة للمعاينة مع رقم جولتها (مثلاً: 15pt • ج29) ولا تتصفر إلا عند انطلاق أول مباراة فعلياً في الجولة الجديدة.', 'Finished Round scores remain visible with their Round tag (e.g., 15pt • R29) and only reset to 0 when the first game of the new Round tips off.')
             }
           ]
         },
         {
-          badge: t('ج • الديدلاين والقفل', 'C • Deadline & Lock'),
-          icon: '⏰',
-          title: t('قفل الديدلاين وتحضير الجولة القادمة', 'Deadline Lock & Next Round Prep'),
+          badge: t('ج • الديدلاين وقفل اللاعبين الصارم', 'C • Deadline & Strict Lock'),
+          icon: '🔒',
+          title: t('قفل الديدلاين + قفل اللاعبين الصارم (🔒 / 🔓)', 'Deadline & Strict Player Lock (🔒 / 🔓)'),
           accent: 'var(--nba-red)',
           items: [
             {
               label: t('موعد قفل الديدلاين (قبل أول مباراة بـ 15 دقيقة)', 'Deadline Lock (15 Min Before Tip-Off)'),
-              desc: t('يُقفل الديدلاين تلقائياً قبل موعد انطلاق أول مباراة في الجولة بـ 15 دقيقة تماماً (مع عدّاد تنازلي حي أعلى تشكيلتك).', 'The Round deadline locks automatically exactly 15 minutes before the first game of the Round tips off, tracked by a live countdown timer.')
+              desc: t('يُقفل الديدلاين تلقائياً قبل موعد انطلاق أول مباراة في الجولة بـ 15 دقيقة تماماً (مع عدّاد تنازلي حي أعلى تشكيلتك).', 'The Round deadline locks automatically 15 minutes before the first game of the Round tips off, tracked by a live countdown timer.')
             },
             {
-              label: t('الجولة الجارية والمقفلة (LIVE / LOCKED)', 'Live / Locked Round Freeze'),
-              desc: t('طوال فترة لعب الجولة (من انطلاق أول مباراة وحتى انتهاء آخر مباراة فيها) تتجمد التشكيلة والكابتن والبطاقات للجولة الحالية حفاظاً على العدالة، وأي تعديل أو انتقال أو تعيين كابتن أو بطاقة يُحفظ تلقائياً في «تحضير الجولة القادمة».', 'Throughout the Round (from first tip-off until the final game ends), current lineup, captains, and chips are locked for fairness. Any edits, transfers, captain picks, or chips automatically save to "Next Round Prep".')
+              label: t('🔒 قفل اللاعبين الصارم حتى انتهاء مباراتهم (بدون استثناء)', '🔒 Strict Player Lock Until Game Finishes (No Exceptions)'),
+              desc: t('بمجرد انطلاق الجولة: يصبح كل لاعب في تشكيلتك (أساسي أو دكة) ولفريقه مباراة في هذه الجولة مقفلاً تماماً (🔒). يُمنع بيعه في الانتقالات أو تبديله بين الأساسيين والدكة أو تغيير شارة الكابتن/الاحتياطي عليه — بدون أي استثناء حتى لو أُصيب اللاعب فجأة أو لم يُستدعَ (DNP) بعد بداية الجولة.', 'Once the Round starts, every player in your squad (starters or bench) whose team has a game in that Round is strictly locked (🔒). Selling, bench/starter swapping, or changing Captain/Vice on them is strictly blocked — with zero exceptions even for sudden injury or DNP.')
             },
             {
-              label: t('فتح الجولة الجديدة تلقائياً', 'Instant Automatic Round Rollover'),
-              desc: t('بمجرد انتهاء آخر مباراة في الجولة، تُغلق الجولة تلقائياً وتُفتح الجولة القادمة فوراً؛ وتُضاف نقاطك للمجموع العام وتتصفر النقاط للجميع وتحصل على انتقال مجاني جديد (بحد أقصى 2 FT) وتنقص فترة انتظار البطاقات بمقدار جولة واحدة.', 'As soon as the last game of the Round finishes, the Round closes and the next Round opens immediately: points bank to your season total, scores reset to 0, you gain +1 Free Transfer (max 2 FT), and chip cooldowns decrease by 1 Round.')
+              label: t('🔓 فك القفل التلقائي فور نهاية المباراة (FINAL)', '🔓 Automatic Unlock Once Game Ends (FINAL)'),
+              desc: t('بمجرد انتهاء مباراة (أو مباراتي الـ B2B) فريق اللاعب رسمياً (FINAL)، ينفك القفل عنه تلقائياً (🔓) ويصبح متاحاً للبيع أو التعديل في تحضير الجولة القادمة. كما أن لاعبي فرق الراحة (😴 Blank) غير مقفلين.', 'As soon as a player’s team finishes its game (or both B2B games) officially (FINAL), the lock automatically lifts (🔓) so you can edit or transfer them for Next Round Prep. Blank-team players are never locked.')
             }
           ]
         },
@@ -7818,12 +8103,27 @@
       const currR = getCurrentRoundNumber();
       const nextR = getNextRoundNumber();
 
-      // 1) فحص هل حان موعد قفل الجولة الحالية (قبل أول مباراة بـ 15 دقيقة)
+      // 1) فحص هل حان موعد قفل الجولة الحالية (قبل أول مباراة بـ 15 دقيقة) أو انطلاق أول مباراة لتصفير نقاط الجولة السابقة
       const currLockMs = Date.parse(ri.currentRoundLockIso || '');
+      const firstTipMs = Date.parse(ri.firstGameIso || '');
+      let stateChanged = false;
+
+      if (ri.scoresFromPreviousRound && !isNaN(firstTipMs) && nowMs >= firstTipMs) {
+        window.__PLAYER_ROUND_GAMES__ = {};
+        ri.scoresFromPreviousRound = false;
+        ri.displayScoreRoundNumber = currR;
+        refreshAllPlayersRoundMetadata(false);
+        stateChanged = true;
+      }
+
       const lockJustTriggered = !ri.isCurrentRoundLocked && !isNaN(currLockMs) && nowMs >= currLockMs;
       if (lockJustTriggered) {
         ri.isCurrentRoundLocked = true;
         ri.status = liveScoreEngine.liveEventCount > 0 ? 'LIVE' : 'LOCKED';
+        Object.values(ri.teamRoundSchedule || {}).forEach(tObj => {
+          const isBlankTeam = Boolean(tObj.isBlank || !(tObj.games && tObj.games.length));
+          tObj.isTeamLocked = Boolean(!isBlankTeam && !tObj.allGamesFinal);
+        });
         syncMirrorWeekInfoFromRoundInfo();
 
         const nextLockMs = Date.parse(ri.nextRoundLockIso || '');
@@ -7850,8 +8150,13 @@
         saveMarketAndConfig();
         renderAll();
         if (!silent) {
-          showToast(t(`تم قفل ديدلاين الجولة ${currR} قبل أول مباراة بـ 15 دقيقة — يمكنك الآن التحضير للجولة ${nextR}.`, `Round ${currR} deadline locked 15 min before tip-off — you can now prep Round ${nextR}.`), 'info');
+          showToast(t(`تم قفل ديدلاين الجولة ${currR} قبل أول مباراة بـ 15 دقيقة — اللاعبون الذين لم تنتهِ مبارياتهم مقفلون (🔒) حتى انتهاء مبارياتهم.`, `Round ${currR} deadline locked 15 min before tip-off — players with unfinished games are strictly locked (🔒) until FINAL.`), 'info');
         }
+        return true;
+      }
+      if (stateChanged) {
+        saveMarketAndConfig();
+        renderAll();
         return true;
       }
 
