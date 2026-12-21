@@ -774,6 +774,11 @@
     <div id="disclaimer-modal-content" class="nba-surface rounded-3xl w-full max-w-lg max-h-[92vh] overflow-y-auto custom-scroll p-5 sm:p-6 space-y-4"></div>
   </div>
 
+  <!-- نافذة إعلان التحديث الجديد (One-Time "What's New" Update Modal v2.0) -->
+  <div id="update-announcement-modal" onclick="if(event.target===this) closeUpdateAnnouncementModal()" class="hidden fixed inset-0 z-[132] modal-backdrop flex items-center justify-center p-3 sm:p-4">
+    <div id="update-announcement-modal-content" class="nba-surface rounded-3xl w-full max-w-lg max-h-[92vh] overflow-y-auto custom-scroll p-5 sm:p-6 space-y-4"></div>
+  </div>
+
   <!-- نافذة الدعم (Support Modal • Creators.sa Apple Pay / مدى) -->
   <div id="support-modal" onclick="if(event.target===this) closeSupportModal()" class="hidden fixed inset-0 z-[135] modal-backdrop flex items-center justify-center p-3 sm:p-4">
     <div id="support-modal-content" class="nba-surface rounded-3xl w-full max-w-md max-h-[92vh] overflow-y-auto custom-scroll p-5 sm:p-6 space-y-4"></div>
@@ -852,6 +857,7 @@
     const LANG_KEY = 'nba_fpl_lang_v1';
     const PRIVATE_LEAGUES_KEY = 'nba_fpl_private_leagues_v1';
     const DISCLAIMER_KEY = 'nba_fpl_disclaimer_seen_v1';
+    const UPDATE_MODAL_KEY = 'nba_fpl_update_rounds_v2_seen';
     const SUPPORT_URL = 'https://creators.sa/1radx1';
 
     // إعدادات Firebase الحقيقية (Auth + Cloud Firestore)
@@ -1116,12 +1122,12 @@
         {
           date: '21 ديسمبر 2026',
           dateEn: 'Dec 21, 2026',
-          tag: 'تحديث v4.0',
-          tagEn: 'Update v4.0',
-          title: 'إطلاق نظام الجولات + الباك تو باك (⚡ B2B) والدبل (🔥 2G) + النقاط الحية المباشرة!',
-          titleEn: 'Auto-Rounds, Back-to-Back (⚡ B2B), Double (🔥 2G) & Real-Time Live Scoring Launched!',
-          body: 'تنتقل اللعبة الآن تلقائياً بنظام الجولات المتكاملة (2-3 أيام مباريات) مع جمع نقاط مباراتي الباك تو باك والدبل، وتحديث حي للنقاط كل 45 ثانية أثناء المباريات!',
-          bodyEn: 'Fantasy now runs on Auto-Rounds (2-3 game-day windows) with 2-game B2B & Double point sums and real-time live scoring every 45 seconds during games!',
+          tag: 'تحديث v2.0',
+          tagEn: 'Update v2.0',
+          title: 'إطلاق نظام الجولات النظيف (يومين فقط) + قفل اللاعبين الصارم + النقاط الحية!',
+          titleEn: '2-Day Clean Rounds, Strict Player Lock, ⚡ B2B & Live Scoring Launched!',
+          body: 'تتكون كل جولة الآن من يومي مباريات متتاليين فقط لمنع أي تداخل، مع رقم الجولة الفعلي وقفل اللاعبين الصارم (🔒) حتى انتهاء مباراتهم، وتحديث حي للنقاط كل 45 ثانية!',
+          bodyEn: 'Each Round now spans strictly 2 consecutive game days with zero overlap, actual NBA Round numbering, Strict Player Lock (🔒) until FINAL, and real-time 45s live scoring!',
           url: ''
         },
         {
@@ -1471,6 +1477,30 @@
       const p = getPlayer(pid);
       showToast(`🔒 ${p ? p.name + ': ' : ''}${t(lockSt.reasonAr, lockSt.reasonEn)}`, 'warning');
       return true;
+    }
+
+    // فحص هل لدى المدرب تعديلات محفوظة لتحضير الجولة القادمة تختلف عن تشكيلته المجمدة في الجولة الحالية
+    function hasPendingNextRoundEdits(confirmedLineup) {
+      if (!isCurrentRoundLocked() || !confirmedLineup || !confirmedLineup.initialSquadConfirmed) return false;
+      const snap = confirmedLineup.lockedRoundSnapshot || confirmedLineup.lockedWeekSnapshot;
+      if (!snap || !Array.isArray(snap.starters) || !snap.starters.some(Boolean)) return false;
+      if (Number(snap.roundNumber || snap.weekNumber) !== getCurrentRoundNumber()) return false;
+
+      const s1 = confirmedLineup.starters || [];
+      const s2 = snap.starters || [];
+      for (let i = 0; i < 5; i++) {
+        if ((s1[i] || null) !== (s2[i] || null)) return true;
+      }
+      const b1 = confirmedLineup.bench || [];
+      const b2 = snap.bench || [];
+      for (let i = 0; i < 3; i++) {
+        if ((b1[i] || null) !== (b2[i] || null)) return true;
+      }
+      if ((confirmedLineup.rookieSlot || null) !== (snap.rookieSlot || null)) return true;
+      if ((confirmedLineup.captainId || null) !== (snap.captainId || null)) return true;
+      if ((confirmedLineup.viceCaptainId || null) !== (snap.viceCaptainId || null)) return true;
+      if (confirmedLineup.queuedNextChip) return true;
+      return false;
     }
 
     function getPlayerRoundBreakdown(p) {
@@ -2104,6 +2134,7 @@
       renderDeveloperFooter();
       renderSupportModalContent();
       renderDisclaimerModalContent();
+      if (typeof renderUpdateAnnouncementModalContent === 'function') renderUpdateAnnouncementModalContent();
       renderPwaInstallModalContent();
       if (typeof renderCaptainModalContent === 'function') renderCaptainModalContent();
       renderUnsavedModalContent();
@@ -5934,6 +5965,20 @@
             </div>
           ` : ''}
 
+          ${viewingCurrentLocked && hasPendingNextRoundEdits(appState.confirmedLineup) ? `
+            <div class="nba-surface rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3 border" style="background: var(--positive-soft); border-color: rgba(34, 197, 94, 0.45);">
+              <div class="text-xs sm:text-[13px] leading-relaxed text-main font-semibold flex-1 min-w-[220px]">
+                ${t(
+                  `✅ تعديلاتك محفوظة بنجاح! تشكيلتك الحالية في الجولة ${currR} لن تتغير حتى تبدأ الجولة ${nextR}، ويمكنك معاينة تشكيلتك الجديدة في تحضير الجولة القادمة.`,
+                  `✅ Your changes are saved! Your current Round ${currR} lineup won't change until Round ${nextR} begins. You can preview your updated squad in Next Round Prep.`
+                )}
+              </div>
+              <button type="button" onclick="setSquadViewMode('next')" class="px-3.5 py-2 rounded-xl btn-primary text-xs font-extrabold whitespace-nowrap shrink-0 shadow-sm">
+                ${t(`👀 معاينة تشكيلتي (الجولة ${nextR})`, `👀 Preview Round ${nextR}`)}
+              </button>
+            </div>
+          ` : ''}
+
           <!-- شريط النقاط الحية المباشرة فوق الملعب (Real-Time ESPN Live Polling كل 45 ثانية) -->
           <div class="nba-surface rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2" style="border-color: ${liveG > 0 ? 'rgba(239,68,68,0.45)' : 'var(--border-subtle)'};">
             <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -6704,8 +6749,10 @@
       renderCaptainModalContent();
       const roleAr = role === 'c' ? 'كابتن (C 2x)' : 'كابتن احتياطي (V)';
       const roleEn = role === 'c' ? 'Captain (C 2x)' : 'Vice-Captain (V)';
+      const currR = getCurrentRoundNumber();
+      const nextR = getNextRoundNumber();
       showToast(locked
-        ? t(`تم تعيين ${p.name} كـ ${roleAr} للجولة ${getNextRoundNumber()} وحفظه!`, `Assigned ${p.name} as ${roleEn} for Round ${getNextRoundNumber()}!`)
+        ? t(`تم حفظ تشكيلتك للجولة ${nextR} (الجولة ${currR} الحالية تبقى كما هي حتى تنتهي)`, `Saved your squad for Round ${nextR} (current Round ${currR} stays unchanged until it finishes)`)
         : t(`تم تعيين ${p.name} كـ ${roleAr} بنجاح!`, `Assigned ${p.name} as ${roleEn}!`), 'success');
     };
 
@@ -6951,17 +6998,21 @@
       renderAll();
 
       // مزامنة سحابية فورية إلى Cloud Firestore (collection: managers, doc: user.uid)
+      const lockedSaveMsg = t(
+        `تم حفظ تشكيلتك للجولة ${nextR} (الجولة ${currR} الحالية تبقى كما هي حتى تنتهي)`,
+        `Saved your squad for Round ${nextR} (current Round ${currR} stays unchanged until it finishes)`
+      );
       if (fbDb && appState.uid && appState.authMode === 'firebase') {
         syncManagerToFirestore(true).then(ok => {
           if (ok) {
             showToast(isCurrentRoundLocked()
-              ? t(`تم حفظ تشكيلتك في السحابة لتحضير الجولة ${nextR}!`, `Squad synced to cloud for Round ${nextR} Prep!`)
+              ? lockedSaveMsg
               : t(`تم تأكيد وحفظ تشكيلتك في السحابة (${appState.teamName})!`, `Squad confirmed & synced to cloud (${appState.teamName})!`), 'success');
           }
         });
       } else {
         showToast(isCurrentRoundLocked()
-          ? t(`تم حفظ تشكيلتك لتحضير الجولة ${nextR} بنجاح!`, `Squad saved for Round ${nextR} Prep!`)
+          ? lockedSaveMsg
           : t(`تم تأكيد وحفظ تشكيلتك على حسابك (${appState.email})!`, `Squad confirmed & saved (${appState.email})!`), 'success');
       }
       return true;
@@ -7835,7 +7886,7 @@
             },
             {
               label: t('الكابتن (C • 2x) والاحتياطي (V)', 'Captain (C • 2x) & Vice-Captain (V)'),
-              desc: t('تضاعف نقاط الكابتن (2x) طوال الجولة (شاملاً مباراتي الباك تو باك والدبل، أو 3x مع تريبل كابتن). وإذا غاب الكابتن الأساسي (0 نقاط بعد انتهاء مبارياته) تتفعل مضاعفة الاحتياطي (V) تلقائياً.', 'Captain earns 2x points for the full Round (including both B2B/Double games, or 3x with Triple Captain). If your Captain misses all Round games (0 pts), Vice-Captain (V) automatically takes over.')
+              desc: t('تضاعف نقاط الكابتن (2x) طوال الجولة (شاملاً مباراتي الباك تو باك، أو 3x مع تريبل كابتن). وإذا غاب الكابتن الأساسي (0 نقاط بعد انتهاء مبارياته) تتفعل مضاعفة الاحتياطي (V) تلقائياً.', 'Captain earns 2x points for the full Round (including both B2B games, or 3x with Triple Captain). If your Captain misses all Round games (0 pts), Vice-Captain (V) automatically takes over.')
             },
             {
               label: t('التبديل التلقائي من الدكة (Auto-Sub)', 'Automatic Bench Substitution'),
@@ -7871,7 +7922,7 @@
           items: [
             {
               label: t('تريبل كابتن (Triple Captain - 3xC)', 'Triple Captain (3xC)'),
-              desc: t('يضرب نقاط الكابتن ×3 بدلاً من ×2 طوال الجولة (خيار مثالي في جولات الباك تو باك والدبل!) • فترة الانتظار: 4 جولات.', 'Multiplies Captain points by 3x instead of 2x for the whole Round (ideal for B2B & Double rounds!) • Cooldown: 4 Rounds.')
+              desc: t('يضرب نقاط الكابتن ×3 بدلاً من ×2 طوال الجولة (خيار مثالي في جولات الباك تو باك ⚡ B2B!) • فترة الانتظار: 4 جولات.', 'Multiplies Captain points by 3x instead of 2x for the whole Round (ideal for ⚡ B2B rounds!) • Cooldown: 4 Rounds.')
             },
             {
               label: t('بوست الدكة (Bench Boost - BB)', 'Bench Boost (BB)'),
@@ -7898,13 +7949,13 @@
           <div class="nba-surface rounded-3xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
             <div class="space-y-1.5">
               <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold" style="background: var(--accent-soft); color: var(--accent);">
-                📖 ${t('الدليل الرسمي v4.0 • نظام الجولات والـ B2B والنقاط الحية', 'Official Rulebook v4.0 • Auto-Rounds, B2B & Live Scoring')}
+                📖 ${t('الدليل الرسمي v2.0 • جولات يومين + قفل اللاعبين + النقاط الحية', 'Official Rulebook v2.0 • 2-Day Rounds, Strict Lock & Live Scoring')}
               </span>
               <h1 class="text-xl sm:text-2xl font-extrabold text-main">${t('قوانين لعبة NBA Fantasy', 'NBA Fantasy Game Rules')}</h1>
               <p class="text-xs sm:text-sm text-sec max-w-2xl">
                 ${t(
-                  'كل ما تحتاج معرفته حول نظام الجولات التلقائي، الباك تو باك (⚡ B2B) والدبل (🔥 2G)، النقاط الحية المباشرة، الديدلاين، الكابتن، الانتقالات، والبطاقات الخاصة.',
-                  'Everything you need to know about Auto-Rounds, Back-to-Back (⚡ B2B) & Double (🔥 2G), Real-Time Live Scoring, deadlines, captains, transfers, and chips.'
+                  'كل ما تحتاج معرفته حول نظام الجولات النظيف (يومين فقط)، قفل اللاعبين الصارم (🔒)، الباك تو باك (⚡ B2B) والراحة (😴 Blank)، النقاط الحية المباشرة، الديدلاين، الكابتن، الانتقالات، والبطاقات.',
+                  'Everything you need to know about 2-Day Clean Rounds, Strict Player Lock (🔒), Back-to-Back (⚡ B2B) & Blank (😴), Real-Time Live Scoring, deadlines, captains, transfers, and chips.'
                 )}
               </p>
             </div>
@@ -8256,6 +8307,99 @@
       updateCountdown();
     }
 
+    function renderUpdateAnnouncementModalContent() {
+      const box = document.getElementById('update-announcement-modal-content');
+      if (!box) return;
+      box.innerHTML = `
+        <div class="flex items-start justify-between gap-3">
+          <div class="space-y-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold tracking-wide shadow-sm"
+                  style="background: linear-gradient(135deg, #F59E0B 0%, #EA580C 100%); color: #FFFFFF;">
+              ${t('✨ تحديث جديد • v2.0', '✨ NEW UPDATE • v2.0')}
+            </span>
+            <h3 class="text-lg sm:text-xl font-extrabold text-main leading-snug">
+              ${t('تحديث جديد على نظام اللعب والجولات! 🏀', 'New Rounds & Gameplay Update! 🏀')}
+            </h3>
+          </div>
+          <button type="button" onclick="closeUpdateAnnouncementModal()" aria-label="${t('إغلاق', 'Close')}" class="w-8 h-8 rounded-xl btn-ghost text-xs font-bold shrink-0">✕</button>
+        </div>
+
+        <div class="space-y-2.5 text-xs sm:text-[13px] leading-relaxed text-sec">
+          <div class="nba-soft-panel rounded-2xl p-3.5 flex items-start gap-3">
+            <span class="text-xl shrink-0 leading-none mt-0.5">🗓️</span>
+            <div class="space-y-0.5">
+              <div class="font-extrabold text-main">${t('نظام الجولات الجديد (يومين فقط):', 'New 2-Day Rounds System:')}</div>
+              <p>${t(
+                'تم التحول إلى جولات قصيرة (يومي مباريات) لمنع أي تداخل، مع إظهار رقم الجولة الفعلي فوق الملعب وعلى بطاقة كل لاعب وفي تفاصيله.',
+                'Switched to clean 2-game-day Rounds with zero overlap, displaying the actual NBA Round number above the court, on every player card, and in player details.'
+              )}</p>
+            </div>
+          </div>
+
+          <div class="nba-soft-panel rounded-2xl p-3.5 flex items-start gap-3">
+            <span class="text-xl shrink-0 leading-none mt-0.5">🔒</span>
+            <div class="space-y-0.5">
+              <div class="font-extrabold text-main">${t('قفل اللاعبين الصارم:', 'Strict Player Lock:')}</div>
+              <p>${t(
+                'بمجرد بداية الجولة، يُقفل كل لاعب لديه مباراة فيها ولا يمكن بيعه أو تبديله حتى تنتهي مباراته رسمياً (حتى لو أُصيب أو لم يشارك)، أما اللاعبون في راحة (😴) فيبقون متاحين للتعديل.',
+                'Once a Round starts, every player with a scheduled game is locked from transfers, swaps, or captain changes until their game officially finishes (even if injured or DNP), while Blank (😴) players remain editable.'
+              )}</p>
+            </div>
+          </div>
+
+          <div class="nba-soft-panel rounded-2xl p-3.5 flex items-start gap-3">
+            <span class="text-xl shrink-0 leading-none mt-0.5">⚡</span>
+            <div class="space-y-0.5">
+              <div class="font-extrabold text-main">${t('الباك تو باك والنقاط الحية (🔴 LIVE):', 'Back-to-Back & Live Scoring (🔴 LIVE):')}</div>
+              <p>${t(
+                'تُجمع نقاط مباراتي الباك تو باك مع تفصيل كل مباراة داخل بطاقة اللاعب، وتتحدث النقاط مباشرة أثناء اللعب.',
+                'Both Back-to-Back games are summed together with a per-game breakdown inside each player’s card, and scores update live every 45 seconds during games.'
+              )}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2 pt-1">
+          <button type="button" onclick="closeUpdateAnnouncementModal()" class="flex-1 py-3 px-4 rounded-xl btn-primary font-extrabold text-xs sm:text-sm shadow-sm">
+            ${t('ممتاز، فهمت! 🏀', 'Awesome, Got it! 🏀')}
+          </button>
+          <button type="button" onclick="openRulesFromUpdateModal()" class="sm:flex-none py-3 px-4 rounded-xl btn-ghost font-bold text-xs whitespace-nowrap">
+            ${t('📖 عرض القوانين الجديدة', '📖 View New Rules')}
+          </button>
+        </div>
+      `;
+    }
+
+    window.openUpdateAnnouncementModal = function() {
+      renderUpdateAnnouncementModalContent();
+      document.getElementById('update-announcement-modal')?.classList.remove('hidden');
+    };
+
+    window.closeUpdateAnnouncementModal = function() {
+      try { localStorage.setItem(UPDATE_MODAL_KEY, '1'); } catch (e) {}
+      document.getElementById('update-announcement-modal')?.classList.add('hidden');
+    };
+
+    window.openRulesFromUpdateModal = function() {
+      closeUpdateAnnouncementModal();
+      if (appState.loggedIn) {
+        requestTabSwitch('rules');
+      } else {
+        openDisclaimerModal('rules');
+      }
+    };
+
+    function maybeShowUpdateAnnouncementModal() {
+      try {
+        // لا نفتح نافذة التحديث إذا كانت نافذة الترحيب الأولى مفتوحة حالياً (تظهر بعدها مباشرة)
+        const discEl = document.getElementById('disclaimer-modal');
+        if (discEl && !discEl.classList.contains('hidden')) return;
+        if (localStorage.getItem(UPDATE_MODAL_KEY) !== '1') {
+          openUpdateAnnouncementModal();
+        }
+      } catch (e) {}
+    }
+
     window.openDisclaimerModal = function(tab = 'notice') {
       window.__DISCLAIMER_TAB__ = tab === 'rules' ? 'rules' : 'notice';
       renderDisclaimerModalContent();
@@ -8265,12 +8409,15 @@
     window.acceptDisclaimerModal = function() {
       try { localStorage.setItem(DISCLAIMER_KEY, '1'); } catch (e) {}
       document.getElementById('disclaimer-modal')?.classList.add('hidden');
+      maybeShowUpdateAnnouncementModal();
     };
 
     function maybeShowWelcomeDisclaimer() {
       try {
         if (localStorage.getItem(DISCLAIMER_KEY) !== '1') {
           openDisclaimerModal();
+        } else {
+          maybeShowUpdateAnnouncementModal();
         }
       } catch (e) {
         openDisclaimerModal();
