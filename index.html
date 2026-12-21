@@ -555,6 +555,86 @@
 
     /* دعم الاتجاهين RTL / LTR */
     [dir="ltr"] .trade-arrow-svg { transform: rotate(180deg); }
+
+    /* ======================================================================
+       شارات الباك تو باك (⚡ B2B) والدبل (🔥 2G) والنقاط الحية المباشرة (🔴 LIVE)
+       ====================================================================== */
+    @keyframes liveDotPulse {
+      0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.72); }
+      50% { opacity: 0.72; transform: scale(1.18); box-shadow: 0 0 0 5px rgba(239, 68, 68, 0); }
+    }
+    .live-dot-pulse {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: #EF4444;
+      animation: liveDotPulse 1.35s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes fplPtsFlashUp {
+      0%   { background-color: rgba(34, 197, 94, 0.95); color: #FFFFFF; box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.75); transform: scale(1.14); }
+      45%  { background-color: rgba(34, 197, 94, 0.55); color: #052E16; box-shadow: 0 0 12px 3px rgba(34, 197, 94, 0.48); transform: scale(1.06); }
+      100% { background-color: transparent; box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); transform: scale(1); }
+    }
+    .pts-flash-up {
+      border-radius: 6px;
+      padding: 0 3px;
+      animation: fplPtsFlashUp 3.2s ease-out forwards;
+    }
+
+    @keyframes liveSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .live-spin {
+      display: inline-block;
+      animation: liveSpin 0.85s linear infinite;
+    }
+
+    .badge-b2b {
+      background: linear-gradient(135deg, #F59E0B 0%, #EA580C 100%);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow: 0 2px 6px rgba(234, 88, 12, 0.35);
+    }
+    .badge-b2b-soft {
+      background: rgba(245, 158, 11, 0.16);
+      color: #D97706;
+      border: 1px solid rgba(245, 158, 11, 0.38);
+    }
+    [data-theme="nba-dark"] .badge-b2b-soft,
+    [data-theme="finals-gold"] .badge-b2b-soft {
+      background: rgba(245, 158, 11, 0.18);
+      color: #FBBF24;
+      border: 1px solid rgba(251, 191, 36, 0.38);
+    }
+
+    .badge-double {
+      background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow: 0 2px 6px rgba(220, 38, 38, 0.35);
+    }
+    .badge-double-soft {
+      background: rgba(239, 68, 68, 0.14);
+      color: #DC2626;
+      border: 1px solid rgba(239, 68, 68, 0.36);
+    }
+    [data-theme="nba-dark"] .badge-double-soft,
+    [data-theme="finals-gold"] .badge-double-soft {
+      background: rgba(239, 68, 68, 0.18);
+      color: #F87171;
+      border: 1px solid rgba(248, 113, 113, 0.38);
+    }
+
+    .badge-live-pill {
+      background: #DC2626;
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      box-shadow: 0 2px 8px rgba(220, 38, 38, 0.45);
+    }
   </style>
 </head>
 <body class="pb-28 lg:pb-10">
@@ -645,7 +725,7 @@
     <div id="player-detail-content" class="nba-surface rounded-2xl w-full max-w-lg overflow-hidden"></div>
   </div>
 
-  <!-- نافذة معاينة تشكيلة منافس أو أعلى نقاط في الأسبوع -->
+  <!-- نافذة معاينة تشكيلة منافس أو أعلى نقاط في الجولة -->
   <div id="rival-modal" onclick="if(event.target===this) this.classList.add('hidden')" class="hidden fixed inset-0 z-[100] modal-backdrop flex items-center justify-center p-2 sm:p-4">
     <div id="rival-modal-content" class="nba-surface rounded-2xl w-full max-w-4xl max-h-[92vh] overflow-y-auto custom-scroll p-4 sm:p-5"></div>
   </div>
@@ -812,77 +892,157 @@
       TOR:['#CE1141','#111827','#fff'], UTA:['#002B5C','#F9A01B','#fff'], WAS:['#002B5C','#E31837','#fff']
     };
 
-    // ذاكرة حية لآخر 3 مباريات لكل لاعب والـ 3 مباريات القادمة لكل فريق
+    // ذاكرة حية لآخر 3 مباريات لكل لاعب، مباريات الجولة الحالية، والـ 3 مباريات القادمة لكل فريق
     window.__PLAYER_RECENT_GAMES__ = {};
+    window.__PLAYER_ROUND_GAMES__ = {};
+    window.__PREV_ROUND_FPTS__ = { roundNumber: 0, scores: {} };
     window.__TEAM_UPCOMING_FIXTURES__ = {};
 
     // ========================================================================
-    // 2. نظام الأسابيع الرسمي التلقائي للـ NBA (ينتقل تلقائياً: 9 -> 10 -> 11...)
+    // 2. نظام الجولات التلقائي للـ NBA (Auto-Rounds: 2-3 أيام مباريات متتالية + قفل قبل أول مباراة بـ 15 دقيقة)
     // ========================================================================
-    function computeRealNbaWeekInfo() {
+    const DEADLINE_LEAD_MS = 15 * 60 * 1000;
+
+    function formatRoundRangeAr(sDateStr, eDateStr) {
+      const s = new Date(sDateStr + 'T12:00:00Z');
+      const e = new Date(eDateStr + 'T12:00:00Z');
+      if (isNaN(s) || isNaN(e)) return `${sDateStr} – ${eDateStr}`;
+      if (sDateStr === eDateStr) return `${s.getUTCDate()} ${AR_MONTHS[s.getUTCMonth()]} ${s.getUTCFullYear()}`;
+      return `${s.getUTCDate()} ${AR_MONTHS[s.getUTCMonth()]} – ${e.getUTCDate()} ${AR_MONTHS[e.getUTCMonth()]} ${e.getUTCFullYear()}`;
+    }
+
+    function formatRoundRangeEn(sDateStr, eDateStr) {
+      const s = new Date(sDateStr + 'T12:00:00Z');
+      const e = new Date(eDateStr + 'T12:00:00Z');
+      if (isNaN(s) || isNaN(e)) return `${sDateStr} – ${eDateStr}`;
+      if (sDateStr === eDateStr) return `${EN_MONTHS[s.getUTCMonth()]} ${s.getUTCDate()}, ${s.getUTCFullYear()}`;
+      return `${EN_MONTHS[s.getUTCMonth()]} ${s.getUTCDate()} – ${EN_MONTHS[e.getUTCMonth()]} ${e.getUTCDate()}, ${e.getUTCFullYear()}`;
+    }
+
+    function formatLockLabelsKsa(lockMs, targetRoundNum) {
+      const ksa = new Date(lockMs + 3 * 3600000);
+      const h24 = ksa.getUTCHours();
+      const m = String(ksa.getUTCMinutes()).padStart(2, '0');
+      const h12 = h24 % 12 === 0 ? 12 : (h24 % 12);
+      const isAm = h24 < 12;
+      const lockLabel = `${ksa.getUTCDate()} ${AR_MONTHS[ksa.getUTCMonth()]} • ${h12}:${m} ${isAm ? 'ص' : 'م'} KSA (الجولة ${targetRoundNum})`;
+      const lockLabelEn = `${EN_MONTHS[ksa.getUTCMonth()]} ${ksa.getUTCDate()} • ${h12}:${m} ${isAm ? 'AM' : 'PM'} KSA (Round ${targetRoundNum} Lock)`;
+      return { lockLabel, lockLabelEn };
+    }
+
+    function computeFallbackNbaRoundInfo() {
       const nowMs = Date.now();
       const etNow = new Date(nowMs - 5 * 3600000);
-      const week1StartMs = Date.UTC(2026, 9, 19); // الاثنين 19 أكتوبر 2026
+      const seasonStartMs = Date.UTC(2026, 9, 20); // 20 أكتوبر 2026 افتتاح الموسم العادي
       const etMidnightMs = Date.UTC(etNow.getUTCFullYear(), etNow.getUTCMonth(), etNow.getUTCDate());
-      const diffDays = Math.floor((etMidnightMs - week1StartMs) / 86400000);
-      const weekNumber = Math.max(1, Math.floor(diffDays / 7) + 1);
-      const nextWeekNumber = weekNumber + 1;
+      const diffDays = Math.max(0, Math.floor((etMidnightMs - seasonStartMs) / 86400000));
+      const roundNumber = Math.floor(diffDays / 3) + 1;
+      const nextRoundNumber = roundNumber + 1;
 
-      const wStart = new Date(week1StartMs + (weekNumber - 1) * 7 * 86400000);
-      const wEnd = new Date(wStart.getTime() + 6 * 86400000);
-      const nStart = new Date(wEnd.getTime() + 86400000);
-      const nEnd = new Date(nStart.getTime() + 6 * 86400000);
+      const rStart = new Date(seasonStartMs + (roundNumber - 1) * 3 * 86400000);
+      const rEnd = new Date(rStart.getTime() + 2 * 86400000);
+      const nStart = new Date(rEnd.getTime() + 86400000);
+      const nEnd = new Date(nStart.getTime() + 2 * 86400000);
 
-      // يقفل الأسبوع تلقائياً الثلاثاء 02:00 فجراً KSA (الاثنين 23:00 UTC)
-      const currLockMs = wStart.getTime() + 23 * 3600000;
-      const nextLockMs = nStart.getTime() + 23 * 3600000;
-      const isCurrentWeekLocked = nowMs >= currLockMs;
-      const activeLockMs = isCurrentWeekLocked ? nextLockMs : currLockMs;
-      const activeLockKsa = new Date(activeLockMs + 3 * 3600000);
+      const isoDay = d => d.toISOString().slice(0, 10);
+      const currFirstMs = rStart.getTime() + 23 * 3600000;
+      const currLastMs = rEnd.getTime() + 28 * 3600000;
+      const currLockMs = currFirstMs - DEADLINE_LEAD_MS;
+      const nextFirstMs = nStart.getTime() + 23 * 3600000;
+      const nextLockMs = nextFirstMs - DEADLINE_LEAD_MS;
+      const isCurrentRoundLocked = nowMs >= currLockMs;
+      const activeLockMs = isCurrentRoundLocked ? nextLockMs : currLockMs;
+      const targetR = isCurrentRoundLocked ? nextRoundNumber : roundNumber;
+      const { lockLabel, lockLabelEn } = formatLockLabelsKsa(activeLockMs, targetR);
 
-      const fmtRangeAr = (s, e) => `${s.getUTCDate()} ${AR_MONTHS[s.getUTCMonth()]} – ${e.getUTCDate()} ${AR_MONTHS[e.getUTCMonth()]} ${e.getUTCFullYear()}`;
-      const fmtRangeEn = (s, e) => `${EN_MONTHS[s.getUTCMonth()]} ${s.getUTCDate()} – ${EN_MONTHS[e.getUTCMonth()]} ${e.getUTCDate()}, ${e.getUTCFullYear()}`;
-      const lockLabel = `${activeLockKsa.getUTCDate()} ${AR_MONTHS[activeLockKsa.getUTCMonth()]} • 02:00 ص KSA (الأسبوع ${isCurrentWeekLocked ? nextWeekNumber : weekNumber})`;
-      const lockLabelEn = `${EN_MONTHS[activeLockKsa.getUTCMonth()]} ${activeLockKsa.getUTCDate()} • 02:00 AM KSA (Week ${isCurrentWeekLocked ? nextWeekNumber : weekNumber})`;
+      const dateRangeAr = formatRoundRangeAr(isoDay(rStart), isoDay(rEnd));
+      const dateRangeEn = formatRoundRangeEn(isoDay(rStart), isoDay(rEnd));
+      const nextDateRangeAr = formatRoundRangeAr(isoDay(nStart), isoDay(nEnd));
+      const nextDateRangeEn = formatRoundRangeEn(isoDay(nStart), isoDay(nEnd));
 
       return {
-        weekNumber,
-        dateRangeAr: fmtRangeAr(wStart, wEnd),
-        dateRangeEn: fmtRangeEn(wStart, wEnd),
-        nextWeekNumber,
-        nextDateRangeAr: fmtRangeAr(nStart, nEnd),
-        nextDateRangeEn: fmtRangeEn(nStart, nEnd),
-        isCurrentWeekLocked,
+        roundNumber,
+        nextRoundNumber,
+        prevRoundNumber: Math.max(0, roundNumber - 1),
+        weekNumber: roundNumber,
+        nextWeekNumber: nextRoundNumber,
+        status: isCurrentRoundLocked ? 'LOCKED' : 'OPEN',
+        isCurrentRoundLocked,
+        isCurrentWeekLocked: isCurrentRoundLocked,
+        hasLiveGames: false,
+        startDateEt: isoDay(rStart),
+        endDateEt: isoDay(rEnd),
+        gameDatesEt: [isoDay(rStart), isoDay(new Date(rStart.getTime() + 86400000)), isoDay(rEnd)],
+        nextGameDatesEt: [isoDay(nStart), isoDay(new Date(nStart.getTime() + 86400000)), isoDay(nEnd)],
+        dateRangeAr,
+        dateRangeEn,
+        nextDateRangeAr,
+        nextDateRangeEn,
+        firstGameIso: new Date(currFirstMs).toISOString(),
+        lastGameIso: new Date(currLastMs).toISOString(),
+        currentRoundLockIso: new Date(currLockMs).toISOString(),
         currentWeekLockIso: new Date(currLockMs).toISOString(),
+        nextRoundFirstGameIso: new Date(nextFirstMs).toISOString(),
+        nextRoundLockIso: new Date(nextLockMs).toISOString(),
         nextWeekLockIso: new Date(nextLockMs).toISOString(),
-        deadline: { open: !isCurrentWeekLocked, lockIso: new Date(activeLockMs).toISOString(), lockLabel, lockLabelEn }
+        totalGames: 0,
+        finishedGames: 0,
+        liveGames: 0,
+        upcomingGames: 0,
+        eventIds: [],
+        teamRoundSchedule: {},
+        nextTeamRoundSchedule: {},
+        upcomingRounds: [],
+        deadline: {
+          open: !isCurrentRoundLocked,
+          lockIso: new Date(activeLockMs).toISOString(),
+          lockLabel,
+          lockLabelEn,
+          currentRoundName: `الجولة ${roundNumber} (${dateRangeAr})`,
+          currentRoundNameEn: `Round ${roundNumber} (${dateRangeEn})`,
+          nextRoundName: `الجولة ${nextRoundNumber} (${nextDateRangeAr})`,
+          nextRoundNameEn: `Round ${nextRoundNumber} (${nextDateRangeEn})`
+        }
       };
     }
 
-    const INITIAL_REAL_WEEK = computeRealNbaWeekInfo();
+    function computeRealNbaWeekInfo() {
+      return computeFallbackNbaRoundInfo();
+    }
+
+    const INITIAL_REAL_ROUND = computeFallbackNbaRoundInfo();
+    const INITIAL_REAL_WEEK = INITIAL_REAL_ROUND;
 
     let leagueConfig = {
-      gameweek: INITIAL_REAL_WEEK.weekNumber,
+      gameweek: INITIAL_REAL_ROUND.roundNumber,
       ownerAdminEmail: DEFAULT_OWNER_EMAIL.trim().toLowerCase(),
+      roundInfo: {
+        ...INITIAL_REAL_ROUND,
+        deadline: undefined
+      },
       weekInfo: {
-        weekNumber: INITIAL_REAL_WEEK.weekNumber,
-        dateRangeAr: INITIAL_REAL_WEEK.dateRangeAr,
-        dateRangeEn: INITIAL_REAL_WEEK.dateRangeEn,
-        nextWeekNumber: INITIAL_REAL_WEEK.nextWeekNumber,
-        nextDateRangeAr: INITIAL_REAL_WEEK.nextDateRangeAr,
-        nextDateRangeEn: INITIAL_REAL_WEEK.nextDateRangeEn,
-        isCurrentWeekLocked: INITIAL_REAL_WEEK.isCurrentWeekLocked,
-        currentWeekLockIso: INITIAL_REAL_WEEK.currentWeekLockIso,
-        nextWeekLockIso: INITIAL_REAL_WEEK.nextWeekLockIso
+        weekNumber: INITIAL_REAL_ROUND.roundNumber,
+        roundNumber: INITIAL_REAL_ROUND.roundNumber,
+        dateRangeAr: INITIAL_REAL_ROUND.dateRangeAr,
+        dateRangeEn: INITIAL_REAL_ROUND.dateRangeEn,
+        nextWeekNumber: INITIAL_REAL_ROUND.nextRoundNumber,
+        nextRoundNumber: INITIAL_REAL_ROUND.nextRoundNumber,
+        nextDateRangeAr: INITIAL_REAL_ROUND.nextDateRangeAr,
+        nextDateRangeEn: INITIAL_REAL_ROUND.nextDateRangeEn,
+        isCurrentWeekLocked: INITIAL_REAL_ROUND.isCurrentRoundLocked,
+        isCurrentRoundLocked: INITIAL_REAL_ROUND.isCurrentRoundLocked,
+        status: INITIAL_REAL_ROUND.status,
+        currentWeekLockIso: INITIAL_REAL_ROUND.currentRoundLockIso,
+        nextWeekLockIso: INITIAL_REAL_ROUND.nextRoundLockIso
       },
       serverMaintenance: false,
-      maintenanceReason: 'جاري تحديث بيانات الـ NBA ومزامنة نتائج الأسبوع... تشكيلتك محفوظة بالكامل.',
-      maintenanceReasonEn: 'Updating NBA data and syncing weekly results... Your squad is safely saved.',
-      lastSyncTimestamp: `محدّث تلقائياً • الأسبوع ${INITIAL_REAL_WEEK.weekNumber}`,
-      lastSyncTimestampEn: `Auto-updated • Week ${INITIAL_REAL_WEEK.weekNumber}`,
+      maintenanceReason: 'جاري تحديث بيانات الـ NBA ومزامنة نتائج الجولة... تشكيلتك محفوظة بالكامل.',
+      maintenanceReasonEn: 'Updating NBA data and syncing round results... Your squad is safely saved.',
+      lastSyncTimestamp: `محدّث تلقائياً • الجولة ${INITIAL_REAL_ROUND.roundNumber}`,
+      lastSyncTimestampEn: `Auto-updated • Round ${INITIAL_REAL_ROUND.roundNumber}`,
       lastAutoPriceDate: '',
       injuriesRecoveredCount: 0,
-      deadline: INITIAL_REAL_WEEK.deadline,
+      deadline: INITIAL_REAL_ROUND.deadline,
       rules: {
         ptsDivisor: 10,
         ptsRemainderBonus: 1,
@@ -907,34 +1067,32 @@
       trades: [],
 
       matches: [
-        { id:'m1', round:`الأسبوع ${INITIAL_REAL_WEEK.weekNumber}`, date:'Dec 15, 2026', time:'Final', home:'BOS', away:'WAS', status:'Finished', score:'134 - 103' },
-        { id:'m2', round:`الأسبوع ${INITIAL_REAL_WEEK.weekNumber}`, date:'Dec 15, 2026', time:'Final', home:'CHI', away:'MIA', status:'Finished', score:'120 - 125' },
-        { id:'m3', round:`الأسبوع ${INITIAL_REAL_WEEK.weekNumber}`, date:'Dec 15, 2026', time:'Final', home:'MEM', away:'GSW', status:'Finished', score:'135 - 129' },
-        { id:'m4', round:`الأسبوع ${INITIAL_REAL_WEEK.weekNumber}`, date:'Dec 17, 2026', time:'03:00 AM KSA', home:'BOS', away:'WAS', status:'Upcoming', score:'vs' },
-        { id:'m5', round:`الأسبوع ${INITIAL_REAL_WEEK.weekNumber}`, date:'Dec 17, 2026', time:'04:00 AM KSA', home:'MEM', away:'MIA', status:'Upcoming', score:'vs' },
-        { id:'m6', round:`الأسبوع ${INITIAL_REAL_WEEK.weekNumber}`, date:'Dec 18, 2026', time:'05:00 AM KSA', home:'DEN', away:'OKC', status:'Upcoming', score:'vs' }
+        { id:'m1', round:`الجولة ${INITIAL_REAL_ROUND.roundNumber}`, roundEn:`Round ${INITIAL_REAL_ROUND.roundNumber}`, roundNumber: INITIAL_REAL_ROUND.roundNumber, inCurrentRound: true, date:'Dec 20, 2026', time:'Final', home:'BOS', away:'WAS', status:'Finished', score:'134 - 103' },
+        { id:'m2', round:`الجولة ${INITIAL_REAL_ROUND.roundNumber}`, roundEn:`Round ${INITIAL_REAL_ROUND.roundNumber}`, roundNumber: INITIAL_REAL_ROUND.roundNumber, inCurrentRound: true, date:'Dec 20, 2026', time:'Final', home:'CHI', away:'MIA', status:'Finished', score:'120 - 125' },
+        { id:'m3', round:`الجولة ${INITIAL_REAL_ROUND.roundNumber}`, roundEn:`Round ${INITIAL_REAL_ROUND.roundNumber}`, roundNumber: INITIAL_REAL_ROUND.roundNumber, inCurrentRound: true, date:'Dec 20, 2026', time:'Final', home:'MEM', away:'GSW', status:'Finished', score:'135 - 129' },
+        { id:'m4', round:`الجولة ${INITIAL_REAL_ROUND.roundNumber}`, roundEn:`Round ${INITIAL_REAL_ROUND.roundNumber}`, roundNumber: INITIAL_REAL_ROUND.roundNumber, inCurrentRound: true, date:'Dec 21, 2026', time:'03:00 AM KSA', home:'DEN', away:'OKC', status:'Upcoming', score:'vs' }
       ],
       news: [
         {
+          date: '21 ديسمبر 2026',
+          dateEn: 'Dec 21, 2026',
+          tag: 'تحديث v4.0',
+          tagEn: 'Update v4.0',
+          title: 'إطلاق نظام الجولات + الباك تو باك (⚡ B2B) والدبل (🔥 2G) + النقاط الحية المباشرة!',
+          titleEn: 'Auto-Rounds, Back-to-Back (⚡ B2B), Double (🔥 2G) & Real-Time Live Scoring Launched!',
+          body: 'تنتقل اللعبة الآن تلقائياً بنظام الجولات المتكاملة (2-3 أيام مباريات) مع جمع نقاط مباراتي الباك تو باك والدبل، وتحديث حي للنقاط كل 45 ثانية أثناء المباريات!',
+          bodyEn: 'Fantasy now runs on Auto-Rounds (2-3 game-day windows) with 2-game B2B & Double point sums and real-time live scoring every 45 seconds during games!',
+          url: ''
+        },
+        {
           date: '17 ديسمبر 2026',
           dateEn: 'Dec 17, 2026',
-          tag: 'قوانين v3.1',
-          tagEn: 'Rules v3.1',
+          tag: 'قوانين v4.0',
+          tagEn: 'Rules v4.0',
           title: 'تفعيل بونص الـ 5+ ثلاثيات (+2) وبونص التقييم العالي 8.0+ (+2)!',
           titleEn: '5+ Three-Pointers (+2) & 8.0+ Match Rating (+2) Bonuses Active!',
           body: 'أي لاعب يسجل 5 ثلاثيات أو أكثر في المباراة يحصل على +2 نقطة إضافية، وأي لاعب يحقق تقييم مباراة 8.0/10 أو أعلى يحصل على +2 نقطة بونص تلقائياً.',
           bodyEn: 'Any player making 5+ three-pointers in a game earns +2 bonus points, and any player earning an 8.0/10+ match rating automatically earns +2 bonus points.',
-          url: ''
-        },
-        {
-          date: '16 ديسمبر 2026',
-          dateEn: 'Dec 16, 2026',
-          tag: 'نظام الأسابيع',
-          tagEn: 'Weekly System',
-          title: `الأسبوع ${INITIAL_REAL_WEEK.weekNumber} مقفل تلقائياً مع الانتقال للأسبوع ${INITIAL_REAL_WEEK.nextWeekNumber}`,
-          titleEn: `Week ${INITIAL_REAL_WEEK.weekNumber} Auto-Locks as Week ${INITIAL_REAL_WEEK.nextWeekNumber} Prep Opens`,
-          body: 'نقاط وكابتن الأسبوع الحالي مجمدة بالكامل حفاظاً على العدالة، وينتقل التقويم تلقائياً كل أسبوع جديد بدون تدخل يدوي.',
-          bodyEn: 'Current week points and captaincy are locked for fairness, while the schedule automatically advances every week without manual intervention.',
           url: ''
         }
       ]
@@ -1008,14 +1166,17 @@
     ];
 
     let NBA_PLAYERS = RAW_PLAYERS.map(r => ({
-      id:r[0], espnId:r[1], name:r[2], team:r[3], number:r[4], pos:r[5], price:r[6], basePrice:r[6], pts:r[7],
+      id:r[0], espnId:r[1], name:r[2], team:r[3], number:r[4], pos:r[5], price:r[6], basePrice:r[6], pts:0, latestFpts:r[7],
       mpg:r[8], ppg:r[9], apg:r[10], rpg:r[11], def:r[12], threePm:r[13], status:r[14],
       injuryNote:r[15], injuryNoteEn: STATIC_INJURY_EN[r[15]] || r[15],
       returnDate:r[16], returnDateEn: STATIC_INJURY_EN[r[16]] || r[16],
       reportDate:r[17], reportDateEn: STATIC_INJURY_EN[r[17]] || r[17],
       isRookie2026:r[18],
       headshot: `https://a.espncdn.com/i/headshots/nba/players/full/${r[1]}.png`,
-      lastPriceChange: 0, transfersIn: 0, transfersOut: 0
+      lastPriceChange: 0, transfersIn: 0, transfersOut: 0,
+      roundGamesCount: 0, roundGamesPlayed: 0, isBackToBack: false, isDoubleRound: false,
+      nextRoundGamesCount: 0, nextIsBackToBack: false, nextIsDoubleRound: false,
+      currentRoundGames: [], isLiveNow: false, liveClock: ''
     }));
 
     const SAMPLE_RIVALS = [
@@ -1040,18 +1201,24 @@
     // 4. حالة التطبيق والحسابات المحفوظة بالإيميل (Email Persistence)
     // ========================================================================
     function createEmptyLineup() {
+      const rNum = getCurrentRoundNumberSafe();
       return {
         starters:[null,null,null,null,null], bench:[null,null,null], rookieSlot:null, captainId:null, viceCaptainId:null,
         purchasePrices:{}, freeTransfers:2, initialSquadConfirmed:false, firstDeadlineLocked:false,
         usedRookiesHistory:[], activeChip:null, queuedNextChip:null,
-        chipCooldowns:{ tc:0, bb:0, rk:0, fh:0 }, roundPoints:0, totalPoints:360,
-        lastProcessedWeek: INITIAL_REAL_WEEK.weekNumber, lockedWeekSnapshot:null
+        chipCooldowns:{ tc:0, bb:0, rk:0, fh:0 }, roundPoints:0, roundPointsRound: rNum, totalPoints:360,
+        lastProcessedRound: rNum, lastProcessedWeek: rNum, lockedRoundSnapshot:null, lockedWeekSnapshot:null
       };
     }
 
-    function createLockedSnap(l, wk) {
+    function getCurrentRoundNumberSafe() {
+      return Number((typeof leagueConfig !== 'undefined' && (leagueConfig.roundInfo?.roundNumber || leagueConfig.weekInfo?.weekNumber)) || INITIAL_REAL_ROUND.roundNumber || 1);
+    }
+
+    function createLockedSnap(l, roundNum) {
       return {
-        weekNumber: wk,
+        roundNumber: roundNum,
+        weekNumber: roundNum,
         starters: [...(l.starters || [null,null,null,null,null])],
         bench: [...(l.bench || [null,null,null])],
         rookieSlot: l.rookieSlot || null,
@@ -1081,6 +1248,7 @@
       jerseySide: 'front', // 'front' (الوجه الأمامي الواقعي) | 'back' (الظهر بالاسم والرقم)
       pitchTheme: 'fpl',   // 'fpl' (أخضر فانتازي الهادئ) | 'hardwood' (باركيه NBA الحديث) | 'city' (NBA Cup داكن)
       newsSourceFilter: 'ALL',
+      matchesRoundFilter: 'current', // 'current' | 'all'
       standingsConf: 'ALL',        // 'ALL' | 'EAST' | 'WEST'
       tradesFilter: 'all',         // 'all' | 'trade' | 'signing'
 
@@ -1119,7 +1287,16 @@
     const normalizeName = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
     const cloneObj = o => JSON.parse(JSON.stringify(o));
     const getPlayer = id => NBA_PLAYERS.find(p => p.id === id) || null;
-    const isCurrentWeekLocked = () => Boolean(leagueConfig.weekInfo && leagueConfig.weekInfo.isCurrentWeekLocked);
+    const getCurrentRoundNumber = () => Number(leagueConfig.roundInfo?.roundNumber || leagueConfig.weekInfo?.weekNumber || 1);
+    const getNextRoundNumber = () => Number(leagueConfig.roundInfo?.nextRoundNumber || leagueConfig.weekInfo?.nextWeekNumber || (getCurrentRoundNumber() + 1));
+    const isCurrentRoundLocked = () => Boolean(leagueConfig.roundInfo?.isCurrentRoundLocked ?? leagueConfig.weekInfo?.isCurrentWeekLocked);
+    const isCurrentWeekLocked = () => isCurrentRoundLocked();
+    const getCurrentRoundStatus = () => {
+      const st = String(leagueConfig.roundInfo?.status || '').toUpperCase();
+      if (typeof liveScoreEngine !== 'undefined' && liveScoreEngine.liveEventCount > 0) return 'LIVE';
+      if (st) return st;
+      return isCurrentRoundLocked() ? 'LOCKED' : 'OPEN';
+    };
     const isOwnerAdmin = () => Boolean(appState.loggedIn && appState.email && leagueConfig.ownerAdminEmail && appState.email.toLowerCase().trim() === leagueConfig.ownerAdminEmail.toLowerCase().trim());
 
     const isEn = () => appState.lang === 'en';
@@ -1131,11 +1308,194 @@
       return isEn() ? (TEAM_EN[c] || c) : (TEAM_AR[c] || c);
     };
     const getThemeLabel = themeObj => isEn() ? (themeObj.nameEn || themeObj.name) : themeObj.name;
-    const getWeekDateRange = w => {
-      if (!w) return '';
-      if (isEn()) return w.dateRangeEn || computeRealNbaWeekInfo().dateRangeEn || w.dateRangeAr || '';
-      return w.dateRangeAr || computeRealNbaWeekInfo().dateRangeAr || '';
+    const getRoundDateRange = r => {
+      const info = r || leagueConfig.roundInfo || leagueConfig.weekInfo;
+      if (!info) return '';
+      if (isEn()) return info.dateRangeEn || computeFallbackNbaRoundInfo().dateRangeEn || info.dateRangeAr || '';
+      return info.dateRangeAr || computeFallbackNbaRoundInfo().dateRangeAr || '';
     };
+    const getWeekDateRange = w => getRoundDateRange(w);
+
+    function getTeamRoundSchedule(teamCode, which = 'current') {
+      const code = ESPN_NORM[String(teamCode || '').toUpperCase()] || String(teamCode || '').toUpperCase();
+      const ri = leagueConfig.roundInfo || {};
+      const map = which === 'next' ? (ri.nextTeamRoundSchedule || {}) : (ri.teamRoundSchedule || {});
+      return map[code] || null;
+    }
+
+    function getPlayerRoundBadgeInfo(p, which = 'current') {
+      if (!p) return { roundGamesCount: 0, isBackToBack: false, isDoubleRound: false, badgeType: 'single' };
+      const sched = getTeamRoundSchedule(p.team, which);
+      if (sched) {
+        return {
+          roundGamesCount: Number(sched.roundGamesCount || 0),
+          isBackToBack: Boolean(sched.isBackToBack),
+          isDoubleRound: Boolean(sched.isDoubleRound),
+          badgeType: sched.badgeType || (sched.isBackToBack ? 'b2b' : (sched.isDoubleRound ? 'double' : 'single'))
+        };
+      }
+      if (which === 'next') {
+        const isB = Boolean(p.nextIsBackToBack);
+        const isD = Boolean(p.nextIsDoubleRound) && !isB;
+        return {
+          roundGamesCount: Number(p.nextRoundGamesCount || 0),
+          isBackToBack: isB,
+          isDoubleRound: isD,
+          badgeType: isB ? 'b2b' : (isD ? 'double' : 'single')
+        };
+      }
+      const isB = Boolean(p.isBackToBack);
+      const isD = Boolean(p.isDoubleRound) && !isB;
+      return {
+        roundGamesCount: Number(p.roundGamesCount || 0),
+        isBackToBack: isB,
+        isDoubleRound: isD,
+        badgeType: isB ? 'b2b' : (isD ? 'double' : 'single')
+      };
+    }
+
+    function getPlayerRoundBreakdown(p) {
+      if (!p) return { roundNumber: getCurrentRoundNumber(), isBackToBack: false, isDoubleRound: false, roundGamesCount: 0, totalFpts: 0, games: [] };
+      const rNum = getCurrentRoundNumber();
+      const norm = normalizeName(p.name);
+      const sched = getTeamRoundSchedule(p.team, 'current');
+      const playedList = Array.isArray(window.__PLAYER_ROUND_GAMES__[norm])
+        ? window.__PLAYER_ROUND_GAMES__[norm]
+        : (Array.isArray(p.currentRoundGames) ? p.currentRoundGames : []);
+
+      const playedByEv = new Map();
+      playedList.forEach(g => {
+        if (g && g.evId) playedByEv.set(String(g.evId), g);
+      });
+
+      const games = [];
+      if (sched && Array.isArray(sched.games) && sched.games.length) {
+        sched.games.forEach((sg, idx) => {
+          const evId = String(sg.evId || '');
+          const box = playedByEv.get(evId) || null;
+          if (box) {
+            games.push({
+              gameNum: idx + 1,
+              evId,
+              opp: box.opp || sg.opp,
+              isHome: typeof box.isHome === 'boolean' ? box.isHome : sg.isHome,
+              dateEt: sg.dateEt || box.dateEt || '',
+              date: box.date || sg.dateAr || sg.date || '',
+              dateEn: box.dateEn || sg.date || '',
+              isoKsa: sg.isoKsa || box.isoKsa || '',
+              time: sg.time || '',
+              status: box.state === 'in' || sg.state === 'in' ? 'LIVE' : 'Finished',
+              state: box.state === 'in' || sg.state === 'in' ? 'in' : 'post',
+              clock: box.clock || sg.notes || '',
+              score: box.score || sg.score || '',
+              played: true,
+              dnp: false,
+              pts: box.pts || 0,
+              reb: box.reb || 0,
+              ast: box.ast || 0,
+              blk: box.blk || 0,
+              stl: box.stl || 0,
+              threePm: box.threePm || 0,
+              rating: box.rating || 0,
+              mins: box.mins || 0,
+              fpts: Number(box.fpts || 0)
+            });
+          } else {
+            const stLower = String(sg.state || '').toLowerCase();
+            const isLive = stLower === 'in' || String(sg.status || '').toUpperCase() === 'LIVE';
+            const isFin = stLower === 'post' || String(sg.status || '').toLowerCase() === 'finished';
+            games.push({
+              gameNum: idx + 1,
+              evId,
+              opp: sg.opp,
+              isHome: Boolean(sg.isHome),
+              dateEt: sg.dateEt || '',
+              date: sg.dateAr || sg.date || '',
+              dateEn: sg.date || '',
+              isoKsa: sg.isoKsa || '',
+              time: sg.time || '',
+              status: isLive ? 'LIVE' : (isFin ? 'Finished' : 'Upcoming'),
+              state: isLive ? 'in' : (isFin ? 'post' : 'pre'),
+              clock: sg.notes || '',
+              score: sg.score || 'vs',
+              played: false,
+              dnp: isFin,
+              pts: 0, reb: 0, ast: 0, blk: 0, stl: 0, threePm: 0, rating: 0, mins: 0,
+              fpts: isFin ? 0 : null
+            });
+          }
+        });
+      } else if (playedList.length) {
+        playedList.forEach((box, idx) => {
+          games.push({
+            gameNum: idx + 1,
+            evId: String(box.evId || idx),
+            opp: box.opp || 'NBA',
+            isHome: Boolean(box.isHome),
+            dateEt: box.dateEt || '',
+            date: box.date || '',
+            dateEn: box.dateEn || box.date || '',
+            isoKsa: box.isoKsa || '',
+            time: '',
+            status: box.state === 'in' ? 'LIVE' : 'Finished',
+            state: box.state || 'post',
+            clock: box.clock || '',
+            score: box.score || '',
+            played: true,
+            dnp: false,
+            pts: box.pts || 0,
+            reb: box.reb || 0,
+            ast: box.ast || 0,
+            blk: box.blk || 0,
+            stl: box.stl || 0,
+            threePm: box.threePm || 0,
+            rating: box.rating || 0,
+            mins: box.mins || 0,
+            fpts: Number(box.fpts || 0)
+          });
+        });
+      }
+
+      const badgeInfo = getPlayerRoundBadgeInfo(p, 'current');
+      const totalFpts = games.reduce((acc, g) => acc + (typeof g.fpts === 'number' ? g.fpts : 0), 0);
+      return {
+        roundNumber: rNum,
+        isBackToBack: badgeInfo.isBackToBack,
+        isDoubleRound: badgeInfo.isDoubleRound,
+        roundGamesCount: Math.max(badgeInfo.roundGamesCount, games.length),
+        hasLiveGame: games.some(g => g.state === 'in'),
+        totalFpts,
+        games
+      };
+    }
+
+    function hasRemainingOrLiveGameInRound(p) {
+      if (!p) return false;
+      const sched = getTeamRoundSchedule(p.team, 'current');
+      if (!sched || !Array.isArray(sched.games) || !sched.games.length) return false;
+      return sched.games.some(g => g.state === 'pre' || g.state === 'in' || g.status === 'Upcoming' || g.status === 'LIVE');
+    }
+
+    function syncMirrorWeekInfoFromRoundInfo() {
+      const ri = leagueConfig.roundInfo;
+      if (!ri) return;
+      leagueConfig.gameweek = Number(ri.roundNumber || 1);
+      leagueConfig.weekInfo = {
+        weekNumber: Number(ri.roundNumber || 1),
+        roundNumber: Number(ri.roundNumber || 1),
+        dateRangeAr: ri.dateRangeAr || '',
+        dateRangeEn: ri.dateRangeEn || '',
+        nextWeekNumber: Number(ri.nextRoundNumber || (Number(ri.roundNumber || 1) + 1)),
+        nextRoundNumber: Number(ri.nextRoundNumber || (Number(ri.roundNumber || 1) + 1)),
+        nextDateRangeAr: ri.nextDateRangeAr || '',
+        nextDateRangeEn: ri.nextDateRangeEn || '',
+        isCurrentWeekLocked: Boolean(ri.isCurrentRoundLocked),
+        isCurrentRoundLocked: Boolean(ri.isCurrentRoundLocked),
+        status: ri.status || (ri.isCurrentRoundLocked ? 'LOCKED' : 'OPEN'),
+        currentWeekLockIso: ri.currentRoundLockIso || '',
+        nextWeekLockIso: ri.nextRoundLockIso || ''
+      };
+    }
     const getPlayerInjuryNote = p => {
       if (!p) return '';
       if (isEn()) return p.injuryNoteEn || STATIC_INJURY_EN[p.injuryNote] || p.injuryNote || 'Under medical evaluation';
@@ -1320,31 +1680,29 @@
       return `
         <div class="space-y-2.5 text-xs leading-relaxed text-sec">
           <div class="nba-soft-panel rounded-2xl p-3.5 space-y-1.5">
-            <div class="font-bold text-main flex items-center gap-1.5"><span>🏀</span><span>${t('نظام احتساب النقاط (آخر مباراة فقط)', 'Scoring System (Latest Game Only)')}</span></div>
+            <div class="font-bold text-main flex items-center gap-1.5"><span>🏀</span><span>${t('نظام الجولات والباك تو باك (⚡ B2B) والدبل (🔥 2G)', 'Auto-Rounds, Back-to-Back (⚡ B2B) & Double (🔥 2G)')}</span></div>
+            <ul class="space-y-1 list-disc list-inside">
+              <li><strong>${t('نظام الجولات التلقائي:', 'Auto-Rounds System:')}</strong> ${t('كل جولة تمتد عبر 2 إلى 3 أيام مباريات متتالية حتى تلعب جميع فرق الـ NBA مباراتها، ولا تنتهي الجولة إلا بانتهاء آخر مباراة فيها.', 'Each Round spans 2–3 consecutive game days until all scheduled NBA teams play; a Round ends only when its final game finishes.')}</li>
+              <li><strong>${t('⚡ باك تو باك (B2B) و 🔥 دبل (2G):', '⚡ B2B & 🔥 2G Double:')}</strong> ${t('إذا لعب اللاعب مباراتين في نفس الجولة (يومين متتاليين = ⚡ B2B، أو غير متتاليين = 🔥 2G) تُجمع نقاط المباراتين معاً وتظهر الشارة على اللاعب وتفصيل كل مباراة داخل بطاقته.', 'If a player has 2 games in the same Round (consecutive days = ⚡ B2B, non-consecutive = 🔥 2G), BOTH games’ fantasy points are summed together with badges and a full per-game breakdown.')}</li>
+              <li><strong>${t('🔴 النقاط الحية المباشرة:', '🔴 Real-Time Live Scoring:')}</strong> ${t('تبدأ كل جولة جديدة من 0 PTS للجميع، وتزيد النقاط لحظياً كل 45 ثانية أثناء المباريات مباشرة من ESPN وتتصفر تلقائياً مع بداية الجولة التالية.', 'Every new Round starts at 0 PTS for all players, updates live every 45s directly from ESPN during games, and resets automatically next Round.')}</li>
+            </ul>
+          </div>
+
+          <div class="nba-soft-panel rounded-2xl p-3.5 space-y-1.5">
+            <div class="font-bold text-main flex items-center gap-1.5"><span>📊</span><span>${t('احتساب النقاط والبونص', 'Scoring Formula & Bonuses')}</span></div>
             <ul class="space-y-1 list-disc list-inside">
               <li><strong>${t('النقاط (PTS):', 'Points (PTS):')}</strong> ${t('كل 10 نقاط = +1، وأي باقي فوق العشرات = +1 (1-10 = 1، 11-20 = 2، 21-30 = 3).', 'Every 10 PTS = +1, plus +1 for any remainder (1-10 = 1, 11-20 = 2, 21-30 = 3).')}</li>
-              <li><strong>${t('الريباوند (REB):', 'Rebounds (REB):')}</strong> ${t('1-4 = +1، ومن 5 فأكثر = +1 لكل 5 ريباوند (5-9 = 1، 10-14 = 2).', '1-4 = +1, and 5+ = +1 per 5 REB (5-9 = 1, 10-14 = 2).')}</li>
-              <li><strong>${t('الأسيست (AST):', 'Assists (AST):')}</strong> ${t('1-4 = +1، ومن 5 فأكثر = +2 لكل 5 أسيست (5-9 = 2، 10-14 = 4).', '1-4 = +1, and 5+ = +2 per 5 AST (5-9 = 2, 10-14 = 4).')}</li>
-              <li><strong>${t('البلوك والستيل:', 'Blocks & Steals:')}</strong> ${t('كل BLK = +1 • كل STL = +1.', 'Each BLK = +1 • Each STL = +1.')}</li>
+              <li><strong>${t('الريباوند والأسيست والدفاع:', 'REB, AST & Defense:')}</strong> ${t('REB: 1-4 = +1 ثم +1 لكل 5 • AST: 1-4 = +1 ثم +2 لكل 5 • BLK = +1 • STL = +1.', 'REB: 1-4 = +1 then +1 per 5 • AST: 1-4 = +1 then +2 per 5 • BLK = +1 • STL = +1.')}</li>
               <li><strong>${t('البونص:', 'Bonuses:')}</strong> ${t('5+ ثلاثيات = +2 • تقييم المباراة 8.0+/10 = +2.', '5+ 3PM = +2 • Match Rating 8.0+/10 = +2.')}</li>
-              <li>${t('تُعرض نقاط آخر مباراة لعبها اللاعب وتتحدث وتتصفر تلقائياً مع كل مباراة جديدة.', 'Displays each player’s latest game score and resets automatically on their next game.')}</li>
             </ul>
           </div>
 
           <div class="nba-soft-panel rounded-2xl p-3.5 space-y-1.5">
-            <div class="font-bold text-main flex items-center gap-1.5"><span>💰</span><span>${t('التشكيلة، الميزانية، والكابتن', 'Squad, Budget & Captain')}</span></div>
+            <div class="font-bold text-main flex items-center gap-1.5"><span>⏰</span><span>${t('الديدلاين، التشكيلة، الانتقالات والبطاقات', 'Deadline, Squad, Transfers & Chips')}</span></div>
             <ul class="space-y-1 list-disc list-inside">
-              <li>${t('سقف الميزانية $120.0M لبناء 5 أساسيين (PG, SG, SF, PF, C) + 3 دكة (إلزامي 8 لاعبين قبل التثبيت) + خانة روكي مجانية ($0.0M).', '$120.0M budget for 5 starters (PG, SG, SF, PF, C) + 3 bench (all 8 required to confirm) + free Rookie slot ($0.0M).')}</li>
-              <li>${t('الكابتن (C) = 2x • الاحتياطي (V) يتفعل تلقائياً عند غياب الكابتن • التبديل التلقائي (Auto-Sub) يدخل الدكة مكان الغائب.', 'Captain (C) = 2x • Vice (V) activates if C misses • Auto-Sub replaces injured/0-pt starters from bench.')}</li>
-            </ul>
-          </div>
-
-          <div class="nba-soft-panel rounded-2xl p-3.5 space-y-1.5">
-            <div class="font-bold text-main flex items-center gap-1.5"><span>⏰</span><span>${t('الديدلاين، الانتقالات، والبطاقات', 'Deadline, Transfers & Chips')}</span></div>
-            <ul class="space-y-1 list-disc list-inside">
-              <li>${t('أسبوع NBA من الاثنين للأحد • قفل الديدلاين كل ثلاثاء 02:00 فجراً (KSA) والتعديلات بعده تُحفظ للأسبوع القادم.', 'NBA week runs Mon–Sun • Deadline locks Tue 02:00 AM KSA; edits after lock save for next week.')}</li>
-              <li>${t('الانتقالات مفتوحة قبل تثبيت أول تشكيلة فقط، بعدها انتقال مجاني أسبوعياً (بحد أقصى 2 FT) وأي انتقال إضافي يخصم -50 نقطة.', 'Unlimited transfers only before first full squad lock; then 1 FT/week (max 2 FT), extra transfers cost -50 pts.')}</li>
-              <li>${t('البطاقات: تريبل كابتن 3xC (4 أسابيع) • بوست الدكة BB (أسبوعين) • بطاقة الروكي RK (3 أسابيع) • فري هيت FH (4 أسابيع).', 'Chips: Triple Captain 3xC (4w) • Bench Boost BB (2w) • Rookie Card RK (3w) • Free Hit FH (4w).')}</li>
+              <li><strong>${t('قفل الديدلاين:', 'Deadline Lock:')}</strong> ${t('يُقفل قبل انطلاق أول مباراة في الجولة بـ 15 دقيقة، وأي تعديل خلال الجولة يُحفظ تلقائياً في «تحضير الجولة القادمة».', 'Locks 15 minutes before the first game of the Round; edits during a live Round save to "Next Round Prep".')}</li>
+              <li>${t('الميزانية $120.0M (5 أساسيين + 3 دكة + روكي مجاني $0.0M) • الكابتن (C) = 2x • الاحتياطي (V) والتبديل التلقائي (Auto-Sub).', '$120.0M budget (5 starters + 3 bench + free Rookie $0.0M) • Captain (C) = 2x • Vice (V) & Auto-Sub.')}</li>
+              <li>${t('بعد التثبيت الأول: انتقال مجاني كل جولة (بحد أقصى 2 FT)، الإضافي -50 نقطة • البطاقات: 3xC (4 جولات) • BB (جولتان) • RK (3 جولات) • FH (4 جولات).', 'After 1st lock: 1 FT per Round (max 2 FT), extra costs -50 pts • Chips: 3xC (4R) • BB (2R) • RK (3R) • FH (4R).')}</li>
             </ul>
           </div>
         </div>
@@ -2233,30 +2591,70 @@
       } catch (e) {}
     }
 
-    function handleAutoWeekRollover(lineup) {
-      const currWk = leagueConfig.weekInfo.weekNumber;
-      if (!lineup.lastProcessedWeek) lineup.lastProcessedWeek = currWk;
-      if (lineup.lastProcessedWeek < currWk) {
-        const weeksPassed = currWk - lineup.lastProcessedWeek;
-        const prevScore = evaluateLineupScore(getActiveScoringLineup(lineup)).total;
-        lineup.totalPoints += prevScore;
+    function handleAutoRoundRollover(lineup) {
+      const currRound = getCurrentRoundNumber();
+      if (!lineup) return;
+
+      // ترحيل سلس من نظام الأسابيع القديم (v3.1) إلى نظام الجولات (v4.0) دون فقدان التشكيلة أو خصم وهمي
+      if (typeof lineup.lastProcessedRound !== 'number' || isNaN(lineup.lastProcessedRound)) {
+        lineup.lastProcessedRound = currRound;
+        lineup.lastProcessedWeek = currRound;
+        lineup.roundPointsRound = currRound;
+        if (lineup.initialSquadConfirmed) {
+          const legacySnap = lineup.lockedRoundSnapshot || lineup.lockedWeekSnapshot;
+          const hasLegacyStarters = legacySnap && Array.isArray(legacySnap.starters) && legacySnap.starters.some(Boolean);
+          const snapSrc = hasLegacyStarters ? legacySnap : lineup;
+          lineup.lockedRoundSnapshot = createLockedSnap(snapSrc, currRound);
+          lineup.lockedWeekSnapshot = lineup.lockedRoundSnapshot;
+        }
+        return;
+      }
+
+      if (lineup.lastProcessedRound < currRound) {
+        const roundsPassed = currRound - lineup.lastProcessedRound;
+        const prevSnap = lineup.lockedRoundSnapshot || lineup.lockedWeekSnapshot || lineup;
+        let prevScore = 0;
+
+        const prevCache = window.__PREV_ROUND_FPTS__;
+        if (prevCache && Number(prevCache.roundNumber) === lineup.lastProcessedRound && prevCache.scores && Object.keys(prevCache.scores).length > 0) {
+          prevScore = evaluateLineupScore(prevSnap, prevCache.scores).total;
+        } else if (lineup.roundPointsRound === lineup.lastProcessedRound && typeof lineup.roundPoints === 'number' && lineup.roundPoints > 0) {
+          prevScore = lineup.roundPoints;
+        } else {
+          prevScore = evaluateLineupScore(getActiveScoringLineup(lineup)).total;
+        }
+
+        lineup.totalPoints = (lineup.totalPoints || 360) + prevScore;
         lineup.roundPoints = 0;
+        lineup.roundPointsRound = currRound;
         if (lineup.initialSquadConfirmed) lineup.firstDeadlineLocked = true;
+
         Object.keys(lineup.chipCooldowns || {}).forEach(k => {
-          lineup.chipCooldowns[k] = Math.max(0, (lineup.chipCooldowns[k] || 0) - weeksPassed);
+          lineup.chipCooldowns[k] = Math.max(0, (lineup.chipCooldowns[k] || 0) - roundsPassed);
         });
-        lineup.freeTransfers = Math.min(leagueConfig.rules.freeTransfersCap, (lineup.freeTransfers || 0) + weeksPassed);
+        lineup.freeTransfers = Math.min(leagueConfig.rules.freeTransfersCap, (lineup.freeTransfers || 0) + roundsPassed);
         const promoted = lineup.queuedNextChip;
         lineup.activeChip = promoted || null;
         lineup.queuedNextChip = null;
         if (promoted) lineup.chipCooldowns[promoted] = leagueConfig.rules.cooldowns[promoted] || 3;
-        lineup.lastProcessedWeek = currWk;
+
+        lineup.lastProcessedRound = currRound;
+        lineup.lastProcessedWeek = currRound;
         if (lineup.initialSquadConfirmed) {
-          lineup.lockedWeekSnapshot = createLockedSnap(lineup, currWk);
+          lineup.lockedRoundSnapshot = createLockedSnap(lineup, currRound);
+          lineup.lockedWeekSnapshot = lineup.lockedRoundSnapshot;
         }
-      } else if (isCurrentWeekLocked() && lineup.initialSquadConfirmed && (!lineup.lockedWeekSnapshot || lineup.lockedWeekSnapshot.weekNumber !== currWk)) {
-        lineup.lockedWeekSnapshot = createLockedSnap(lineup, currWk);
+      } else if (isCurrentRoundLocked() && lineup.initialSquadConfirmed) {
+        const snap = lineup.lockedRoundSnapshot || lineup.lockedWeekSnapshot;
+        if (!snap || Number(snap.roundNumber || snap.weekNumber) !== currRound) {
+          lineup.lockedRoundSnapshot = createLockedSnap(lineup, currRound);
+          lineup.lockedWeekSnapshot = lineup.lockedRoundSnapshot;
+        }
       }
+    }
+
+    function handleAutoWeekRollover(lineup) {
+      return handleAutoRoundRollover(lineup);
     }
 
     function restoreActiveSession() {
@@ -2318,15 +2716,17 @@
     }
 
     function getActiveScoringLineup(lineup) {
-      if (isCurrentWeekLocked()) {
-        const snap = lineup && lineup.lockedWeekSnapshot;
-        if (snap && snap.weekNumber === leagueConfig.weekInfo.weekNumber) return snap;
+      if (isCurrentRoundLocked()) {
+        const currR = getCurrentRoundNumber();
+        const snap = lineup && (lineup.lockedRoundSnapshot || lineup.lockedWeekSnapshot);
+        if (snap && Number(snap.roundNumber || snap.weekNumber) === currR) return snap;
+        if (lineup && lineup.initialSquadConfirmed && (lineup.starters || []).some(Boolean)) return lineup;
         return createEmptyLineup();
       }
       return lineup || createEmptyLineup();
     }
 
-    function evaluateLineupScore(lineup) {
+    function evaluateLineupScore(lineup, customPtsByNormMap = null) {
       const l = lineup || createEmptyLineup();
       const isTC = l.activeChip === 'tc';
       const isBB = l.activeChip === 'bb';
@@ -2334,13 +2734,32 @@
       const starters = l.starters || [null, null, null, null, null];
       const bench = l.bench || [null, null, null];
 
+      const getPts = p => {
+        if (!p) return 0;
+        if (customPtsByNormMap) {
+          const v = customPtsByNormMap[normalizeName(p.name)];
+          return typeof v === 'number' ? v : 0;
+        }
+        return Number(p.pts || 0);
+      };
+
+      const isPlayerDnp = p => {
+        if (!p) return true;
+        const pts = getPts(p);
+        if (pts > 0) return false;
+        if (customPtsByNormMap) return pts === 0;
+        if (p.status === 'injured') return true;
+        // إذا كان للاعب مباراة جارية أو قادمة في الجولة الحالية، لا نعتبره غائباً (DNP) بعد!
+        if (hasRemainingOrLiveGameInRound(p)) return false;
+        return pts === 0;
+      };
+
       const capP = getPlayer(l.captainId);
       const viceP = getPlayer(l.viceCaptainId);
       let effectiveCaptainId = l.captainId;
       let viceActivated = false;
 
-      if ((!capP || capP.status === 'injured' || capP.pts === 0) &&
-          viceP && viceP.status !== 'injured' && viceP.pts > 0 && starters.includes(viceP.id)) {
+      if (isPlayerDnp(capP) && viceP && !isPlayerDnp(viceP) && getPts(viceP) > 0 && starters.includes(viceP.id)) {
         effectiveCaptainId = viceP.id;
         viceActivated = true;
       }
@@ -2352,30 +2771,31 @@
       starters.forEach(pid => {
         const p = getPlayer(pid);
         if (!p) return;
-        const dnp = (p.status === 'injured' || p.pts === 0);
+        const dnp = isPlayerDnp(p);
         if (dnp && !isBB) {
           for (let b = 0; b < bench.length; b++) {
             if (usedBench.has(b)) continue;
             const bp = getPlayer(bench[b]);
-            if (bp && bp.status !== 'injured' && bp.pts > 0) {
+            const bpPts = getPts(bp);
+            if (bp && bp.status !== 'injured' && bpPts > 0) {
               usedBench.add(b);
               autoSubIds.push(bp.id);
-              total += bp.pts;
+              total += bpPts;
               break;
             }
           }
         } else {
           const mult = (effectiveCaptainId === p.id) ? (isTC ? 3 : 2) : 1;
-          total += p.pts * mult;
+          total += getPts(p) * mult;
         }
       });
 
       if (isBB) {
-        bench.forEach(pid => { const bp = getPlayer(pid); if (bp) total += bp.pts; });
+        bench.forEach(pid => { const bp = getPlayer(pid); if (bp) total += getPts(bp); });
       }
       if (isRK && l.rookieSlot) {
         const rk = getPlayer(l.rookieSlot);
-        if (rk) total += rk.pts;
+        if (rk) total += getPts(rk);
       }
       return { total, effectiveCaptainId, viceActivated, autoSubIds };
     }
@@ -2903,6 +3323,12 @@
           existing.basePrice = est;
           existing.price = est;
         }
+        if (typeof item.roundGamesCount === 'number') existing.roundGamesCount = item.roundGamesCount;
+        if (typeof item.isBackToBack === 'boolean') existing.isBackToBack = item.isBackToBack;
+        if (typeof item.isDoubleRound === 'boolean') existing.isDoubleRound = item.isDoubleRound;
+        if (typeof item.nextRoundGamesCount === 'number') existing.nextRoundGamesCount = item.nextRoundGamesCount;
+        if (typeof item.nextIsBackToBack === 'boolean') existing.nextIsBackToBack = item.nextIsBackToBack;
+        if (typeof item.nextIsDoubleRound === 'boolean') existing.nextIsDoubleRound = item.nextIsDoubleRound;
       } else if (validTeam) {
         const ppg = Number(item.ppg || 0), rpg = Number(item.rpg || 0), apg = Number(item.apg || 0);
         const def = Number(item.def || 0), tpm = Number(item.threePm || 0);
@@ -2918,6 +3344,7 @@
           price: pr,
           basePrice: pr,
           pts: 0,
+          latestFpts: 0,
           mpg: Number(item.mpg || 0),
           ppg, apg, rpg, def, threePm: tpm,
           status: 'fit',
@@ -2928,10 +3355,82 @@
           headshot: item.headshot || (eid ? `https://a.espncdn.com/i/headshots/nba/players/full/${eid}.png` : ''),
           lastPriceChange: 0,
           transfersIn: 0,
-          transfersOut: 0
+          transfersOut: 0,
+          roundGamesCount: Number(item.roundGamesCount || 0),
+          roundGamesPlayed: 0,
+          isBackToBack: Boolean(item.isBackToBack),
+          isDoubleRound: Boolean(item.isDoubleRound),
+          nextRoundGamesCount: Number(item.nextRoundGamesCount || 0),
+          nextIsBackToBack: Boolean(item.nextIsBackToBack),
+          nextIsDoubleRound: Boolean(item.nextIsDoubleRound),
+          currentRoundGames: [],
+          isLiveNow: false,
+          liveClock: ''
         });
       }
       return autoMovedNow;
+    }
+
+    // ========================================================================
+    // 6B. محرك النقاط الحية المباشرة من ESPN (Real-Time Browser Live Polling - 45s)
+    // ========================================================================
+    const liveScoreEngine = {
+      isPolling: false,
+      lastUpdatedMs: 0,
+      liveEventCount: 0,
+      finishedRoundEventCount: 0,
+      totalRoundEventCount: 0,
+      livePlayerIds: new Set(),
+      recentPointsIncrease: {},
+      boxScoreCache: {}, // evId -> { state, fetchedAt, players }
+      pollTimerId: null,
+      activeModalPlayerId: null,
+      lastError: ''
+    };
+
+    function refreshAllPlayersRoundMetadata(detectPointFlashes = false) {
+      const ri = leagueConfig.roundInfo || {};
+      const currSched = ri.teamRoundSchedule || {};
+      const nextSched = ri.nextTeamRoundSchedule || {};
+      const roundGamesMap = window.__PLAYER_ROUND_GAMES__ || {};
+      const nowMs = Date.now();
+      const liveSet = new Set();
+
+      NBA_PLAYERS.forEach(p => {
+        const norm = normalizeName(p.name);
+        const tSched = currSched[p.team] || null;
+        const nSched = nextSched[p.team] || null;
+        const rGames = Array.isArray(roundGamesMap[norm]) ? roundGamesMap[norm] : [];
+
+        const prevPts = Number(p.pts || 0);
+        const newPts = rGames.reduce((sum, g) => sum + Number(g?.fpts || 0), 0);
+
+        if (detectPointFlashes && liveScoreEngine.lastUpdatedMs > 0 && newPts > prevPts) {
+          liveScoreEngine.recentPointsIncrease[p.id] = nowMs;
+        }
+
+        p.pts = newPts;
+        p.currentRoundGames = rGames;
+        p.roundGamesPlayed = rGames.length;
+        if (tSched) {
+          p.roundGamesCount = Number(tSched.roundGamesCount || 0);
+          p.isBackToBack = Boolean(tSched.isBackToBack);
+          p.isDoubleRound = Boolean(tSched.isDoubleRound);
+        }
+        if (nSched) {
+          p.nextRoundGamesCount = Number(nSched.roundGamesCount || 0);
+          p.nextIsBackToBack = Boolean(nSched.isBackToBack);
+          p.nextIsDoubleRound = Boolean(nSched.isDoubleRound);
+        }
+
+        const liveBoxGame = rGames.find(g => g && g.state === 'in');
+        const liveSchedGame = (tSched && Array.isArray(tSched.games)) ? tSched.games.find(g => g && (g.state === 'in' || g.status === 'LIVE')) : null;
+        p.isLiveNow = Boolean(liveBoxGame || liveSchedGame);
+        p.liveClock = liveBoxGame?.clock || liveSchedGame?.notes || '';
+        if (p.isLiveNow) liveSet.add(p.id);
+      });
+
+      liveScoreEngine.livePlayerIds = liveSet;
     }
 
     function applyLiveSyncData() {
@@ -2943,42 +3442,43 @@
         leagueConfig.lastSyncTimestampEn = live.timestamp;
       }
 
-      // حماية نظام الأسابيع التلقائي: لا نسمح لملف مزامنة قديم بإرجاع الأسبوع أو الديدلاين للخلف
-      const realWk = computeRealNbaWeekInfo();
-      const liveWkNum = Number(live.weekInfo?.weekNumber || 0);
-      if (live.weekInfo && liveWkNum > realWk.weekNumber) {
-        leagueConfig.weekInfo = { ...leagueConfig.weekInfo, ...live.weekInfo };
-        leagueConfig.gameweek = liveWkNum;
-      } else if (live.weekInfo && liveWkNum === realWk.weekNumber) {
-        leagueConfig.weekInfo = {
-          ...live.weekInfo,
-          weekNumber: realWk.weekNumber,
-          dateRangeAr: realWk.dateRangeAr,
-          nextWeekNumber: realWk.nextWeekNumber,
-          nextDateRangeAr: realWk.nextDateRangeAr,
-          isCurrentWeekLocked: Boolean(realWk.isCurrentWeekLocked || live.weekInfo.isCurrentWeekLocked),
-          currentWeekLockIso: realWk.currentWeekLockIso,
-          nextWeekLockIso: realWk.nextWeekLockIso
-        };
-        leagueConfig.gameweek = realWk.weekNumber;
-      } else {
-        leagueConfig.weekInfo = {
-          weekNumber: realWk.weekNumber,
-          dateRangeAr: realWk.dateRangeAr,
-          nextWeekNumber: realWk.nextWeekNumber,
-          nextDateRangeAr: realWk.nextDateRangeAr,
-          isCurrentWeekLocked: realWk.isCurrentWeekLocked,
-          currentWeekLockIso: realWk.currentWeekLockIso,
-          nextWeekLockIso: realWk.nextWeekLockIso
-        };
-        leagueConfig.gameweek = realWk.weekNumber;
-      }
+      // تطبيق نظام الجولات التلقائي من ملف المزامنة مع فحص قفل الديدلاين اللحظي (قبل أول مباراة بـ 15 دقيقة)
+      const fallbackRound = computeFallbackNbaRoundInfo();
+      if (live.roundInfo && Number(live.roundInfo.roundNumber || 0) > 0) {
+        const ri = cloneObj(live.roundInfo);
+        const nowMs = Date.now();
+        const currLockMs = Date.parse(ri.currentRoundLockIso || '');
+        const hasLiveOrDone = Number(ri.liveGames || 0) > 0 || Number(ri.finishedGames || 0) > 0;
+        const lockedNow = Boolean(ri.isCurrentRoundLocked) || (!isNaN(currLockMs) && nowMs >= currLockMs) || hasLiveOrDone;
+        ri.isCurrentRoundLocked = lockedNow;
+        if (ri.status !== 'FINISHED' && ri.status !== 'LIVE') {
+          ri.status = lockedNow ? 'LOCKED' : 'OPEN';
+        }
+        leagueConfig.roundInfo = ri;
+        syncMirrorWeekInfoFromRoundInfo();
 
-      const liveLockMs = Date.parse(live.deadline?.lockIso || '');
-      if (live.deadline && !isNaN(liveLockMs) && liveLockMs > Date.now() && liveWkNum >= realWk.weekNumber) {
-        leagueConfig.deadline = { ...leagueConfig.deadline, ...live.deadline };
+        const targetLockIso = lockedNow ? (ri.nextRoundLockIso || live.deadline?.lockIso || '') : (ri.currentRoundLockIso || live.deadline?.lockIso || '');
+        const targetLockMs = Date.parse(targetLockIso);
+        const targetR = lockedNow ? Number(ri.nextRoundNumber || (ri.roundNumber + 1)) : Number(ri.roundNumber);
+        if (!isNaN(targetLockMs)) {
+          const { lockLabel, lockLabelEn } = formatLockLabelsKsa(targetLockMs, targetR);
+          leagueConfig.deadline = {
+            open: !lockedNow,
+            lockIso: new Date(targetLockMs).toISOString(),
+            lockLabel,
+            lockLabelEn,
+            currentRoundName: `الجولة ${ri.roundNumber} (${ri.dateRangeAr || ''})`,
+            currentRoundNameEn: `Round ${ri.roundNumber} (${ri.dateRangeEn || ''})`,
+            nextRoundName: `الجولة ${ri.nextRoundNumber} (${ri.nextDateRangeAr || ''})`,
+            nextRoundNameEn: `Round ${ri.nextRoundNumber} (${ri.nextDateRangeEn || ''})`
+          };
+        } else if (live.deadline) {
+          leagueConfig.deadline = { ...leagueConfig.deadline, ...live.deadline };
+        }
       } else {
-        leagueConfig.deadline = { ...realWk.deadline };
+        leagueConfig.roundInfo = { ...fallbackRound, deadline: undefined };
+        syncMirrorWeekInfoFromRoundInfo();
+        leagueConfig.deadline = { ...fallbackRound.deadline };
       }
 
       let movedCount = 0;
@@ -2988,41 +3488,41 @@
       if (live.playerRecentGames && typeof live.playerRecentGames === 'object') {
         window.__PLAYER_RECENT_GAMES__ = { ...window.__PLAYER_RECENT_GAMES__, ...live.playerRecentGames };
       }
+      if (live.playerRoundGames && typeof live.playerRoundGames === 'object') {
+        window.__PLAYER_ROUND_GAMES__ = cloneObj(live.playerRoundGames);
+      } else {
+        window.__PLAYER_ROUND_GAMES__ = {};
+      }
+      if (live.previousRoundFpts && typeof live.previousRoundFpts === 'object') {
+        window.__PREV_ROUND_FPTS__ = cloneObj(live.previousRoundFpts);
+      }
       if (live.teamUpcomingFixtures && typeof live.teamUpcomingFixtures === 'object') {
         window.__TEAM_UPCOMING_FIXTURES__ = { ...window.__TEAM_UPCOMING_FIXTURES__, ...live.teamUpcomingFixtures };
       }
 
-      const recentGamesMap = (live.playerRecentGames && typeof live.playerRecentGames === 'object')
-        ? live.playerRecentGames
-        : (window.__PLAYER_RECENT_GAMES__ || {});
-
-      if (Array.isArray(live.stats) || Object.keys(recentGamesMap).length > 0) {
-        const stMap = new Map();
-        if (Array.isArray(live.stats)) {
-          live.stats.forEach(s => stMap.set(normalizeName(s.name), s));
-        }
-        NBA_PLAYERS.forEach(p => {
-          const normName = normalizeName(p.name);
-          const st = stMap.get(normName);
-          const recentList = recentGamesMap[normName];
-          const latestRecent = Array.isArray(recentList) && recentList.length > 0 ? recentList[0] : null;
-
-          if (st && typeof st.latestFpts === 'number' && !isNaN(st.latestFpts) && st.latestFpts >= 0) {
-            p.pts = st.latestFpts;
-          } else if (latestRecent && typeof latestRecent.fpts === 'number' && !isNaN(latestRecent.fpts) && latestRecent.fpts >= 0) {
-            p.pts = latestRecent.fpts;
-          } else {
-            p.pts = 0;
-          }
-
-          if (st) {
-            const nt = ESPN_NORM[String(st.team || '').toUpperCase()] || String(st.team || '').toUpperCase();
-            if (nt && TEAM_COLORS[nt]) {
-              p.team = nt;
-            }
+      // تصفير بداية الجولة + احتساب نقاط الجولة الحالية فقط (جمع مباراتي B2B / الدبل، و0 لمن لم تبدأ مباراته بعد!)
+      const stMap = new Map();
+      if (Array.isArray(live.stats)) {
+        live.stats.forEach(s => {
+          const nk = normalizeName(s.name);
+          stMap.set(nk, s);
+          if (Array.isArray(s.currentRoundGames) && s.currentRoundGames.length && !window.__PLAYER_ROUND_GAMES__[nk]) {
+            window.__PLAYER_ROUND_GAMES__[nk] = s.currentRoundGames;
           }
         });
       }
+
+      NBA_PLAYERS.forEach(p => {
+        const normName = normalizeName(p.name);
+        const st = stMap.get(normName);
+        if (st) {
+          if (typeof st.latestFpts === 'number' && !isNaN(st.latestFpts)) p.latestFpts = st.latestFpts;
+          const nt = ESPN_NORM[String(st.team || '').toUpperCase()] || String(st.team || '').toUpperCase();
+          if (nt && TEAM_COLORS[nt]) p.team = nt;
+        }
+      });
+
+      refreshAllPlayersRoundMetadata(false);
 
       if (Array.isArray(live.injuries)) {
         const injMap = new Map();
@@ -3057,13 +3557,500 @@
       if (Array.isArray(live.matches) && live.matches.length) leagueConfig.matches = live.matches;
       if (Array.isArray(live.news) && live.news.length) leagueConfig.news = live.news.map(sanitizeNews);
 
+      liveScoreEngine.totalRoundEventCount = Number(leagueConfig.roundInfo?.totalGames || 0);
+      liveScoreEngine.finishedRoundEventCount = Number(leagueConfig.roundInfo?.finishedGames || 0);
+      liveScoreEngine.liveEventCount = Number(leagueConfig.roundInfo?.liveGames || 0);
+
       runDynamicPriceEngine(false);
       saveMarketAndConfig();
       if (movedCount > 0) {
-        showToast(`تم رصد ${movedCount} تريد ونقل اللاعبين لأنديتهم الجديدة تلقائياً!`, 'success');
+        showToast(t(`تم رصد ${movedCount} تريد ونقل اللاعبين لأنديتهم الجديدة تلقائياً!`, `Detected ${movedCount} trade(s) and updated player teams automatically!`), 'success');
       }
       autoTranslateAll();
       return true;
+    }
+
+    function parseEspnMinutesBrowser(raw) {
+      const s = String(raw || '').trim();
+      if (!s || s === '--' || s === 'DNP' || s === 'N/A') return 0;
+      if (s.includes(':')) {
+        const [m, sec] = s.split(':');
+        return Math.round(((parseInt(m, 10) || 0) + (parseInt(sec, 10) || 0) / 60) * 10) / 10;
+      }
+      return Math.round((parseFloat(s) || 0) * 10) / 10;
+    }
+
+    function parseEspnBoxScoreSummary(summaryJson, evMeta) {
+      const out = [];
+      const box = summaryJson && summaryJson.boxscore;
+      if (!box || !Array.isArray(box.players)) return out;
+
+      box.players.forEach(teamBlock => {
+        const rawCode = String(teamBlock?.team?.abbreviation || '').toUpperCase();
+        const tCode = ESPN_NORM[rawCode] || rawCode;
+        const isHome = tCode === evMeta.home;
+        const oppCode = isHome ? evMeta.away : evMeta.home;
+        const statGroup = Array.isArray(teamBlock?.statistics) ? teamBlock.statistics[0] : null;
+        if (!statGroup) return;
+        const labels = (statGroup.labels || statGroup.names || []).map(x => String(x || '').toUpperCase());
+
+        (statGroup.athletes || []).forEach(athRow => {
+          const name = String(athRow?.athlete?.displayName || '').trim();
+          const vals = athRow?.stats || [];
+          if (!name || !Array.isArray(vals) || !vals.length) return;
+          const m = {};
+          labels.forEach((lbl, idx) => { m[lbl] = vals[idx]; });
+          const pts = parseInt(m.PTS || 0, 10) || 0;
+          const reb = parseInt(m.REB || 0, 10) || 0;
+          const ast = parseInt(m.AST || 0, 10) || 0;
+          const blk = parseInt(m.BLK || 0, 10) || 0;
+          const stl = parseInt(m.STL || 0, 10) || 0;
+          const tov = parseInt(m.TO || m.TOV || 0, 10) || 0;
+          const pf = parseInt(m.PF || 0, 10) || 0;
+          const fgP = String(m.FG || '0-0').split('-');
+          const tpP = String(m['3PT'] || m['3PM'] || '0-0').split('-');
+          const ftP = String(m.FT || '0-0').split('-');
+          const fgm = parseInt(fgP[0] || 0, 10) || 0, fga = parseInt(fgP[1] || 0, 10) || 0;
+          const threePm = parseInt(tpP[0] || 0, 10) || 0;
+          const ftm = parseInt(ftP[0] || 0, 10) || 0, fta = parseInt(ftP[1] || 0, 10) || 0;
+          const mins = parseEspnMinutesBrowser(m.MIN);
+          if (mins <= 0 && pts === 0 && reb === 0 && ast === 0) return;
+
+          const rating = computeMatchRating(pts, reb, ast, blk, stl, fgm, fga, ftm, fta, tov, pf);
+          const fpts = calculateFantasyGamePoints(pts, reb, ast, blk, stl, threePm, rating);
+
+          out.push({
+            normKey: normalizeName(name),
+            name,
+            team: tCode,
+            evId: evMeta.evId,
+            dateEt: evMeta.dateEt || '',
+            date: evMeta.dateAr || fmtArDateOnly(evMeta.isoKsa || evMeta.date),
+            dateEn: evMeta.dateEn || fmtEnDateOnly(evMeta.isoKsa || evMeta.date),
+            isoKsa: evMeta.isoKsa || evMeta.date || '',
+            opp: oppCode,
+            isHome,
+            status: evMeta.state === 'in' ? 'LIVE' : 'Finished',
+            state: evMeta.state,
+            clock: evMeta.clock || (evMeta.state === 'post' ? 'Final' : ''),
+            score: evMeta.score || '',
+            pts, reb, ast, blk, stl, threePm, rating,
+            threePtBonus: threePm >= leagueConfig.rules.threePmBonusThreshold ? leagueConfig.rules.threePmBonusPts : 0,
+            ratingBonus: rating >= leagueConfig.rules.ratingBonusThreshold ? leagueConfig.rules.ratingBonusPts : 0,
+            mins, fpts
+          });
+        });
+      });
+      return out;
+    }
+
+    function isEspnEventDone(ev) {
+      const st = String(ev?.status?.type?.state || '').toLowerCase();
+      const name = String(ev?.status?.type?.name || '').toUpperCase();
+      return st === 'post' || Boolean(ev?.status?.type?.completed) || name.includes('POSTPONED') || name.includes('CANCEL');
+    }
+
+    function advanceBrowserToNextRound(finishedRoundNum) {
+      const ri = leagueConfig.roundInfo;
+      if (!ri) return false;
+      const nextNum = Number(ri.nextRoundNumber || (finishedRoundNum + 1));
+      const upList = Array.isArray(ri.upcomingRounds) ? ri.upcomingRounds : [];
+      const nextMeta = upList.find(r => Number(r.roundNumber) === nextNum) || null;
+      const afterMeta = upList.find(r => Number(r.roundNumber) === nextNum + 1) || null;
+
+      // حفظ نقاط الجولة المنتهية لترحيلها بدقة 100%
+      const prevScores = {};
+      NBA_PLAYERS.forEach(p => {
+        if (Number(p.pts || 0) > 0) prevScores[normalizeName(p.name)] = Number(p.pts || 0);
+      });
+      window.__PREV_ROUND_FPTS__ = { roundNumber: finishedRoundNum, scores: prevScores };
+
+      const nowMs = Date.now();
+      const newFirstIso = nextMeta?.firstGameIso || ri.nextRoundFirstGameIso || '';
+      const newLockIso = nextMeta?.lockIso || ri.nextRoundLockIso || (newFirstIso ? new Date(Date.parse(newFirstIso) - DEADLINE_LEAD_MS).toISOString() : '');
+      const newLockMs = Date.parse(newLockIso);
+      const isNewLocked = !isNaN(newLockMs) && nowMs >= newLockMs;
+
+      const afterFirstIso = afterMeta?.firstGameIso || '';
+      const afterLockIso = afterMeta?.lockIso || (afterFirstIso ? new Date(Date.parse(afterFirstIso) - DEADLINE_LEAD_MS).toISOString() : '');
+
+      const newDatesEt = Array.isArray(nextMeta?.datesEt) && nextMeta.datesEt.length ? nextMeta.datesEt : (ri.nextGameDatesEt || []);
+      const newRangeAr = nextMeta?.dateRangeAr || ri.nextDateRangeAr || '';
+      const newRangeEn = nextMeta?.dateRangeEn || ri.nextDateRangeEn || '';
+      const afterRangeAr = afterMeta?.dateRangeAr || '';
+      const afterRangeEn = afterMeta?.dateRangeEn || '';
+
+      leagueConfig.roundInfo = {
+        ...ri,
+        roundNumber: nextNum,
+        nextRoundNumber: nextNum + 1,
+        prevRoundNumber: finishedRoundNum,
+        status: isNewLocked ? 'LOCKED' : 'OPEN',
+        isCurrentRoundLocked: isNewLocked,
+        hasLiveGames: false,
+        startDateEt: newDatesEt[0] || '',
+        endDateEt: newDatesEt[newDatesEt.length - 1] || '',
+        gameDatesEt: newDatesEt,
+        nextGameDatesEt: Array.isArray(afterMeta?.datesEt) ? afterMeta.datesEt : [],
+        dateRangeAr: newRangeAr,
+        dateRangeEn: newRangeEn,
+        nextDateRangeAr: afterRangeAr,
+        nextDateRangeEn: afterRangeEn,
+        firstGameIso: newFirstIso,
+        lastGameIso: nextMeta?.lastGameIso || '',
+        currentRoundLockIso: newLockIso,
+        nextRoundFirstGameIso: afterFirstIso,
+        nextRoundLockIso: afterLockIso,
+        totalGames: Number(nextMeta?.totalGames || 0),
+        finishedGames: 0,
+        liveGames: 0,
+        upcomingGames: Number(nextMeta?.totalGames || 0),
+        eventIds: [],
+        teamRoundSchedule: cloneObj(ri.nextTeamRoundSchedule || {}),
+        nextTeamRoundSchedule: {}
+      };
+      syncMirrorWeekInfoFromRoundInfo();
+
+      const activeLockIso = isNewLocked ? afterLockIso : newLockIso;
+      const activeLockMs = Date.parse(activeLockIso);
+      const targetR = isNewLocked ? (nextNum + 1) : nextNum;
+      if (!isNaN(activeLockMs)) {
+        const { lockLabel, lockLabelEn } = formatLockLabelsKsa(activeLockMs, targetR);
+        leagueConfig.deadline = {
+          open: !isNewLocked,
+          lockIso: new Date(activeLockMs).toISOString(),
+          lockLabel,
+          lockLabelEn,
+          currentRoundName: `الجولة ${nextNum} (${newRangeAr})`,
+          currentRoundNameEn: `Round ${nextNum} (${newRangeEn})`,
+          nextRoundName: `الجولة ${nextNum + 1} (${afterRangeAr})`,
+          nextRoundNameEn: `Round ${nextNum + 1} (${afterRangeEn})`
+        };
+      }
+
+      // تصفير جميع نقاط اللاعبين لبداية الجولة الجديدة!
+      window.__PLAYER_ROUND_GAMES__ = {};
+      liveScoreEngine.boxScoreCache = {};
+      liveScoreEngine.liveEventCount = 0;
+      liveScoreEngine.finishedRoundEventCount = 0;
+      liveScoreEngine.totalRoundEventCount = Number(nextMeta?.totalGames || 0);
+      refreshAllPlayersRoundMetadata(false);
+
+      runDynamicPriceEngine(true);
+
+      if (appState.loggedIn && appState.confirmedLineup) {
+        handleAutoRoundRollover(appState.confirmedLineup);
+        appState.confirmedLineup.roundPoints = 0;
+        appState.confirmedLineup.roundPointsRound = nextNum;
+        if (!appState.hasUnsavedChanges) {
+          appState.draftLineup = cloneObj(appState.confirmedLineup);
+        } else {
+          appState.draftLineup.freeTransfers = appState.confirmedLineup.freeTransfers;
+          appState.draftLineup.activeChip = appState.confirmedLineup.activeChip;
+          appState.draftLineup.queuedNextChip = appState.confirmedLineup.queuedNextChip;
+          appState.draftLineup.chipCooldowns = cloneObj(appState.confirmedLineup.chipCooldowns);
+          appState.draftLineup.lockedRoundSnapshot = cloneObj(appState.confirmedLineup.lockedRoundSnapshot);
+          appState.draftLineup.lockedWeekSnapshot = cloneObj(appState.confirmedLineup.lockedWeekSnapshot);
+          appState.draftLineup.lastProcessedRound = appState.confirmedLineup.lastProcessedRound;
+          appState.draftLineup.lastProcessedWeek = appState.confirmedLineup.lastProcessedWeek;
+          appState.draftLineup.totalPoints = appState.confirmedLineup.totalPoints;
+          appState.draftLineup.roundPoints = 0;
+          appState.draftLineup.roundPointsRound = nextNum;
+        }
+        saveCurrentAccountToStorage();
+        if (fbDb && appState.uid && appState.authMode === 'firebase') syncManagerToFirestore(false);
+      }
+
+      saveMarketAndConfig();
+      renderAll();
+      showToast(
+        t(
+          `انتهت الجولة ${finishedRoundNum}! بدأت الجولة ${nextNum} الآن (0 PTS للجميع + انتقال مجاني جديد).`,
+          `Round ${finishedRoundNum} finished! Round ${nextNum} is now OPEN (reset to 0 PTS + 1 Free Transfer).`
+        ),
+        'success'
+      );
+      return true;
+    }
+
+    function scheduleNextLivePoll() {
+      if (liveScoreEngine.pollTimerId) {
+        clearTimeout(liveScoreEngine.pollTimerId);
+        liveScoreEngine.pollTimerId = null;
+      }
+      // كل 45 ثانية طالما توجد مباراة جارية (LIVE)، وكل 3 دقائق في أوقات الانتظار
+      const delayMs = liveScoreEngine.liveEventCount > 0 ? 45000 : 180000;
+      liveScoreEngine.pollTimerId = setTimeout(() => {
+        pollEspnLiveRoundScores(false);
+      }, delayMs);
+    }
+
+    async function pollEspnLiveRoundScores(manual = false) {
+      if (liveScoreEngine.isPolling) return false;
+      liveScoreEngine.isPolling = true;
+      updateLiveControlsDom();
+
+      try {
+        const ri = leagueConfig.roundInfo || {};
+        const nowEtDateStr = new Date(Date.now() - 5 * 3600000).toISOString().slice(0, 10);
+        const gameDatesEt = Array.isArray(ri.gameDatesEt) && ri.gameDatesEt.length ? ri.gameDatesEt : [nowEtDateStr];
+        const relevantDates = gameDatesEt.filter(d => d <= nowEtDateStr);
+        const urls = ['https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard'];
+        const seenUrls = new Set(urls);
+        relevantDates.forEach(d => {
+          const u = `https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=${d.replace(/-/g, '')}`;
+          if (!seenUrls.has(u)) { seenUrls.add(u); urls.push(u); }
+        });
+
+        const sbResponses = await Promise.allSettled(
+          urls.map(u => fetch(u, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)))
+        );
+
+        const knownRoundEventIds = new Set((ri.eventIds || []).map(String));
+        const roundDatesSet = new Set(gameDatesEt);
+        const fetchedByEvId = new Map();
+
+        sbResponses.forEach((res, idx) => {
+          if (res.status !== 'fulfilled' || !res.value || !Array.isArray(res.value.events)) return;
+          const queryDateEt = idx > 0 ? relevantDates[idx - 1] : '';
+          res.value.events.forEach(ev => {
+            const evId = String(ev?.id || '');
+            if (!evId) return;
+            const comp = (ev.competitions || [{}])[0];
+            const comps = comp.competitors || [];
+            const hc = comps.find(c => c.homeAway === 'home') || {};
+            const ac = comps.find(c => c.homeAway === 'away') || {};
+            const hCode = ESPN_NORM[hc.team?.abbreviation] || hc.team?.abbreviation || 'HOM';
+            const aCode = ESPN_NORM[ac.team?.abbreviation] || ac.team?.abbreviation || 'AWY';
+            const st = String(ev.status?.type?.state || 'pre').toLowerCase();
+            const clock = String(ev.status?.type?.shortDetail || '').trim();
+            const done = isEspnEventDone(ev);
+            const evMs = Date.parse(ev.date || '');
+            const derivedEt = !isNaN(evMs) ? new Date(evMs - 5 * 3600000).toISOString().slice(0, 10) : queryDateEt;
+            const evDateEt = queryDateEt || derivedEt;
+
+            const prev = fetchedByEvId.get(evId);
+            // تفضيل الاستجابة الأحدث (scoreboard الحي idx===0) عند التكرار
+            if (!prev || idx === 0) {
+              fetchedByEvId.set(evId, {
+                evId,
+                dateEt: evDateEt,
+                date: ev.date || '',
+                isoKsa: ev.date || '',
+                dateAr: fmtArDateOnly(ev.date || ''),
+                dateEn: fmtEnDateOnly(ev.date || ''),
+                home: hCode,
+                away: aCode,
+                state: st,
+                done,
+                status: st === 'pre' ? 'Upcoming' : (st === 'in' ? 'LIVE' : 'Finished'),
+                score: st === 'pre' ? 'vs' : `${hc.score || 0} - ${ac.score || 0}`,
+                clock: st === 'pre' ? clock : (clock || (st === 'post' ? 'Final' : 'LIVE'))
+              });
+            }
+          });
+        });
+
+        // تحديث نتائج وحالة المباريات في leagueConfig.matches وفي teamRoundSchedule لحظياً
+        const roundEventsMap = new Map();
+        fetchedByEvId.forEach(ev => {
+          const belongs = knownRoundEventIds.size > 0
+            ? knownRoundEventIds.has(ev.evId)
+            : roundDatesSet.has(ev.dateEt);
+          if (belongs) roundEventsMap.set(ev.evId, ev);
+
+          const existingMatch = (leagueConfig.matches || []).find(m => String(m.evId || '').replace(/^espn_/, '') === ev.evId || m.id === `espn_${ev.evId}`);
+          if (existingMatch) {
+            existingMatch.status = ev.status;
+            existingMatch.state = ev.state;
+            existingMatch.score = ev.score;
+            existingMatch.notes = ev.clock;
+            if (ev.state !== 'pre') existingMatch.time = ev.clock || 'Final';
+          }
+        });
+
+        // تحديث جدول الفرق في الجولة الحالية (teamRoundSchedule) بالحالة الحية
+        const currSched = ri.teamRoundSchedule || {};
+        Object.values(currSched).forEach(tObj => {
+          (tObj.games || []).forEach(g => {
+            const liveEv = fetchedByEvId.get(String(g.evId || ''));
+            if (liveEv) {
+              g.status = liveEv.status;
+              g.state = liveEv.state;
+              g.score = liveEv.score;
+              g.notes = liveEv.clock;
+              if (liveEv.state !== 'pre') g.time = liveEv.clock || 'Final';
+            }
+          });
+        });
+
+        // حساب إحصائيات الجولة الحية (جارية / منتهية / قادمة)
+        const expectedTotal = knownRoundEventIds.size > 0 ? knownRoundEventIds.size : roundEventsMap.size;
+        let liveCnt = 0;
+        let doneCnt = 0;
+        const eventsToFetchBox = [];
+
+        roundEventsMap.forEach(ev => {
+          if (ev.state === 'in') {
+            liveCnt++;
+            eventsToFetchBox.push(ev);
+          } else if (ev.done || ev.state === 'post') {
+            doneCnt++;
+            const cached = liveScoreEngine.boxScoreCache[ev.evId];
+            if (!cached || cached.state !== 'post') {
+              eventsToFetchBox.push(ev);
+            }
+          }
+        });
+
+        // إذا كانت بعض المباريات المنتهية سابقاً لم تُرجَع في التواريخ المجلوبة (نادر)، نحتسبها من teamRoundSchedule/matches
+        if (knownRoundEventIds.size > roundEventsMap.size) {
+          knownRoundEventIds.forEach(eid => {
+            if (roundEventsMap.has(eid)) return;
+            const m = (leagueConfig.matches || []).find(x => String(x.evId || '') === eid || x.id === `espn_${eid}`);
+            if (m && (m.state === 'post' || String(m.status).toLowerCase() === 'finished')) doneCnt++;
+            else if (m && (m.state === 'in' || String(m.status).toUpperCase() === 'LIVE')) liveCnt++;
+          });
+        }
+
+        // جلب Box Score الحي للمباريات الجارية الآن (LIVE) والمنتهية حديثاً داخل الجولة الحالية
+        if (eventsToFetchBox.length > 0) {
+          const boxResponses = await Promise.allSettled(
+            eventsToFetchBox.map(ev =>
+              fetch(`https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=${ev.evId}`, { cache: 'no-store' })
+                .then(r => (r.ok ? r.json() : null))
+                .then(json => ({ ev, json }))
+            )
+          );
+
+          boxResponses.forEach(res => {
+            if (res.status !== 'fulfilled' || !res.value?.json) return;
+            const { ev, json } = res.value;
+            const rows = parseEspnBoxScoreSummary(json, ev);
+            liveScoreEngine.boxScoreCache[ev.evId] = {
+              state: ev.state,
+              fetchedAt: Date.now(),
+              players: rows
+            };
+
+            // دمج الإحصائيات الحية في window.__PLAYER_ROUND_GAMES__ مع الحفاظ على مباراتي B2B / الدبل
+            rows.forEach(row => {
+              const list = Array.isArray(window.__PLAYER_ROUND_GAMES__[row.normKey])
+                ? [...window.__PLAYER_ROUND_GAMES__[row.normKey]]
+                : [];
+              const idx = list.findIndex(g => String(g.evId) === String(row.evId));
+              if (idx >= 0) list[idx] = { ...list[idx], ...row };
+              else list.push(row);
+              list.sort((a, b) => String(a.isoKsa || '').localeCompare(String(b.isoKsa || '')));
+              window.__PLAYER_ROUND_GAMES__[row.normKey] = list;
+            });
+          });
+        }
+
+        // تحديث حالة الجولة الحالية
+        ri.liveGames = liveCnt;
+        ri.finishedGames = doneCnt;
+        ri.totalGames = Math.max(expectedTotal, doneCnt + liveCnt);
+        ri.upcomingGames = Math.max(0, ri.totalGames - liveCnt - doneCnt);
+        ri.hasLiveGames = liveCnt > 0;
+
+        const nowMs = Date.now();
+        const currLockMs = Date.parse(ri.currentRoundLockIso || '');
+        const shouldLock = Boolean(ri.isCurrentRoundLocked) || liveCnt > 0 || doneCnt > 0 || (!isNaN(currLockMs) && nowMs >= currLockMs);
+        const justLocked = !ri.isCurrentRoundLocked && shouldLock;
+        ri.isCurrentRoundLocked = shouldLock;
+        ri.status = (ri.totalGames > 0 && doneCnt >= ri.totalGames && liveCnt === 0)
+          ? 'FINISHED'
+          : (liveCnt > 0 ? 'LIVE' : (shouldLock ? 'LOCKED' : 'OPEN'));
+        syncMirrorWeekInfoFromRoundInfo();
+
+        liveScoreEngine.liveEventCount = liveCnt;
+        liveScoreEngine.finishedRoundEventCount = doneCnt;
+        liveScoreEngine.totalRoundEventCount = ri.totalGames;
+
+        // إعادة حساب نقاط جميع اللاعبين (مع رصد الزيادة لتفعيل الوميض الأخضر مثل FPL!)
+        refreshAllPlayersRoundMetadata(true);
+        liveScoreEngine.lastUpdatedMs = Date.now();
+        liveScoreEngine.lastError = '';
+
+        // حفظ نقاط الجولة الحية على حساب المستخدم
+        if (appState.loggedIn && appState.confirmedLineup) {
+          if (justLocked && appState.confirmedLineup.initialSquadConfirmed) {
+            appState.confirmedLineup.lockedRoundSnapshot = createLockedSnap(appState.confirmedLineup, getCurrentRoundNumber());
+            appState.confirmedLineup.lockedWeekSnapshot = appState.confirmedLineup.lockedRoundSnapshot;
+            appState.draftLineup.lockedRoundSnapshot = cloneObj(appState.confirmedLineup.lockedRoundSnapshot);
+            appState.draftLineup.lockedWeekSnapshot = cloneObj(appState.confirmedLineup.lockedWeekSnapshot);
+          }
+          const myLiveTotal = evaluateLineupScore(getActiveScoringLineup(appState.confirmedLineup)).total;
+          appState.confirmedLineup.roundPoints = myLiveTotal;
+          appState.confirmedLineup.roundPointsRound = getCurrentRoundNumber();
+          saveCurrentAccountToStorage();
+        }
+
+        // إذا انتهت آخر مباراة في الجولة بالكامل -> إغلاق الجولة الحالية وفتح الجولة القادمة فوراً!
+        if (ri.status === 'FINISHED' && ri.totalGames > 0 && doneCnt >= ri.totalGames) {
+          advanceBrowserToNextRound(Number(ri.roundNumber));
+        } else {
+          renderAll();
+          // تحديث صندوق تفاصيل الجولة الحية إذا كانت نافذة لاعب مفتوحة الآن
+          refreshOpenPlayerModalRoundBreakdown();
+          if (manual) {
+            showToast(
+              liveCnt > 0
+                ? t(`تم تحديث النقاط الحية (${liveCnt} مباراة جارية الآن)! 🔴`, `Live scores updated (${liveCnt} game(s) live now)! 🔴`)
+                : t(`تم تحديث بيانات الجولة ${getCurrentRoundNumber()} بنجاح!`, `Round ${getCurrentRoundNumber()} data refreshed!`),
+              'success'
+            );
+          }
+        }
+        return true;
+      } catch (err) {
+        liveScoreEngine.lastError = err?.message || 'live-poll-error';
+        if (manual) {
+          showToast(t('تعذر الاتصال بـ ESPN للتحديث الحي حالياً، حاول بعد لحظات.', 'Could not reach ESPN for live refresh right now, try again shortly.'), 'warning');
+        }
+        return false;
+      } finally {
+        liveScoreEngine.isPolling = false;
+        updateLiveControlsDom();
+        scheduleNextLivePoll();
+      }
+    }
+
+    window.triggerManualLiveRefresh = function() {
+      pollEspnLiveRoundScores(true);
+    };
+
+    function formatLiveUpdatedAgoText() {
+      if (!liveScoreEngine.lastUpdatedMs) {
+        return t('جاهز للتحديث الحي', 'Ready for live sync');
+      }
+      const sec = Math.max(0, Math.floor((Date.now() - liveScoreEngine.lastUpdatedMs) / 1000));
+      if (sec < 60) {
+        return t(`آخر تحديث: منذ ${sec} ث`, `Updated ${sec}s ago`);
+      }
+      const mins = Math.floor(sec / 60);
+      const remS = sec % 60;
+      return t(`آخر تحديث: منذ ${mins}د ${remS}ث`, `Updated ${mins}m ${remS}s ago`);
+    }
+
+    function updateLiveControlsDom() {
+      const agoEl = document.getElementById('live-last-updated-text');
+      if (agoEl) agoEl.textContent = formatLiveUpdatedAgoText();
+      const iconEl = document.getElementById('live-refresh-spin-icon');
+      if (iconEl) iconEl.classList.toggle('live-spin', Boolean(liveScoreEngine.isPolling));
+      const btnEl = document.getElementById('live-refresh-btn');
+      if (btnEl) btnEl.disabled = Boolean(liveScoreEngine.isPolling);
+    }
+
+    function refreshOpenPlayerModalRoundBreakdown() {
+      const modal = document.getElementById('player-detail-modal');
+      const box = document.getElementById('detail-round-breakdown-box');
+      if (!modal || modal.classList.contains('hidden') || !box) return;
+      const pid = box.dataset.pid;
+      const p = getPlayer(pid);
+      if (!p) return;
+      box.innerHTML = renderPlayerRoundBreakdownInnerHTML(p);
     }
     // ========================================================================
     // نظام ترتيب فرق الـ NBA (شرق/غرب) + آخر التريدات + النقل التلقائي للاعبين
@@ -3466,45 +4453,67 @@
 
     async function autoSyncDirectFromEspnBrowser() {
       try {
-        const nowKsa = new Date(Date.now() + 3 * 3600000);
-        const dayStr = off => new Date(nowKsa.getTime() - 8 * 3600000 + off * 86400000).toISOString().slice(0, 10).replace(/-/g, '');
-        const [sb0, sb1, newsRes, injRes] = await Promise.allSettled([
-          fetch(`https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=${dayStr(0)}`).then(r => r.json()),
-          fetch(`https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=${dayStr(1)}`).then(r => r.json()),
+        const hasSyncedRoundMatches = Boolean(window.NBA_LIVE_SYNC_DATA?.roundInfo && Array.isArray(leagueConfig.matches) && leagueConfig.matches.length > 0);
+        const [newsRes, injRes] = await Promise.allSettled([
           fetch('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/news?limit=12').then(r => r.json()),
           fetch('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/injuries').then(r => r.json())
         ]);
 
-        const freshMatches = [];
-        const seen = new Set();
-        [sb0, sb1].forEach((res, idx) => {
-          if (res.status !== 'fulfilled' || !Array.isArray(res.value?.events)) return;
-          res.value.events.forEach(ev => {
-            if (seen.has(ev.id)) return;
-            seen.add(ev.id);
-            const comp = (ev.competitions || [{}])[0];
-            const comps = comp.competitors || [];
-            const hc = comps.find(c => c.homeAway === 'home') || {};
-            const ac = comps.find(c => c.homeAway === 'away') || {};
-            const hCode = ESPN_NORM[hc.team?.abbreviation] || hc.team?.abbreviation || 'HOM';
-            const aCode = ESPN_NORM[ac.team?.abbreviation] || ac.team?.abbreviation || 'AWY';
-            const st = ev.status?.type?.state || 'pre';
-            const det = ev.status?.type?.shortDetail || '';
+        // إذا لم تكن مباريات الجولة محملة مسبقاً من ملف المزامنة، نجلب اليوم والغد كاحتياط
+        if (!hasSyncedRoundMatches) {
+          const nowKsa = new Date(Date.now() + 3 * 3600000);
+          const dayStr = off => new Date(nowKsa.getTime() - 8 * 3600000 + off * 86400000).toISOString().slice(0, 10).replace(/-/g, '');
+          const [sb0, sb1] = await Promise.allSettled([
+            fetch(`https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=${dayStr(0)}`).then(r => r.json()),
+            fetch(`https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=${dayStr(1)}`).then(r => r.json())
+          ]);
+          const freshMatches = [];
+          const seen = new Set();
+          const teamDaySet = {};
+          const rawEvs = [];
+          [sb0, sb1].forEach((res, idx) => {
+            if (res.status !== 'fulfilled' || !Array.isArray(res.value?.events)) return;
+            res.value.events.forEach(ev => {
+              if (seen.has(ev.id)) return;
+              seen.add(ev.id);
+              const comp = (ev.competitions || [{}])[0];
+              const comps = comp.competitors || [];
+              const hc = comps.find(c => c.homeAway === 'home') || {};
+              const ac = comps.find(c => c.homeAway === 'away') || {};
+              const hCode = ESPN_NORM[hc.team?.abbreviation] || hc.team?.abbreviation || 'HOM';
+              const aCode = ESPN_NORM[ac.team?.abbreviation] || ac.team?.abbreviation || 'AWY';
+              const st = ev.status?.type?.state || 'pre';
+              const det = ev.status?.type?.shortDetail || '';
+              (teamDaySet[hCode] = teamDaySet[hCode] || new Set()).add(idx);
+              (teamDaySet[aCode] = teamDaySet[aCode] || new Set()).add(idx);
+              rawEvs.push({ ev, idx, hCode, aCode, st, det, hc, ac });
+            });
+          });
+          rawEvs.forEach(({ ev, idx, hCode, aCode, st, det, hc, ac }) => {
+            const hB2b = (teamDaySet[hCode]?.size || 0) >= 2;
+            const aB2b = (teamDaySet[aCode]?.size || 0) >= 2;
             freshMatches.push({
-              id: `live_${ev.id}`,
-              round: idx === 0 ? 'مباريات اليوم' : 'مباريات الغد',
-              roundEn: idx === 0 ? "Today's Games" : "Tomorrow's Games",
+              id: `espn_${ev.id}`,
+              evId: String(ev.id),
+              roundNumber: getCurrentRoundNumber(),
+              round: `الجولة ${getCurrentRoundNumber()}`,
+              roundEn: `Round ${getCurrentRoundNumber()}`,
+              inCurrentRound: true,
               date: ev.date || '',
               isoKsa: ev.date || '',
               time: det,
               home: hCode,
               away: aCode,
               status: st === 'pre' ? 'Upcoming' : (st === 'in' ? 'LIVE' : 'Finished'),
-              score: st === 'pre' ? 'vs' : `${hc.score || 0} - ${ac.score || 0}`
+              state: st,
+              score: st === 'pre' ? 'vs' : `${hc.score || 0} - ${ac.score || 0}`,
+              homeB2B: hB2b,
+              awayB2B: aB2b,
+              isB2B: hB2b || aB2b
             });
           });
-        });
-        if (freshMatches.length) leagueConfig.matches = freshMatches;
+          if (freshMatches.length) leagueConfig.matches = freshMatches;
+        }
 
         if (newsRes.status === 'fulfilled' && Array.isArray(newsRes.value?.articles) && newsRes.value.articles.length && (!window.NBA_LIVE_SYNC_DATA || !leagueConfig.news.length)) {
           leagueConfig.news = newsRes.value.articles.slice(0, 12).map(a => sanitizeNews({
@@ -3553,6 +4562,7 @@
         }
 
         await syncStandingsAndTradesFromEspn();
+        await pollEspnLiveRoundScores(false);
         runDynamicPriceEngine(false);
         saveMarketAndConfig();
         if (movedFromStats > 0) {
@@ -3624,22 +4634,33 @@
           : `<div class="text-[11px] text-muted text-center py-2">${t('لا توجد مباريات مسجلة مؤخراً لهذا اللاعب.', 'No recent games recorded for this player.')}</div>`;
       }
 
-      // 2) جلب الـ 3 مباريات القادمة لفريق اللاعب إن لم تكن مخزنة
+      // 2) جلب الـ 3 مباريات القادمة لفريق اللاعب إن لم تكن مخزنة (مع كشف الباك تو باك B2B)
       if (!(window.__TEAM_UPCOMING_FIXTURES__[tCode]?.length)) {
         try {
           const sch = await fetch(`https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/${espnTeam}/schedule`).then(r => r.json());
+          const allDates = new Set();
           const upcoming = [];
           const nowMs = Date.now();
           (sch.events || []).forEach(ev => {
             const ms = Date.parse(ev.date || '');
-            if (isNaN(ms) || ms < nowMs - 3600000) return;
+            if (isNaN(ms)) return;
+            const dEt = new Date(ms - 5 * 3600000).toISOString().slice(0, 10);
+            allDates.add(dEt);
+            if (ms < nowMs - 3600000) return;
             const comp = (ev.competitions || [{}])[0];
             const comps = comp.competitors || [];
             const myC = comps.find(c => (ESPN_NORM[c.team?.abbreviation] || c.team?.abbreviation) === tCode);
             const oppC = comps.find(c => c !== myC);
             if (!oppC) return;
             const opp = ESPN_NORM[oppC.team?.abbreviation] || oppC.team?.abbreviation || 'NBA';
-            upcoming.push({ opp, isHome: myC?.homeAway === 'home', rawDate: ev.date || '', date: fmtArDateOnly(ev.date || '') });
+            upcoming.push({ opp, isHome: myC?.homeAway === 'home', dateEt: dEt, rawDate: ev.date || '', isoKsa: ev.date || '', date: fmtArDateOnly(ev.date || ''), dateEn: fmtEnDateOnly(ev.date || '') });
+          });
+          upcoming.forEach(fx => {
+            const ms = Date.parse(fx.dateEt + 'T12:00:00Z');
+            const prevDay = new Date(ms - 86400000).toISOString().slice(0, 10);
+            const nextDay = new Date(ms + 86400000).toISOString().slice(0, 10);
+            fx.isB2B = allDates.has(prevDay) || allDates.has(nextDay);
+            fx.isBackToBack = fx.isB2B;
           });
           if (upcoming.length) window.__TEAM_UPCOMING_FIXTURES__[tCode] = upcoming.slice(0, 3);
         } catch (e) {}
@@ -3649,7 +4670,7 @@
       if (fxBox && fxBox.dataset.pid === p.id) {
         const nx = getTeamNext3(p.team);
         fxBox.innerHTML = nx.length
-          ? `<div class="grid grid-cols-3 gap-2">${nx.map(fx => `<div class="p-2.5 rounded-xl nba-soft-panel flex flex-col items-center text-center gap-1">${renderTeamLogoHTML(fx.opp,'w-8 h-8')}<div class="text-[11px] font-bold text-main">${fx.isHome?'vs':'@'} ${fx.opp}</div><div class="text-[10px] text-sec">${fx.isHome ? t('على أرضه','Home') : t('خارج أرضه','Away')}</div><div class="text-[10px] text-muted">${fx.rawDate ? fmtDateByLang(fx.rawDate) : fx.date}</div></div>`).join('')}</div>`
+          ? `<div class="grid grid-cols-3 gap-2">${nx.map(renderUpcomingFixtureCardHTML).join('')}</div>`
           : `<div class="text-[11px] text-muted text-center py-2">${t('لا توجد مباريات قادمة مجدولة حالياً.', 'No upcoming fixtures scheduled right now.')}</div>`;
       }
     }
@@ -3752,7 +4773,7 @@
             ${renderNbaLogomanSVG(20)}
             <div class="leading-tight">
               <div class="text-xs sm:text-sm font-bold text-main whitespace-nowrap">NBA Fantasy <span class="hidden sm:inline text-[10px] font-semibold text-sec">2026-27</span></div>
-              <div class="text-[10px] text-muted max-w-[175px] truncate hidden sm:block">${t(`الأسبوع ${leagueConfig.weekInfo.weekNumber}`, `Week ${leagueConfig.weekInfo.weekNumber}`)} • ${escapeHtml(appState.teamName)}</div>
+              <div class="text-[10px] text-muted max-w-[185px] truncate hidden sm:block">${t(`الجولة ${getCurrentRoundNumber()}`, `Round ${getCurrentRoundNumber()}`)} • ${escapeHtml(appState.teamName)}</div>
             </div>
           </div>
 
@@ -3909,6 +4930,142 @@
           <text x="50" y="62" text-anchor="middle" fill="${stroke}" font-size="30" font-weight="800">+</text>
           <text x="50" y="88" text-anchor="middle" fill="#F8FAFC" font-size="12" font-weight="700">${label}</text>
         </svg>
+      `;
+    }
+
+    function renderUpcomingFixtureCardHTML(fx) {
+      const isB2B = Boolean(fx.isB2B || fx.isBackToBack);
+      const isDbl = Boolean(fx.isDoubleRound) && !isB2B;
+      const dateStr = fx.isoKsa ? fmtDateByLang(fx.isoKsa) : (fx.rawDate ? fmtDateByLang(fx.rawDate) : (isEn() ? (fx.dateEn || fx.date) : fx.date));
+      return `
+        <div class="p-2.5 rounded-xl nba-soft-panel flex flex-col items-center text-center gap-1 relative ${isB2B ? 'ring-1 ring-amber-500/60' : ''}">
+          ${renderTeamLogoHTML(fx.opp, 'w-8 h-8')}
+          <div class="text-[11px] font-bold text-main">${fx.isHome ? 'vs' : '@'} ${fx.opp}</div>
+          <div class="text-[10px] text-sec">${fx.isHome ? t('على أرضه', 'Home') : t('خارج أرضه', 'Away')}</div>
+          <div class="text-[10px] text-muted tabular">${escapeHtml(dateStr)}</div>
+          ${isB2B
+            ? `<span class="mt-0.5 px-1.5 py-0.5 rounded-md text-[9px] font-extrabold badge-b2b leading-tight whitespace-nowrap">${t('⚡ باك تو باك (B2B)', '⚡ B2B')}</span>`
+            : isDbl
+            ? `<span class="mt-0.5 px-1.5 py-0.5 rounded-md text-[9px] font-extrabold badge-double-soft leading-tight whitespace-nowrap">${t('🔥 دبل (2G)', '🔥 2G')}</span>`
+            : ''}
+        </div>
+      `;
+    }
+
+    function renderPlayerRoundBreakdownInnerHTML(p) {
+      const bd = getPlayerRoundBreakdown(p);
+      const rNum = bd.roundNumber;
+      const badgeHTML = bd.isBackToBack
+        ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-extrabold badge-b2b">${t('⚡ باك تو باك — مجموع مباراتين', '⚡ Back-to-Back — 2-Game Total')}</span>`
+        : bd.isDoubleRound
+        ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-extrabold badge-double">${t('🔥 دبل جولة — مجموع مباراتين', '🔥 Double Round — 2-Game Total')}</span>`
+        : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold" style="background: var(--bg-input); color: var(--text-sec);">${bd.roundGamesCount > 0 ? t('مباراة واحدة في الجولة', '1 Game This Round') : t('لا توجد مباراة مجدولة في هذه الجولة', 'No Game Scheduled This Round')}</span>`;
+
+      const livePill = bd.hasLiveGame
+        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold badge-live-pill"><span class="live-dot-pulse" style="background:#fff;width:6px;height:6px;"></span>LIVE</span>`
+        : '';
+
+      const gameRowsHTML = bd.games.length
+        ? bd.games.map(g => {
+            const gameTitle = t(`المباراة ${g.gameNum}`, `Game ${g.gameNum}`);
+            const dateDisp = g.isoKsa ? fmtDateByLang(g.isoKsa) : (isEn() ? (g.dateEn || g.date) : g.date);
+            if (g.played) {
+              const has3pmBonus = (g.threePm || 0) >= leagueConfig.rules.threePmBonusThreshold;
+              const hasRatBonus = (g.rating || 0) >= leagueConfig.rules.ratingBonusThreshold;
+              const isLive = g.state === 'in';
+              return `
+                <div class="p-2.5 rounded-xl flex items-center justify-between gap-2 text-xs border" style="background: var(--bg-card); border-color: ${isLive ? 'rgba(239,68,68,0.5)' : 'var(--border-subtle)'};">
+                  <div class="flex items-center gap-2 min-w-0">
+                    ${renderTeamLogoHTML(g.opp, 'w-7 h-7')}
+                    <div class="min-w-0">
+                      <div class="flex flex-wrap items-center gap-1.5 font-bold text-main">
+                        <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold" style="background: var(--accent-soft); color: var(--accent);">${gameTitle}</span>
+                        <span>${g.isHome ? 'vs' : '@'} ${g.opp}</span>
+                        ${isLive
+                          ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-extrabold badge-live-pill"><span class="live-dot-pulse" style="background:#fff;width:5px;height:5px;"></span>${escapeHtml(g.clock || 'LIVE')}</span>`
+                          : `<span class="text-[10px] font-normal text-muted">• ${escapeHtml(dateDisp)}</span>`}
+                      </div>
+                      <div class="text-[10px] text-sec tabular mt-0.5">${g.pts}P • ${g.reb}R • ${g.ast}A • ${g.blk}B • ${g.stl}S • ${g.threePm || 0} 3PM</div>
+                    </div>
+                  </div>
+                  <div class="${isEn() ? 'text-right' : 'text-left'} shrink-0 space-y-0.5">
+                    <div class="flex items-center justify-end gap-1 tabular">
+                      ${g.rating ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold" style="${hasRatBonus ? 'background:var(--positive-soft);color:var(--positive);' : 'background:var(--bg-input);color:var(--text-sec);'}">${Number(g.rating).toFixed(1)}/10</span>` : ''}
+                      <span class="px-2 py-0.5 rounded text-[11px] font-extrabold text-white" style="background: ${isLive ? '#DC2626' : 'var(--nba-blue)'};">${g.fpts} PTS</span>
+                    </div>
+                    ${(has3pmBonus || hasRatBonus) ? `<div class="text-[9px] font-bold text-pos">${has3pmBonus ? t('+2 ثلاثيات ', '+2 3PM ') : ''}${hasRatBonus ? t('+2 تقييم', '+2 Rating') : ''}</div>` : ''}
+                  </div>
+                </div>
+              `;
+            }
+
+            if (g.dnp) {
+              return `
+                <div class="p-2.5 rounded-xl flex items-center justify-between gap-2 text-xs border opacity-85" style="background: var(--bg-card); border-color: var(--border-subtle);">
+                  <div class="flex items-center gap-2 min-w-0">
+                    ${renderTeamLogoHTML(g.opp, 'w-7 h-7')}
+                    <div class="min-w-0">
+                      <div class="flex flex-wrap items-center gap-1.5 font-bold text-main">
+                        <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold" style="background: var(--bg-input); color: var(--text-sec);">${gameTitle}</span>
+                        <span>${g.isHome ? 'vs' : '@'} ${g.opp}</span>
+                        <span class="text-[10px] font-normal text-muted">• ${escapeHtml(dateDisp)}</span>
+                      </div>
+                      <div class="text-[10px] text-err font-semibold mt-0.5">${t('لم يشارك في المباراة (DNP)', 'Did Not Play (DNP)')}</div>
+                    </div>
+                  </div>
+                  <span class="px-2 py-0.5 rounded text-[11px] font-bold tabular shrink-0" style="background: var(--bg-input); color: var(--text-muted);">0 PTS</span>
+                </div>
+              `;
+            }
+
+            const isLiveNoStats = g.state === 'in';
+            const dtParts = fmtMatchDateParts(g);
+            return `
+              <div class="p-2.5 rounded-xl flex items-center justify-between gap-2 text-xs border border-dashed" style="background: var(--bg-card); border-color: ${isLiveNoStats ? 'rgba(239,68,68,0.5)' : 'var(--border-strong)'};">
+                <div class="flex items-center gap-2 min-w-0">
+                  ${renderTeamLogoHTML(g.opp, 'w-7 h-7')}
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-1.5 font-bold text-main">
+                      <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold" style="background: var(--accent-soft); color: var(--accent);">${gameTitle}</span>
+                      <span>${g.isHome ? 'vs' : '@'} ${g.opp}</span>
+                      <span class="text-[10px] font-normal text-muted">• ${escapeHtml(dateDisp)}</span>
+                    </div>
+                    <div class="text-[10px] text-sec mt-0.5">${isLiveNoStats ? t('المباراة جارية الآن — لم تُسجل إحصائيات بعد', 'Game is LIVE — no stats recorded yet') : `${t('لم تبدأ بعد', 'Not started yet')} • ${escapeHtml(dtParts.timeText || g.time || '')}`}</div>
+                  </div>
+                </div>
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold shrink-0" style="${isLiveNoStats ? 'background:var(--danger-soft);color:var(--danger);' : 'background:var(--bg-input);color:var(--text-sec);'}">${isLiveNoStats ? '🔴 LIVE' : t('لم تبدأ بعد', 'Upcoming')}</span>
+              </div>
+            `;
+          }).join('')
+        : `<div class="text-[11px] text-sec text-center py-2">${t('لا توجد مباريات مسجلة في هذه الجولة حتى الآن (0 PTS).', 'No games recorded in this round yet (0 PTS).')}</div>`;
+
+      // سطر المجموع النهائي للجولة بالصيغة التوضيحية (المباراة 1 (15) + المباراة 2 (14) = 29 PTS)
+      let formulaLine = '';
+      if (bd.games.length >= 2) {
+        const parts = bd.games.map(g => {
+          const val = g.played ? g.fpts : (g.dnp ? 0 : t('لم تبدأ', 'TBD'));
+          return `${t(`المباراة ${g.gameNum}`, `Game ${g.gameNum}`)} (${val})`;
+        });
+        formulaLine = `${parts.join(' + ')} = <strong class="text-pos text-sm">${bd.totalFpts} PTS</strong>`;
+      } else {
+        formulaLine = `${t(`المجموع النهائي للجولة ${rNum}:`, `Round ${rNum} Final Total:`)} <strong class="text-pos text-sm">${bd.totalFpts} PTS</strong>`;
+      }
+
+      return `
+        <div class="rounded-2xl p-3.5 space-y-2.5 border" style="background: var(--bg-elevated); border-color: ${bd.isBackToBack ? 'rgba(245,158,11,0.45)' : bd.isDoubleRound ? 'rgba(239,68,68,0.42)' : 'var(--accent-border)'};">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs sm:text-sm font-extrabold text-main">${t(`تفاصيل نقاط الجولة ${rNum}`, `Round ${rNum} Breakdown`)}</span>
+              ${livePill}
+            </div>
+            ${badgeHTML}
+          </div>
+          <div class="space-y-1.5">${gameRowsHTML}</div>
+          <div class="pt-2 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2 text-xs tabular">
+            <span class="text-sec font-semibold">${t('المجموع النهائي للجولة:', 'Round Total:')}</span>
+            <span class="text-main font-bold">${formulaLine}</span>
+          </div>
+        </div>
       `;
     }
 
@@ -4181,22 +5338,24 @@
 
     window.toggleChip = function(code) {
       const l = appState.draftLineup;
+      const currR = getCurrentRoundNumber();
+      const nextR = getNextRoundNumber();
       if ((l.chipCooldowns[code] || 0) > 0) {
-        showToast(t(`البطاقة في فترة كول داون (${l.chipCooldowns[code]} أسابيع متبقية).`, `Chip on cooldown (${l.chipCooldowns[code]} weeks left).`), 'warning');
+        showToast(t(`البطاقة في فترة كول داون (${l.chipCooldowns[code]} جولات متبقية).`, `Chip on cooldown (${l.chipCooldowns[code]} round(s) left).`), 'warning');
         return;
       }
-      if (isCurrentWeekLocked()) {
+      if (isCurrentRoundLocked()) {
         if (l.queuedNextChip === code) {
           l.queuedNextChip = null;
-          showToast(t(`تم إلغاء جدولة البطاقة للأسبوع ${leagueConfig.weekInfo.nextWeekNumber}.`, `Cancelled scheduled chip for Week ${leagueConfig.weekInfo.nextWeekNumber}.`), 'info');
+          showToast(t(`تم إلغاء جدولة البطاقة للجولة ${nextR}.`, `Cancelled scheduled chip for Round ${nextR}.`), 'info');
         } else {
           l.queuedNextChip = code;
-          showToast(t(`الأسبوع ${leagueConfig.weekInfo.weekNumber} مقفل: جُدولت البطاقة للأسبوع ${leagueConfig.weekInfo.nextWeekNumber} فقط.`, `Week ${leagueConfig.weekInfo.weekNumber} is locked: chip scheduled for Week ${leagueConfig.weekInfo.nextWeekNumber}.`), 'warning');
+          showToast(t(`الجولة ${currR} مقفلة وجارية: جُدولت البطاقة للجولة ${nextR} فقط.`, `Round ${currR} is locked/live: chip scheduled for Round ${nextR}.`), 'warning');
         }
       } else {
         if (l.activeChip === code) {
           l.activeChip = null;
-          showToast(t('تم إلغاء تفعيل البطاقة قبل قفل الأسبوع.', 'Chip deactivated before week lock.'), 'info');
+          showToast(t('تم إلغاء تفعيل البطاقة قبل قفل الجولة.', 'Chip deactivated before round deadline.'), 'info');
         } else {
           l.activeChip = code;
           showToast(t('تم تفعيل البطاقة — اضغط «تأكيد وحفظ» لاعتمادها.', 'Chip activated — click "Confirm & Save" to apply.'), 'success');
@@ -4209,7 +5368,7 @@
     // ========================================================================
     // 9. الملعب الحديث (أسلوب FPL)، تبويب تشكيلتي، وتبويب الانتقالات
     // ========================================================================
-    function renderCourtSlotToken(pid, slotType, slotIndex, lineup, scoreEval, courtMode = 'manage') {
+    function renderCourtSlotToken(pid, slotType, slotIndex, lineup, scoreEval, courtMode = 'manage', badgeRoundScope = 'current') {
       const label = slotType === 'starter' ? POSITIONS[slotIndex] : (slotType === 'rookie' ? 'ROOKIE' : `BN${slotIndex + 1}`);
       const p = getPlayer(pid);
       const isInspect = courtMode === 'inspect';
@@ -4247,9 +5406,28 @@
       const isVice = lineup.viceCaptainId === p.id;
       const isAutoSub = scoreEval.autoSubIds.includes(p.id);
 
-      let displayPts = p.pts;
-      if (isEffCap) displayPts = p.pts * (lineup.activeChip === 'tc' ? 3 : 2);
+      let displayPts = Number(p.pts || 0);
+      if (isEffCap) displayPts = displayPts * (lineup.activeChip === 'tc' ? 3 : 2);
       const rookieOff = (slotType === 'rookie' && lineup.activeChip !== 'rk');
+
+      // شارات الباك تو باك (⚡ B2B) والدبل (🔥 2G) والحالة الحية (🔴 LIVE) والوميض الأخضر
+      const roundBadge = getPlayerRoundBadgeInfo(p, badgeRoundScope);
+      const isLivePlayer = badgeRoundScope === 'current' && Boolean(p.isLiveNow);
+      const recentlyIncreased = Boolean(
+        badgeRoundScope === 'current' &&
+        liveScoreEngine.recentPointsIncrease[p.id] &&
+        (Date.now() - liveScoreEngine.recentPointsIncrease[p.id]) < 4500
+      );
+
+      const multiGameRibbon = roundBadge.isBackToBack
+        ? `<span class="px-1.5 py-[1px] rounded-full text-[8px] sm:text-[9px] font-extrabold badge-b2b leading-tight whitespace-nowrap">${t('⚡ باك تو باك', '⚡ B2B')}</span>`
+        : roundBadge.isDoubleRound
+        ? `<span class="px-1.5 py-[1px] rounded-full text-[8px] sm:text-[9px] font-extrabold badge-double leading-tight whitespace-nowrap">${t('🔥 دبل', '🔥 2G')}</span>`
+        : '';
+
+      const liveTopBadge = isLivePlayer
+        ? `<span class="inline-flex items-center gap-0.5 px-1.5 py-[1px] rounded-full text-[8px] font-extrabold badge-live-pill leading-tight whitespace-nowrap"><span class="live-dot-pulse" style="background:#fff;width:5px;height:5px;"></span>LIVE</span>`
+        : '';
 
       const statusBadge = p.status === 'injured'
         ? `<span class="absolute -top-1 -right-1 z-20 w-5 h-5 rounded-full bg-red-600 border-2 border-white text-[10px] text-white flex items-center justify-center font-bold shadow">!</span>`
@@ -4298,18 +5476,26 @@
       const nextFx = getTeamNext3(p.team)[0];
       const nextLabel = nextFx ? `${nextFx.isHome ? 'vs' : '@'} ${nextFx.opp}` : p.team;
       const shownPrice = slotType === 'rookie' ? '$0M' : `$${p.price.toFixed(1)}M`;
+      const ptsSpanClass = rookieOff
+        ? 'text-amber-700'
+        : (isLivePlayer ? 'text-red-600 font-extrabold' : 'text-emerald-700 font-extrabold');
       const rightLabel = isTransfer
         ? `<span class="text-[#1D428A]">${t('تبديل', 'Swap')}</span>`
-        : `<span class="${rookieOff ? 'text-amber-700' : 'text-emerald-700'}">${rookieOff ? t('مطفأة', 'OFF') : `${displayPts}pt`}</span>`;
+        : `<span class="inline-flex items-center gap-0.5 ${ptsSpanClass} ${recentlyIncreased ? 'pts-flash-up' : ''}">${isLivePlayer ? '<span class="live-dot-pulse" style="width:5px;height:5px;"></span>' : ''}${rookieOff ? t('مطفأة', 'OFF') : `${displayPts}pt`}</span>`;
 
       return `
         <div ${dataAttrs} ${clickAttr} ${dragAttr}
-             class="fpl-player-token ${isManage && slotType !== 'rookie' ? 'draggable-token' : ''} ${isSwapSelected ? 'is-swap-selected' : ''} flex flex-col items-center w-[96px] sm:w-[116px] select-none">
+             class="fpl-player-token ${isManage && slotType !== 'rookie' ? 'draggable-token' : ''} ${isSwapSelected ? 'is-swap-selected' : ''} flex flex-col items-center w-[98px] sm:w-[118px] select-none">
           ${visual}
-          <div class="fpl-clean-plate mt-1">
+          ${(multiGameRibbon || liveTopBadge) ? `
+            <div class="relative z-20 -mt-1.5 mb-0.5 flex items-center justify-center gap-1 flex-wrap">
+              ${liveTopBadge}${multiGameRibbon}
+            </div>
+          ` : ''}
+          <div class="fpl-clean-plate ${multiGameRibbon || liveTopBadge ? '' : 'mt-1'}">
             <div class="fpl-clean-name text-[10px] sm:text-[11px]" dir="ltr">${shortName}</div>
             <div class="fpl-clean-sub text-[9px] sm:text-[10px]">
-              <span dir="ltr">${nextLabel} • ${shownPrice}</span>
+              <span dir="ltr" class="truncate">${nextLabel} • ${shownPrice}</span>
               ${rightLabel}
             </div>
           </div>
@@ -4317,19 +5503,24 @@
       `;
     }
 
-    function render3DCourtBlock(lineup, courtMode = 'manage') {
+    function render3DCourtBlock(lineup, courtMode = 'manage', badgeRoundScope = 'current') {
       const scoreEval = evaluateLineupScore(lineup);
       const floorClass = appState.pitchTheme === 'hardwood' ? 'floor-hardwood' : (appState.pitchTheme === 'city' ? 'floor-city' : 'floor-fpl');
       const lineStroke = appState.pitchTheme === 'hardwood' ? 'rgba(255,255,255,0.58)' : 'rgba(255,255,255,0.40)';
       const starters = lineup.starters || [null, null, null, null, null];
       const bench = lineup.bench || [null, null, null];
+      const displayRNum = badgeRoundScope === 'next' ? getNextRoundNumber() : getCurrentRoundNumber();
+      const isLiveBanner = badgeRoundScope === 'current' && liveScoreEngine.liveEventCount > 0;
 
       return `
-        <div class="arena-stage ${floorClass} px-2 sm:px-6 pt-3 pb-6 min-h-[420px] sm:min-h-[465px] flex flex-col justify-between">
-          <!-- لوحات NBA الإعلانية العلوية (بأسلوب FPL المرجعي) -->
-          <div class="relative z-10 flex items-center justify-center gap-3 mb-2">
-            <div class="px-4 py-1 rounded-lg bg-[#1D428A]/90 border border-white/25 text-[10px] font-bold text-white tracking-wider">NBA FANTASY</div>
-            <div class="px-4 py-1 rounded-lg bg-[#C8102E]/90 border border-white/25 text-[10px] font-bold text-white tracking-wider">WEEK ${leagueConfig.weekInfo.weekNumber}</div>
+        <div class="arena-stage ${floorClass} px-2 sm:px-6 pt-3 pb-6 min-h-[425px] sm:min-h-[470px] flex flex-col justify-between">
+          <!-- لوحات NBA الإعلانية العلوية -->
+          <div class="relative z-10 flex items-center justify-center gap-2 sm:gap-3 mb-2">
+            <div class="px-3.5 py-1 rounded-lg bg-[#1D428A]/90 border border-white/25 text-[10px] font-bold text-white tracking-wider">NBA FANTASY</div>
+            <div class="px-3.5 py-1 rounded-lg bg-[#C8102E]/90 border border-white/25 text-[10px] font-bold text-white tracking-wider inline-flex items-center gap-1.5">
+              ${isLiveBanner ? '<span class="live-dot-pulse" style="background:#fff;width:6px;height:6px;"></span>' : ''}
+              <span>ROUND ${displayRNum}${isLiveBanner ? ' • LIVE' : ''}</span>
+            </div>
           </div>
 
           <!-- خطوط الملعب المنظورية النظيفة -->
@@ -4348,20 +5539,20 @@
           <div class="relative z-10 flex items-start justify-between gap-2 pt-2">
             <div class="flex flex-col items-center">
               <span class="mb-1 px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[9px] font-bold shadow tabular">${t('روكي', 'Rookie')} (${lineup.usedRookiesHistory ? lineup.usedRookiesHistory.length : 0}/${getTotalLeagueRookiesCount()})</span>
-              ${renderCourtSlotToken(lineup.rookieSlot, 'rookie', 0, lineup, scoreEval, courtMode)}
+              ${renderCourtSlotToken(lineup.rookieSlot, 'rookie', 0, lineup, scoreEval, courtMode, badgeRoundScope)}
             </div>
             <div class="flex-1 flex items-center justify-center gap-4 sm:gap-14 pt-2">
-              ${renderCourtSlotToken(starters[4], 'starter', 4, lineup, scoreEval, courtMode)}
-              ${renderCourtSlotToken(starters[3], 'starter', 3, lineup, scoreEval, courtMode)}
+              ${renderCourtSlotToken(starters[4], 'starter', 4, lineup, scoreEval, courtMode, badgeRoundScope)}
+              ${renderCourtSlotToken(starters[3], 'starter', 3, lineup, scoreEval, courtMode, badgeRoundScope)}
             </div>
             <div class="hidden sm:block w-[96px]"></div>
           </div>
 
           <!-- الصف السفلي: PG, SG, SF -->
           <div class="relative z-10 flex items-center justify-around gap-2 sm:gap-6 pt-6">
-            ${renderCourtSlotToken(starters[0], 'starter', 0, lineup, scoreEval, courtMode)}
-            ${renderCourtSlotToken(starters[1], 'starter', 1, lineup, scoreEval, courtMode)}
-            ${renderCourtSlotToken(starters[2], 'starter', 2, lineup, scoreEval, courtMode)}
+            ${renderCourtSlotToken(starters[0], 'starter', 0, lineup, scoreEval, courtMode, badgeRoundScope)}
+            ${renderCourtSlotToken(starters[1], 'starter', 1, lineup, scoreEval, courtMode, badgeRoundScope)}
+            ${renderCourtSlotToken(starters[2], 'starter', 2, lineup, scoreEval, courtMode, badgeRoundScope)}
           </div>
         </div>
 
@@ -4372,19 +5563,24 @@
             ${lineup.activeChip === 'bb' ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold text-white" style="background:var(--positive);">${t('Bench Boost مفعّل', 'Bench Boost Active')}</span>` : ''}
           </div>
           <div class="flex items-center justify-around gap-2 pt-1">
-            ${renderCourtSlotToken(bench[0], 'bench', 0, lineup, scoreEval, courtMode)}
-            ${renderCourtSlotToken(bench[1], 'bench', 1, lineup, scoreEval, courtMode)}
-            ${renderCourtSlotToken(bench[2], 'bench', 2, lineup, scoreEval, courtMode)}
+            ${renderCourtSlotToken(bench[0], 'bench', 0, lineup, scoreEval, courtMode, badgeRoundScope)}
+            ${renderCourtSlotToken(bench[1], 'bench', 1, lineup, scoreEval, courtMode, badgeRoundScope)}
+            ${renderCourtSlotToken(bench[2], 'bench', 2, lineup, scoreEval, courtMode, badgeRoundScope)}
           </div>
         </div>
       `;
     }
 
     function renderSquadTab() {
-      const w = leagueConfig.weekInfo;
-      const locked = isCurrentWeekLocked();
-      const hasLockedSnap = Boolean(appState.confirmedLineup.lockedWeekSnapshot && appState.confirmedLineup.lockedWeekSnapshot.starters?.some(Boolean));
+      const ri = leagueConfig.roundInfo || leagueConfig.weekInfo;
+      const currR = getCurrentRoundNumber();
+      const nextR = getNextRoundNumber();
+      const locked = isCurrentRoundLocked();
+      const rStatus = getCurrentRoundStatus();
+      const snap = appState.confirmedLineup.lockedRoundSnapshot || appState.confirmedLineup.lockedWeekSnapshot;
+      const hasLockedSnap = Boolean(snap && snap.starters?.some(Boolean));
       const viewingCurrentLocked = locked && appState.squadViewMode === 'current' && hasLockedSnap;
+      const viewingNextPrep = locked && appState.squadViewMode === 'next';
       const displayedLineup = viewingCurrentLocked ? getActiveScoringLineup(appState.confirmedLineup) : appState.draftLineup;
       const displayedScoreEval = evaluateLineupScore(displayedLineup);
       const displayedMyPts = displayedScoreEval.total;
@@ -4393,6 +5589,16 @@
       const remBudget = Math.round((BUDGET_LIMIT - usedBudget) * 10) / 10;
       const wkMetrics = computeWeekGlobalMetrics();
       const filledCount = appState.draftLineup.starters.filter(Boolean).length + appState.draftLineup.bench.filter(Boolean).length;
+      const myLivePlayersCount = [...(displayedLineup.starters || []), ...(displayedLineup.bench || []), displayedLineup.rookieSlot]
+        .filter(pid => pid && liveScoreEngine.livePlayerIds.has(pid)).length;
+
+      const statusBadgeConfig = rStatus === 'LIVE'
+        ? { bg: '#DC2626', dot: true, text: t(`الجولة ${currR} • جارية LIVE`, `Round ${currR} • LIVE`) }
+        : rStatus === 'LOCKED'
+        ? { bg: 'var(--nba-red)', dot: false, text: t(`الجولة ${currR} • مقفلة وجارية`, `Round ${currR} • Locked / Active`) }
+        : rStatus === 'FINISHED'
+        ? { bg: '#475569', dot: false, text: t(`الجولة ${currR} • منتهية`, `Round ${currR} • Finished`) }
+        : { bg: 'var(--nba-blue)', dot: false, text: t(`الجولة ${currR} • مفتوحة`, `Round ${currR} • Open`) };
 
       const chipDefs = [
         { code: 'tc', name: t('تريبل كابتن', 'Triple Captain'), desc: t('3x نقاط الكابتن', '3x captain points') },
@@ -4401,9 +5607,13 @@
         { code: 'fh', name: t('فري هيت', 'Free Hit'), desc: t('انتقالات مجانية مفتوحة', 'Unlimited free transfers') }
       ];
 
+      const totalG = Number(ri?.totalGames || liveScoreEngine.totalRoundEventCount || 0);
+      const doneG = Number(ri?.finishedGames || liveScoreEngine.finishedRoundEventCount || 0);
+      const liveG = Number(liveScoreEngine.liveEventCount || ri?.liveGames || 0);
+
       return `
         <div class="space-y-4">
-          <!-- لوحة إحصائيات الأسبوع (متوسط الأسبوع + نقاطك + أعلى نقاط قابلة للضغط) -->
+          <!-- لوحة إحصائيات الجولة (متوسط الجولة + نقاطك الحية + أعلى نقاط قابلة للضغط) -->
           <div class="nba-surface rounded-3xl p-4 sm:p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -4415,11 +5625,12 @@
                     <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                     <span>${t('تعديل', 'Edit')}</span>
                   </button>
-                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold text-white" style="background: ${locked ? 'var(--nba-red)' : 'var(--nba-blue)'};">
-                    ${t(`الأسبوع ${w.weekNumber}`, `Week ${w.weekNumber}`)} • ${locked ? t('مقفل', 'Locked') : t('مفتوح', 'Open')}
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold text-white" style="background: ${statusBadgeConfig.bg};">
+                    ${statusBadgeConfig.dot ? '<span class="live-dot-pulse" style="background:#fff;width:6px;height:6px;"></span>' : ''}
+                    <span>${statusBadgeConfig.text}</span>
                   </span>
                 </div>
-                <p class="text-xs text-sec mt-0.5">${getWeekDateRange(w)} • ${t('المدرب', 'Manager')}: ${escapeHtml(appState.managerName)}</p>
+                <p class="text-xs text-sec mt-0.5">${getRoundDateRange(ri)} • ${t('المدرب', 'Manager')}: ${escapeHtml(appState.managerName)}</p>
               </div>
               ${renderSyncStatusBadgeHTML()}
             </div>
@@ -4427,12 +5638,15 @@
             <!-- شريط الـ 3 أرقام الرئيسي (مثل FPL تماماً) -->
             <div class="grid grid-cols-3 gap-2.5">
               <div class="nba-soft-panel rounded-2xl p-3 text-center">
-                <div class="text-[11px] font-semibold text-sec">${t('متوسط الأسبوع', 'Week Average')}</div>
+                <div class="text-[11px] font-semibold text-sec">${t('متوسط الجولة', 'Round Average')}</div>
                 <div class="text-xl sm:text-2xl font-bold text-main tabular mt-0.5">${wkMetrics.avgPts}</div>
                 <div class="text-[10px] text-muted">PTS</div>
               </div>
-              <div class="rounded-2xl p-3 text-center text-white" style="background: linear-gradient(135deg, #1D428A 0%, #17346E 100%);">
-                <div class="text-[11px] font-semibold text-blue-100">${t('نقاطك (آخر مباراة)', 'Your Pts (Latest Game)')}</div>
+              <div class="rounded-2xl p-3 text-center text-white relative overflow-hidden" style="background: linear-gradient(135deg, #1D428A 0%, #17346E 100%);">
+                <div class="text-[11px] font-semibold text-blue-100 inline-flex items-center justify-center gap-1.5">
+                  ${myLivePlayersCount > 0 ? '<span class="live-dot-pulse"></span>' : ''}
+                  <span>${t(`نقاطك (الجولة ${currR})`, `Your Pts (Round ${currR})`)}</span>
+                </div>
                 <div class="text-2xl sm:text-3xl font-bold tabular mt-0.5">${displayedMyPts}</div>
                 <div class="text-[10px] text-blue-200 tabular">${t('المجموع', 'Total')}: ${displayedTotalPts} PTS</div>
               </div>
@@ -4443,16 +5657,20 @@
               </button>
             </div>
 
-            <!-- شريط الميزانية والديدلاين التنازلي + تبديل الأسبوع -->
+            <!-- شريط الميزانية والديدلاين التنازلي (قبل أول مباراة في الجولة بـ 15 دقيقة) + تبديل الجولة -->
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border-subtle)] text-xs">
-              <div class="flex flex-wrap items-center gap-3 tabular">
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 tabular">
                 <span class="text-sec">${t('الميزانية المتبقية:', 'Budget Left:')} <strong class="${remBudget < 0 ? 'text-err' : 'text-main'}">$${remBudget.toFixed(1)}M</strong></span>
-                <span class="text-sec">${t('الديدلاين:', 'Deadline:')} <strong id="live-deadline-countdown" class="text-accent" dir="ltr">--:--:--</strong></span>
+                <span class="text-sec">
+                  ${t(`ديدلاين الجولة ${locked ? nextR : currR}:`, `Round ${locked ? nextR : currR} Lock:`)}
+                  <strong id="live-deadline-countdown" class="text-accent" dir="ltr">--:--:--</strong>
+                  <span class="text-[10px] text-muted hidden sm:inline">(${t('قبل أول مباراة بـ 15د', '15m before tip-off')})</span>
+                </span>
               </div>
               ${locked ? `
                 <div class="seg-wrap">
-                  <button onclick="setSquadViewMode('current')" class="seg-btn ${appState.squadViewMode === 'current' ? 'active' : ''}">${t(`الأسبوع ${w.weekNumber} (مجمد)`, `Week ${w.weekNumber} (Locked)`)}</button>
-                  <button onclick="setSquadViewMode('next')" class="seg-btn ${appState.squadViewMode === 'next' ? 'active' : ''}">${t(`تحضير الأسبوع ${w.nextWeekNumber}`, `Prep Week ${w.nextWeekNumber}`)}</button>
+                  <button onclick="setSquadViewMode('current')" class="seg-btn ${appState.squadViewMode === 'current' ? 'active' : ''}">${t(`الجولة ${currR} (جارية ومقفلة)`, `Round ${currR} (Live / Locked)`)}</button>
+                  <button onclick="setSquadViewMode('next')" class="seg-btn ${appState.squadViewMode === 'next' ? 'active' : ''}">${t(`تحضير الجولة ${nextR}`, `Next Round Prep (R${nextR})`)}</button>
                 </div>
               ` : ''}
             </div>
@@ -4486,9 +5704,17 @@
           ${viewingCurrentLocked ? `
             <div class="nba-surface rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2" style="border-color: var(--accent-border);">
               <div class="text-xs text-sec">
-                <strong class="text-main">${t(`الأسبوع ${w.weekNumber} مقفل حفاظاً على العدالة:`, `Week ${w.weekNumber} is locked for fairness:`)}</strong> ${t('لا يمكن تغيير الكابتن أو تفعيل تريبل كابتن على مباريات انتهت.', 'Captains and chips cannot be changed for finished games.')}
+                <strong class="text-main">${t(`الجولة ${currR} مقفلة وجارية حالياً:`, `Round ${currR} is locked & in progress:`)}</strong> ${t('لا يمكن تعديل التشكيلة أو الكابتن أو البطاقات للجولة الجارية — أي تعديل يُحفظ في تحضير الجولة القادمة.', 'Lineup, captain, and chips are locked while the round is underway — any changes save to Next Round Prep.')}
               </div>
-              <button onclick="setSquadViewMode('next')" class="px-3.5 py-1.5 rounded-xl btn-primary text-xs font-bold">${t(`تحضير الأسبوع ${w.nextWeekNumber}`, `Prep Week ${w.nextWeekNumber}`)}</button>
+              <button onclick="setSquadViewMode('next')" class="px-3.5 py-1.5 rounded-xl btn-primary text-xs font-bold">${t(`تحضير الجولة ${nextR}`, `Prep Round ${nextR}`)}</button>
+            </div>
+          ` : viewingNextPrep ? `
+            <div class="nba-surface rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2" style="border-color: rgba(245, 158, 11, 0.45); background: var(--warning-soft);">
+              <div class="text-xs text-main">
+                <strong>${t(`أنت الآن في وضع تحضير الجولة القادمة (الجولة ${nextR}):`, `Next Round Prep Mode (Round ${nextR}):`)}</strong>
+                <span class="text-sec">${t('شارات ⚡ B2B و 🔥 دبل على البطاقات أدناه تمثل جدول الجولة القادمة.', 'The ⚡ B2B & 🔥 2G badges on cards below show Round ' + nextR + ' schedule.')}</span>
+              </div>
+              <button onclick="setSquadViewMode('current')" class="px-3 py-1.5 rounded-xl btn-ghost text-xs font-bold">${t(`العودة للجولة ${currR}`, `Back to Round ${currR}`)}</button>
             </div>
           ` : ''}
 
@@ -4522,14 +5748,44 @@
             </div>
           ` : ''}
 
+          <!-- شريط النقاط الحية المباشرة فوق الملعب (Real-Time ESPN Live Polling كل 45 ثانية) -->
+          <div class="nba-surface rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2" style="border-color: ${liveG > 0 ? 'rgba(239,68,68,0.45)' : 'var(--border-subtle)'};">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              ${liveG > 0 ? `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold badge-live-pill">
+                  <span class="live-dot-pulse" style="background:#fff;width:6px;height:6px;"></span>
+                  <span>${t(`مباشر الآن • ${liveG} مباراة جارية`, `LIVE NOW • ${liveG} Game(s) Live`)}</span>
+                </span>
+                <span class="text-[11px] text-sec font-semibold">${t('تحديث تلقائي كل 45 ثانية', 'Auto-syncs every 45s')}</span>
+              ` : `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold" style="background: var(--bg-elevated); color: var(--text-main); border: 1px solid var(--border-subtle);">
+                  <span>🏀</span>
+                  <span>${t(`الجولة ${currR}: ${doneG}/${totalG || '—'} مباراة انتهت`, `Round ${currR}: ${doneG}/${totalG || '—'} Games Final`)}</span>
+                </span>
+              `}
+              <span class="inline-flex items-center gap-1 text-[10px] font-bold text-amber-500">⚡ ${t('باك تو باك', 'B2B')}</span>
+              <span class="inline-flex items-center gap-1 text-[10px] font-bold text-red-500">🔥 ${t('دبل 2G', '2G Double')}</span>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <span id="live-last-updated-text" class="text-[11px] text-muted font-semibold tabular">${formatLiveUpdatedAgoText()}</span>
+              <button type="button" id="live-refresh-btn" onclick="triggerManualLiveRefresh()" ${liveScoreEngine.isPolling ? 'disabled' : ''}
+                      class="px-3 py-1.5 rounded-xl font-extrabold text-[11px] sm:text-xs inline-flex items-center gap-1.5 transition hover:brightness-110 active:scale-95 text-white shrink-0"
+                      style="background: linear-gradient(135deg, #DC2626 0%, #991B1B 100%); box-shadow: 0 3px 10px rgba(220,38,38,0.32);">
+                <span class="live-dot-pulse" style="background:#fff;width:6px;height:6px;"></span>
+                <span>${t('تحديث حي', 'Live Refresh')}</span>
+                <span id="live-refresh-spin-icon" class="${liveScoreEngine.isPolling ? 'live-spin' : ''}">↻</span>
+              </button>
+            </div>
+          </div>
+
           <!-- الملعب -->
-          ${render3DCourtBlock(displayedLineup, viewingCurrentLocked ? 'readonly' : 'manage')}
+          ${render3DCourtBlock(displayedLineup, viewingCurrentLocked ? 'readonly' : 'manage', viewingNextPrep ? 'next' : 'current')}
 
           <!-- البطاقات (Chips) -->
           <div class="nba-surface rounded-3xl p-4 sm:p-5 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="text-sm font-bold text-main">${t('البطاقات والخواص (Chips)', 'Power Chips')}</h3>
-              <span class="text-[11px] font-semibold text-sec">${locked ? t(`تُجدول للأسبوع ${w.nextWeekNumber} تلقائياً`, `Auto-scheduled for Week ${w.nextWeekNumber}`) : t(`مفعّلة للأسبوع ${w.weekNumber}`, `Active for Week ${w.weekNumber}`)}</span>
+              <span class="text-[11px] font-semibold text-sec">${locked ? t(`تُجدول للجولة ${nextR} تلقائياً`, `Auto-scheduled for Round ${nextR}`) : t(`مفعّلة للجولة ${currR}`, `Active for Round ${currR}`)}</span>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               ${chipDefs.map(ch => {
@@ -4543,7 +5799,7 @@
                     <div class="flex items-center justify-between gap-1">
                       <span class="text-xs font-bold text-main">${ch.name}</span>
                       <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0" style="${isAct ? 'background:var(--positive);color:#fff;' : isQ ? 'background:var(--warning);color:#111;' : 'background:var(--bg-input);color:var(--text-sec);'}">
-                        ${isAct ? t('مفعّلة', 'Active') : isQ ? `W${w.nextWeekNumber}` : cd > 0 ? t(`كول داون ${cd}`, `CD ${cd}w`) : t('جاهزة', 'Ready')}
+                        ${isAct ? t('مفعّلة', 'Active') : isQ ? `R${nextR}` : cd > 0 ? t(`كول داون ${cd}`, `CD ${cd}r`) : t('جاهزة', 'Ready')}
                       </span>
                     </div>
                     <div class="text-[10px] text-sec mt-1.5">${ch.desc}</div>
@@ -4561,7 +5817,8 @@
       const used = getBudgetUsed(lineup);
       const rem = Math.round((BUDGET_LIMIT - used) * 10) / 10;
       const ti = getTransferImpact(lineup, appState.confirmedLineup);
-      const targetWk = isCurrentWeekLocked() ? leagueConfig.weekInfo.nextWeekNumber : leagueConfig.weekInfo.weekNumber;
+      const locked = isCurrentRoundLocked();
+      const targetRound = locked ? getNextRoundNumber() : getCurrentRoundNumber();
       const availFt = appState.confirmedLineup.freeTransfers || 0;
       const remFtAfterDraft = Math.max(0, availFt - ti.changes);
       const ftMainLabel = ti.isUnlimitedFree
@@ -4578,8 +5835,8 @@
           <div class="nba-surface rounded-3xl p-4 sm:p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 class="text-lg sm:text-xl font-bold text-main">${t(`سوق الانتقالات (الأسبوع ${targetWk})`, `Transfer Market (Week ${targetWk})`)}</h2>
-                <p class="text-xs text-sec mt-0.5">${t(`اضغط على أي لاعب في الملعب أو الدكة لبيعه وشراء بديل من بين ${NBA_PLAYERS.length} لاعب NBA`, `Tap any player on the court or bench to replace them from ${NBA_PLAYERS.length} NBA players`)}</p>
+                <h2 class="text-lg sm:text-xl font-bold text-main">${t(`سوق الانتقالات (الجولة ${targetRound})`, `Transfer Market (Round ${targetRound})`)}</h2>
+                <p class="text-xs text-sec mt-0.5">${t(`اضغط على أي لاعب في الملعب أو الدكة لبيعه وشراء بديل من بين ${NBA_PLAYERS.length} لاعب NBA • شارات ⚡ B2B و 🔥 دبل للجولة ${targetRound}`, `Tap any player on the court or bench to replace from ${NBA_PLAYERS.length} NBA players • Showing Round ${targetRound} ⚡ B2B & 🔥 2G badges`)}</p>
               </div>
               <button onclick="aiSmartAutoFillSquad()" class="px-4 py-2 rounded-xl btn-primary font-bold text-xs sm:text-sm">${t('تعبئة تلقائية ذكية', 'Smart Auto-Fill')}</button>
             </div>
@@ -4617,7 +5874,7 @@
             </div>
           ` : ''}
 
-          ${render3DCourtBlock(lineup, 'transfers')}
+          ${render3DCourtBlock(lineup, 'transfers', locked ? 'next' : 'current')}
         </div>
       `;
     }
@@ -4846,6 +6103,8 @@
       }
 
       const shown = list.slice(0, pickerState.renderLimit);
+      const pickerRoundScope = isCurrentRoundLocked() ? 'next' : 'current';
+      const pickerRoundNum = pickerRoundScope === 'next' ? getNextRoundNumber() : getCurrentRoundNumber();
       body.innerHTML = shown.map(p => {
         const usedRk = pickerState.slotType === 'rookie' && isRookieBlockedInFreeSlot(p.id, appState.draftLineup);
         const pr = pickerState.slotType === 'rookie' ? 0.0 : p.price;
@@ -4856,6 +6115,12 @@
           ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold" style="background:var(--danger-soft);color:var(--danger);">${t('مصاب', 'OUT')}</span>`
           : p.status === 'doubtful'
           ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold" style="background:var(--warning-soft);color:var(--warning);">${t('مشكوك', 'GTD')}</span>` : '';
+        const bInfo = getPlayerRoundBadgeInfo(p, pickerRoundScope);
+        const schedTag = bInfo.isBackToBack
+          ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold badge-b2b" title="${t(`باك تو باك في الجولة ${pickerRoundNum}`, `Back-to-Back in Round ${pickerRoundNum}`)}">${t('⚡ باك تو باك', '⚡ B2B')}</span>`
+          : bInfo.isDoubleRound
+          ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold badge-double-soft" title="${t(`مباراتين في الجولة ${pickerRoundNum}`, `Double Round in Round ${pickerRoundNum}`)}">${t('🔥 دبل', '🔥 2G')}</span>`
+          : '';
         return `
           <div onclick="openPlayerDetailModal('${p.id}', { mode: 'pick', slotType: '${pickerState.slotType}', slotIndex: ${pickerState.slotIndex} })"
                class="flex items-center justify-between gap-2 p-2.5 rounded-2xl nba-surface nba-card-interactive cursor-pointer transition ${usedRk ? 'opacity-50' : ''}">
@@ -4864,6 +6129,7 @@
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="text-xs sm:text-sm font-bold text-main truncate">${p.name}</span>
+                  ${schedTag}
                   ${rkTag}
                   ${stTag}
                   ${usedRk ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold text-white bg-red-600">${t('مستخدم', 'Used')}</span>` : ''}
@@ -4899,6 +6165,7 @@
       const pr = isRookie ? 0.0 : p.price;
       const rec = (window.__PLAYER_RECENT_GAMES__[normalizeName(p.name)] || []).slice(0, 3);
       const nx = getTeamNext3(p.team);
+      const currR = getCurrentRoundNumber();
 
       content.innerHTML = `
         <div class="p-5 space-y-4 max-h-[88vh] overflow-y-auto custom-scroll">
@@ -4913,7 +6180,7 @@
                   </span>
                 </div>
                 <h3 class="text-lg font-bold text-main mt-1">${p.name}</h3>
-                <div class="text-xs font-bold text-pos tabular mt-0.5">$${pr.toFixed(1)}M • <span class="text-main">${p.pts} PTS ${t('آخر مباراة', 'Latest Game')}</span></div>
+                <div class="text-xs font-bold text-pos tabular mt-0.5">$${pr.toFixed(1)}M • <span class="text-main">${p.pts} PTS ${t(`الجولة ${currR}`, `Round ${currR}`)}</span></div>
               </div>
             </div>
             <button onclick="closePlayerDetailModal()" class="w-8 h-8 rounded-lg btn-ghost font-bold text-xs">✕</button>
@@ -4925,6 +6192,11 @@
               <div>${t('العودة المتوقعة:', 'Est. Return:')} ${escapeHtml(getPlayerReturnDate(p))} • ${t('تاريخ التقرير:', 'Reported:')} ${escapeHtml(getPlayerReportDate(p))}</div>
             </div>
           ` : ''}
+
+          <!-- صندوق تفاصيل نقاط الجولة (باك تو باك / دبل / تفصيل كل مباراة + المجموع النهائي) -->
+          <div id="detail-round-breakdown-box" data-pid="${p.id}">
+            ${renderPlayerRoundBreakdownInnerHTML(p)}
+          </div>
 
           <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center tabular">
             ${[['MIN', p.mpg], ['PPG', p.ppg], ['RPG', p.rpg], ['APG', p.apg], ['DEF', p.def], ['3PM', p.threePm]].map(([l, v]) => `
@@ -4943,7 +6215,7 @@
             <div class="text-xs font-bold text-main">${t(`الـ 3 مباريات القادمة لـ ${getTeamName(p.team)}`, `Next 3 Fixtures for ${getTeamName(p.team)}`)}</div>
             <div id="detail-next-fixtures-box" data-pid="${p.id}">
               ${nx.length
-                ? `<div class="grid grid-cols-3 gap-2">${nx.map(fx => `<div class="p-2.5 rounded-xl nba-soft-panel flex flex-col items-center text-center gap-1">${renderTeamLogoHTML(fx.opp, 'w-8 h-8')}<div class="text-[11px] font-bold text-main">${fx.isHome ? 'vs' : '@'} ${fx.opp}</div><div class="text-[10px] text-sec">${fx.isHome ? t('على أرضه', 'Home') : t('خارج أرضه', 'Away')}</div><div class="text-[10px] text-muted">${fx.rawDate ? fmtDateByLang(fx.rawDate) : fx.date}</div></div>`).join('')}</div>`
+                ? `<div class="grid grid-cols-3 gap-2">${nx.map(renderUpcomingFixtureCardHTML).join('')}</div>`
                 : `<div class="text-[11px] text-sec text-center py-2">${t('جاري جلب المباريات القادمة...', 'Loading upcoming fixtures...')}</div>`}
             </div>
           </div>
@@ -5049,8 +6321,9 @@
       const box = document.getElementById('captain-picker-modal-content');
       if (!box) return;
       const l = appState.draftLineup;
-      const locked = isCurrentWeekLocked();
-      const w = leagueConfig.weekInfo;
+      const locked = isCurrentRoundLocked();
+      const currR = getCurrentRoundNumber();
+      const nextR = getNextRoundNumber();
       const starters = (l.starters || [null, null, null, null, null]).map((pid, idx) => ({
         pid,
         pos: POSITIONS[idx],
@@ -5071,8 +6344,8 @@
 
         ${locked ? `
           <div class="rounded-2xl p-3 text-xs leading-relaxed border" style="background: var(--accent-soft); border-color: var(--accent-border); color: var(--text-main);">
-            <strong>${t(`الأسبوع ${w.weekNumber} مقفل حالياً:`, `Week ${w.weekNumber} is currently locked:`)}</strong>
-            ${t(`سيتم تعيين الكابتن والاحتياطي تلقائياً لتشكيلة الأسبوع القادم (الأسبوع ${w.nextWeekNumber}).`, `Your Captain & Vice-Captain will be automatically assigned for next week (Week ${w.nextWeekNumber}).`)}
+            <strong>${t(`الجولة ${currR} مقفلة وجارية حالياً:`, `Round ${currR} is currently locked & live:`)}</strong>
+            ${t(`سيتم تعيين الكابتن والاحتياطي تلقائياً لتحضير الجولة القادمة (الجولة ${nextR}).`, `Your Captain & Vice-Captain will be automatically assigned for Next Round Prep (Round ${nextR}).`)}
           </div>
         ` : ''}
 
@@ -5164,15 +6437,19 @@
       const canInstantSave = Boolean(appState.confirmedLineup.initialSquadConfirmed) && filledStarters === 5 && filledBench === 3 && ti.changes === 0;
 
       if (canInstantSave) {
+        const currR = getCurrentRoundNumber();
         appState.confirmedLineup.captainId = l.captainId;
         appState.confirmedLineup.viceCaptainId = l.viceCaptainId;
         if (!locked) {
-          appState.confirmedLineup.lockedWeekSnapshot = createLockedSnap(appState.confirmedLineup, leagueConfig.weekInfo.weekNumber);
+          appState.confirmedLineup.lockedRoundSnapshot = createLockedSnap(appState.confirmedLineup, currR);
+          appState.confirmedLineup.lockedWeekSnapshot = appState.confirmedLineup.lockedRoundSnapshot;
         } else {
           appState.squadViewMode = 'next';
         }
         appState.confirmedLineup.roundPoints = evaluateLineupScore(getInspectableLineup(appState.confirmedLineup)).total;
+        appState.confirmedLineup.roundPointsRound = currR;
         l.roundPoints = appState.confirmedLineup.roundPoints;
+        l.roundPointsRound = currR;
         appState.hasUnsavedChanges = false;
         saveCurrentAccountToStorage();
         if (fbDb && appState.uid && appState.authMode === 'firebase') {
@@ -5188,7 +6465,7 @@
       const roleAr = role === 'c' ? 'كابتن (C 2x)' : 'كابتن احتياطي (V)';
       const roleEn = role === 'c' ? 'Captain (C 2x)' : 'Vice-Captain (V)';
       showToast(locked
-        ? t(`تم تعيين ${p.name} كـ ${roleAr} للأسبوع ${leagueConfig.weekInfo.nextWeekNumber} وحفظه!`, `Assigned ${p.name} as ${roleEn} for Week ${leagueConfig.weekInfo.nextWeekNumber}!`)
+        ? t(`تم تعيين ${p.name} كـ ${roleAr} للجولة ${getNextRoundNumber()} وحفظه!`, `Assigned ${p.name} as ${roleEn} for Round ${getNextRoundNumber()}!`)
         : t(`تم تعيين ${p.name} كـ ${roleAr} بنجاح!`, `Assigned ${p.name} as ${roleEn}!`), 'success');
     };
 
@@ -5345,15 +6622,19 @@
       // تعيين تلقائي لأغلى لاعب أساسي كابتن (C) وثاني أغلى لاعب كابتن احتياطي (V) إذا لم يُعيّنا
       ensureCaptainAndViceAssigned(l);
 
-      if (isCurrentWeekLocked()) {
-        // الحماية ضد الغش: نقاط وكابتن وبطاقة الأسبوع المقفل تبقى مجمدة بالكامل!
+      const currR = getCurrentRoundNumber();
+      const nextR = getNextRoundNumber();
+      if (isCurrentRoundLocked()) {
+        // الحماية ضد الغش: نقاط وكابتن وبطاقة الجولة الجارية/المقفلة تبقى مجمدة بالكامل!
         l.activeChip = appState.confirmedLineup.activeChip;
-        l.lockedWeekSnapshot = appState.confirmedLineup.lockedWeekSnapshot;
+        l.lockedRoundSnapshot = appState.confirmedLineup.lockedRoundSnapshot || appState.confirmedLineup.lockedWeekSnapshot;
+        l.lockedWeekSnapshot = l.lockedRoundSnapshot;
       } else {
         if (l.activeChip && l.activeChip !== appState.confirmedLineup.activeChip) {
           l.chipCooldowns[l.activeChip] = leagueConfig.rules.cooldowns[l.activeChip] || 3;
         }
-        l.lockedWeekSnapshot = createLockedSnap(l, leagueConfig.weekInfo.weekNumber);
+        l.lockedRoundSnapshot = createLockedSnap(l, currR);
+        l.lockedWeekSnapshot = l.lockedRoundSnapshot;
       }
 
       if (l.rookieSlot) {
@@ -5372,8 +6653,10 @@
 
       l.initialSquadConfirmed = true;
       l.firstDeadlineLocked = true;
-      l.lastProcessedWeek = leagueConfig.weekInfo.weekNumber;
+      l.lastProcessedRound = currR;
+      l.lastProcessedWeek = currR;
       l.roundPoints = evaluateLineupScore(getInspectableLineup(l)).total;
+      l.roundPointsRound = currR;
       appState.confirmedLineup = cloneObj(l);
       appState.draftLineup = cloneObj(l);
       appState.hasUnsavedChanges = false;
@@ -5386,14 +6669,14 @@
       if (fbDb && appState.uid && appState.authMode === 'firebase') {
         syncManagerToFirestore(true).then(ok => {
           if (ok) {
-            showToast(isCurrentWeekLocked()
-              ? t(`تم حفظ تشكيلتك في السحابة للأسبوع ${leagueConfig.weekInfo.nextWeekNumber}!`, `Squad synced to cloud for Week ${leagueConfig.weekInfo.nextWeekNumber}!`)
+            showToast(isCurrentRoundLocked()
+              ? t(`تم حفظ تشكيلتك في السحابة لتحضير الجولة ${nextR}!`, `Squad synced to cloud for Round ${nextR} Prep!`)
               : t(`تم تأكيد وحفظ تشكيلتك في السحابة (${appState.teamName})!`, `Squad confirmed & synced to cloud (${appState.teamName})!`), 'success');
           }
         });
       } else {
-        showToast(isCurrentWeekLocked()
-          ? t(`تم حفظ تشكيلتك للأسبوع ${leagueConfig.weekInfo.nextWeekNumber} بنجاح!`, `Squad saved for Week ${leagueConfig.weekInfo.nextWeekNumber}!`)
+        showToast(isCurrentRoundLocked()
+          ? t(`تم حفظ تشكيلتك لتحضير الجولة ${nextR} بنجاح!`, `Squad saved for Round ${nextR} Prep!`)
           : t(`تم تأكيد وحفظ تشكيلتك على حسابك (${appState.email})!`, `Squad confirmed & saved (${appState.email})!`), 'success');
       }
       return true;
@@ -5519,63 +6802,105 @@
     // ========================================================================
     // 12. تبويبات: المباريات + الترتيب + التريدات + الدوريات + الأخبار + الأدمن
     // ========================================================================
+    window.setMatchesRoundFilter = function(flt) {
+      appState.matchesRoundFilter = flt;
+      renderAll();
+    };
+
     function renderMatchesTab() {
       const myPlayers = [...getSelectedPlayerIds(appState.draftLineup)].map(getPlayer).filter(Boolean);
+      const currR = getCurrentRoundNumber();
+      const nextR = getNextRoundNumber();
+      const flt = appState.matchesRoundFilter || 'current';
+      const allMatches = Array.isArray(leagueConfig.matches) ? leagueConfig.matches : [];
+      const currRoundMatches = allMatches.filter(m => m.inCurrentRound || Number(m.roundNumber) === currR);
+      const nextRoundMatches = allMatches.filter(m => Number(m.roundNumber) === nextR);
+      const displayedMatches = flt === 'current' && currRoundMatches.length
+        ? currRoundMatches
+        : (flt === 'next' && nextRoundMatches.length ? nextRoundMatches : allMatches);
 
       return `<div class="space-y-4">
-        <div class="nba-surface rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-lg sm:text-xl font-bold text-main">${t('جدول مباريات NBA', 'NBA Match Schedule')}</h2>
-            <p class="text-xs text-sec mt-0.5">${t('المواعيد بتوقيت السعودية مع شعارات الأندية ولاعبيك المشاركين', 'Tip-off times in KSA with team logos & your active squad players')}</p>
+        <div class="nba-surface rounded-3xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg sm:text-xl font-bold text-main">${t(`جدول مباريات NBA • الجولة ${currR}`, `NBA Match Schedule • Round ${currR}`)}</h2>
+              <p class="text-xs text-sec mt-0.5">${getRoundDateRange()} • ${t('المواعيد بتوقيت السعودية مع شارات ⚡ باك تو باك (B2B) ولاعبيك المشاركين', 'Tip-off times in KSA with ⚡ Back-to-Back (B2B) badges & your squad players')}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="triggerManualLiveRefresh()" class="px-3 py-1.5 rounded-xl font-extrabold text-[11px] inline-flex items-center gap-1.5 text-white" style="background: linear-gradient(135deg, #DC2626 0%, #991B1B 100%);">
+                <span class="live-dot-pulse" style="background:#fff;width:6px;height:6px;"></span>
+                <span>${t('تحديث حي ↻', 'Live Refresh ↻')}</span>
+              </button>
+              ${renderSyncStatusBadgeHTML()}
+            </div>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            ${renderSyncStatusBadgeHTML()}
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border-subtle)]">
+            <div class="seg-wrap">
+              <button onclick="setMatchesRoundFilter('current')" class="seg-btn ${flt === 'current' ? 'active' : ''}">${t(`الجولة ${currR} (${currRoundMatches.length})`, `Round ${currR} (${currRoundMatches.length})`)}</button>
+              ${nextRoundMatches.length ? `<button onclick="setMatchesRoundFilter('next')" class="seg-btn ${flt === 'next' ? 'active' : ''}">${t(`الجولة ${nextR} (${nextRoundMatches.length})`, `Round ${nextR} (${nextRoundMatches.length})`)}</button>` : ''}
+              <button onclick="setMatchesRoundFilter('all')" class="seg-btn ${flt === 'all' ? 'active' : ''}">${t(`الكل (${allMatches.length})`, `All (${allMatches.length})`)}</button>
+            </div>
+            <div class="flex items-center gap-2 text-[10px] font-bold">
+              <span class="px-2 py-0.5 rounded-md badge-b2b-soft">${t('⚡ باك تو باك (B2B)', '⚡ Back-to-Back (B2B)')}</span>
+              <span class="px-2 py-0.5 rounded-md badge-double-soft">${t('🔥 دبل الجولة (2G)', '🔥 2G Double')}</span>
+            </div>
           </div>
         </div>
 
         <div class="grid sm:grid-cols-2 gap-3.5">
-          ${leagueConfig.matches.map(m => {
+          ${displayedMatches.map(m => {
             const hCode = ESPN_NORM[m.home] || m.home;
             const aCode = ESPN_NORM[m.away] || m.away;
             const homeMine = myPlayers.filter(p => p.team === hCode);
             const awayMine = myPlayers.filter(p => p.team === aCode);
             const totalMine = homeMine.length + awayMine.length;
-            const isLive = String(m.status || '').toLowerCase().includes('live');
-            const isFinished = String(m.status || '').toLowerCase().includes('finish');
-            const statusLbl = isLive ? t('مباشر الآن', 'LIVE') : isFinished ? t('انتهت', 'Final') : t('قادمة', 'Upcoming');
-            const stStyle = isLive ? 'background:var(--danger-soft);color:var(--danger);' : isFinished ? 'background:var(--bg-elevated);color:var(--text-sec);' : 'background:var(--positive-soft);color:var(--positive);';
+            const isLive = String(m.status || '').toLowerCase().includes('live') || m.state === 'in';
+            const isFinished = String(m.status || '').toLowerCase().includes('finish') || m.state === 'post';
+            const statusLbl = isLive ? t('🔴 مباشر الآن', '🔴 LIVE') : isFinished ? t('انتهت', 'Final') : t('قادمة', 'Upcoming');
+            const stStyle = isLive ? 'background:#DC2626;color:#FFFFFF;' : isFinished ? 'background:var(--bg-elevated);color:var(--text-sec);' : 'background:var(--positive-soft);color:var(--positive);';
             const dt = fmtMatchDateParts(m);
             const roundLbl = isEn()
-              ? (m.roundEn || String(m.round || 'NBA').replace('الأسبوع', 'Week').replace('مباريات اليوم', "Today's Games").replace('مباريات الغد', "Tomorrow's Games"))
-              : (m.round || 'NBA');
+              ? (m.roundEn || String(m.round || 'NBA').replace('الأسبوع', 'Round').replace('الجولة', 'Round').replace('مباريات اليوم', "Today's Games").replace('مباريات الغد', "Tomorrow's Games"))
+              : String(m.round || 'NBA').replace('الأسبوع', 'الجولة');
 
-            return `<div class="nba-surface nba-card-interactive rounded-2xl p-4 space-y-3" style="${totalMine > 0 ? 'border-color: var(--accent-border);' : ''}">
+            const isHomeB2B = Boolean(m.homeB2B);
+            const isAwayB2B = Boolean(m.awayB2B);
+            const isMatchB2B = Boolean(m.isB2B || isHomeB2B || isAwayB2B);
+            const b2bTeamsList = [isHomeB2B ? hCode : null, isAwayB2B ? aCode : null].filter(Boolean);
+
+            return `<div class="nba-surface nba-card-interactive rounded-2xl p-4 space-y-3" style="${isLive ? 'border-color: rgba(239,68,68,0.55);' : totalMine > 0 ? 'border-color: var(--accent-border);' : isMatchB2B ? 'border-color: rgba(245,158,11,0.40);' : ''}">
               <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--border-subtle)]">
                 <div>
                   <div class="text-xs font-bold text-main">${dt.dateText}</div>
-                  <div class="text-[11px] font-medium text-sec tabular">${dt.timeText}</div>
+                  <div class="text-[11px] font-medium text-sec tabular">${isLive ? escapeHtml(m.notes || m.time || 'LIVE') : dt.timeText}</div>
                 </div>
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold" style="${stStyle}">${statusLbl}</span>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  ${isMatchB2B ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold badge-b2b">${t('⚡ باك تو باك (B2B)', '⚡ B2B')}${b2bTeamsList.length ? ` • ${b2bTeamsList.join(' & ')}` : ''}</span>` : ''}
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold" style="${stStyle}">${statusLbl}</span>
+                </div>
               </div>
 
               <div class="flex items-center justify-between nba-soft-panel rounded-2xl p-3.5 gap-2">
-                <div class="flex flex-col items-center text-center w-[36%] gap-1.5">
+                <div class="flex flex-col items-center text-center w-[36%] gap-1">
                   <div class="w-12 h-12 rounded-xl club-logo-badge flex items-center justify-center p-1.5">
                     ${renderTeamLogoHTML(hCode, 'w-9 h-9')}
                   </div>
                   <div class="text-sm font-bold text-main">${hCode}</div>
                   <div class="text-[10px] text-sec leading-tight">${getTeamName(hCode)}</div>
+                  ${isHomeB2B ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold badge-b2b-soft">${t('⚡ باك تو باك', '⚡ B2B')}</span>` : (m.homeDouble ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold badge-double-soft">${t('🔥 دبل 2G', '🔥 2G')}</span>` : '')}
                 </div>
                 <div class="flex flex-col items-center text-center w-[28%]">
                   <div class="text-lg sm:text-xl font-bold text-main tabular tracking-wide" dir="ltr">${m.score}</div>
                   <div class="text-[10px] text-muted mt-1">${roundLbl}</div>
                 </div>
-                <div class="flex flex-col items-center text-center w-[36%] gap-1.5">
+                <div class="flex flex-col items-center text-center w-[36%] gap-1">
                   <div class="w-12 h-12 rounded-xl club-logo-badge flex items-center justify-center p-1.5">
                     ${renderTeamLogoHTML(aCode, 'w-9 h-9')}
                   </div>
                   <div class="text-sm font-bold text-main">${aCode}</div>
                   <div class="text-[10px] text-sec leading-tight">${getTeamName(aCode)}</div>
+                  ${isAwayB2B ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold badge-b2b-soft">${t('⚡ باك تو باك', '⚡ B2B')}</span>` : (m.awayDouble ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold badge-double-soft">${t('🔥 دبل 2G', '🔥 2G')}</span>` : '')}
                 </div>
               </div>
 
@@ -5753,7 +7078,7 @@
             </div>
             <p class="text-xs text-sec tabular mt-1">
               ${t('المدرب', 'Manager')}: <strong>${escapeHtml(mgr.managerName)}</strong> •
-              ${t('نقاط الأسبوع', 'Week Pts')}: <strong class="text-pos">${mgr.gwPts} PTS</strong> •
+              ${t(`نقاط الجولة ${getCurrentRoundNumber()}`, `Round ${getCurrentRoundNumber()} Pts`)}: <strong class="text-pos">${mgr.gwPts} PTS</strong> •
               ${t('المجموع', 'Total')}: <strong class="text-main">${mgr.totalPts} PTS</strong>
             </p>
             <div class="flex flex-wrap items-center gap-1.5 mt-2 text-[10px]">
@@ -5773,7 +7098,7 @@
     window.openHighestScorerModal = function() {
       const m = computeWeekGlobalMetrics();
       if (!m.highestManager) return;
-      openManagerSquadModal(m.highestManager, t(`أعلى نقاط الأسبوع ${leagueConfig.weekInfo.weekNumber} (${m.highestPts} PTS)`, `Week ${leagueConfig.weekInfo.weekNumber} Highest (${m.highestPts} PTS)`));
+      openManagerSquadModal(m.highestManager, t(`أعلى نقاط الجولة ${getCurrentRoundNumber()} (${m.highestPts} PTS)`, `Round ${getCurrentRoundNumber()} Highest (${m.highestPts} PTS)`));
     };
 
     window.openRival3DModal = function(i) {
@@ -5866,7 +7191,7 @@
           ` : `
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border-subtle)] text-xs text-sec">
               <span>${t('الترتيب العالمي المباشر لجميع المدربين المسجلين في موسم 2026-27', 'Live Global Leaderboard for all registered managers in 2026-27')}</span>
-              <button onclick="openHighestScorerModal()" class="text-accent font-bold hover:underline">${t('معاينة أعلى تشكيلة هذا الأسبوع ↗', "View This Week's Top Squad ↗")}</button>
+              <button onclick="openHighestScorerModal()" class="text-accent font-bold hover:underline">${t('معاينة أعلى تشكيلة هذه الجولة ↗', "View This Round's Top Squad ↗")}</button>
             </div>
           `}
         </div>
@@ -5875,7 +7200,7 @@
         <div class="nba-surface rounded-3xl overflow-hidden divide-y divide-[var(--border-subtle)]">
           <div class="px-4 py-2.5 flex items-center justify-between text-[11px] font-semibold text-muted" style="background: var(--bg-elevated);">
             <span>${t('الترتيب والفريق', 'Rank & Team')} (${escapeHtml(sub === 'private' ? activeLeague.name : t('العالمي', 'Global'))})</span>
-            <div class="flex items-center gap-5 sm:gap-6"><span>${t('الأسبوع', 'GW')}</span><span>${t('المجموع', 'Total')}</span><span class="w-14 text-center">${t('الملعب', 'Squad')}</span></div>
+            <div class="flex items-center gap-5 sm:gap-6"><span>${t('الجولة', 'Rnd')}</span><span>${t('المجموع', 'Total')}</span><span class="w-14 text-center">${t('الملعب', 'Squad')}</span></div>
           </div>
           ${displayedTbl.length ? displayedTbl.map((r, i) => `
             <div onclick="openRival3DModal(${i})" class="px-4 py-3 flex items-center justify-between gap-3 cursor-pointer transition hover:bg-[var(--bg-soft)]" style="${r.isMe ? 'background: var(--accent-soft);' : ''}">
@@ -6134,9 +7459,9 @@
     function renderRulesTab() {
       const sections = [
         {
-          badge: t('أ • احتساب النقاط', 'A • Scoring'),
+          badge: t('أ • احتساب النقاط والحية', 'A • Scoring & Live'),
           icon: '🏀',
-          title: t('نظام احتساب النقاط (Scoring System)', 'Scoring System'),
+          title: t('نظام احتساب النقاط والنقاط الحية المباشرة', 'Scoring & Real-Time Live System'),
           accent: 'var(--accent)',
           items: [
             {
@@ -6156,80 +7481,80 @@
               desc: t('كل بلوك (BLK) = +1 نقطة فانتازي • كل ستيل / قطع كرة (STL) = +1 نقطة فانتازي.', 'Each Block (BLK) = +1 fantasy pt • Each Steal (STL) = +1 fantasy pt.')
             },
             {
-              label: t('بونص الثلاثيات (3PM Bonus)', '3-Pointers Bonus (3PM)'),
-              desc: t('تسجيل 5 ثلاثيات فأكثر في المباراة = +2 نقطة بونص.', 'Making 5+ three-pointers in a game = +2 bonus pts.')
+              label: t('بونص الثلاثيات والتقييم العالي', '3PM & High Rating Bonuses'),
+              desc: t('تسجيل 5 ثلاثيات فأكثر في المباراة = +2 نقطة بونص • الحصول على تقييم مباراة 8.0/10 فأعلى (معادلة Hollinger GmSc) = +2 نقطة بونص.', 'Making 5+ three-pointers = +2 bonus pts • Earning an 8.0/10+ Match Rating (Hollinger GmSc) = +2 bonus pts.')
             },
             {
-              label: t('بونص تقييم المباراة (Match Rating)', 'Match Rating Bonus'),
-              desc: t('الحصول على تقييم 8.0/10 فأعلى في المباراة (بحسب معادلة Hollinger GmSc) = +2 نقطة بونص.', 'Earning a Match Rating of 8.0/10 or higher (Hollinger GmSc formula) = +2 bonus pts.')
-            },
-            {
-              label: t('تحديث نقاط المباريات', 'Latest Game Reset'),
-              desc: t('النقاط الظاهرة على كل لاعب تمثل نقاط آخر مباراة لعبها، وتتحدث وتتصفر تلقائياً مع كل مباراة جديدة يلعبها.', 'Points shown on each player reflect their latest game only and automatically reset and update with every new game played.')
+              label: t('🔴 النقاط الحية المباشرة والتصفير التلقائي', '🔴 Real-Time Live Scoring & Auto-Reset'),
+              desc: t('تبدأ كل جولة جديدة من 0 PTS لجميع اللاعبين، وتزيد النقاط لحظياً أثناء اللعب بتحديث تلقائي من ESPN كل 45 ثانية (مع مؤشر 🔴 LIVE ووميض أخضر عند زيادة النقاط)، وتبقى نقاط اللاعب ثابتة بعد نهاية مبارياته حتى تنتهي الجولة بالكامل فتتصفر للجميع مع الجولة الجديدة.', 'Every new Round begins at 0 PTS for all players. Points update live every 45 seconds directly from ESPN during games (with 🔴 LIVE pulse & green flash on increases), stay locked after the player finishes, and reset to 0 PTS automatically when the next Round starts.')
             }
           ]
         },
         {
-          badge: t('ب • التشكيلة والميزانية', 'B • Squad & Budget'),
+          badge: t('ب • الجولات والباك تو باك والدبل', 'B • Rounds, B2B & Double'),
+          icon: '⚡',
+          title: t('نظام الجولات التلقائي + ⚡ B2B و 🔥 2G', 'Auto-Rounds, ⚡ B2B & 🔥 2G Double'),
+          accent: '#F59E0B',
+          items: [
+            {
+              label: t('نظام الجولات التلقائي (Auto-Rounds)', 'Auto-Rounds System'),
+              desc: t('تمتد كل جولة عبر نافذة 2 إلى 3 أيام مباريات متتالية من جدول NBA الفعلي حتى تلعب جميع فرق الدوري المجدولة مباراتها؛ ولا تنتهي الجولة بعد مباراة واحدة بل بانتهاء آخر مباراة في الجولة بالكامل.', 'Each Round spans a 2–3 consecutive game-day window from the official NBA schedule so all scheduled teams play. A Round only concludes when the final game of that Round finishes.')
+            },
+            {
+              label: t('⚡ باك تو باك (Back-to-Back • B2B)', '⚡ Back-to-Back (B2B)'),
+              desc: t('إذا لعب فريق اللاعب مباراتين في يومين متتاليين داخل الجولة (الفرق = يوم واحد)، تظهر عليه شارة برتقالية «⚡ باك تو باك / ⚡ B2B» وتُجمع نقاط المباراتين معاً في رصيد الجولة (المباراة 1 + المباراة 2).', 'When a player’s team plays two games on consecutive days in the Round (1-day gap), they get an amber "⚡ B2B" badge and BOTH games’ fantasy points are summed into their Round total (Game 1 + Game 2).')
+            },
+            {
+              label: t('🔥 دبل جولة (Double Round • 2G)', '🔥 Double Round (2G)'),
+              desc: t('إذا لعب فريق اللاعب مباراتين في نفس الجولة ولكن ليسا في يومين متتاليين (مثل اليوم الأول واليوم الثالث في جولة من 3 أيام)، تظهر شارة «🔥 دبل / 🔥 2G» وتُجمع نقاط المباراتين معاً أيضاً!', 'When a team plays two non-consecutive games inside the same Round (e.g. Day 1 and Day 3 of a 3-day Round), they receive a "🔥 2G" badge and both games’ points are summed together too!')
+            },
+            {
+              label: t('تفصيل مباريات الجولة داخل البطاقة', 'In-Card Round Breakdown'),
+              desc: t('اضغط على أي لاعب لعرض صندوق «تفاصيل نقاط الجولة» الذي يوضح شارة الباك تو باك أو الدبل وسطر كل مباراة على حدة مع الإحصائيات والمجموع النهائي للجولة (مثلاً: المباراة 1 (15) + المباراة 2 (14) = 29 PTS).', 'Tap any player to view their "Round Breakdown" panel showing their B2B/2G badge, each game’s stats & points individually (or "Not started yet"), and the final combined Round total.')
+            }
+          ]
+        },
+        {
+          badge: t('ج • الديدلاين والقفل', 'C • Deadline & Lock'),
+          icon: '⏰',
+          title: t('قفل الديدلاين وتحضير الجولة القادمة', 'Deadline Lock & Next Round Prep'),
+          accent: 'var(--nba-red)',
+          items: [
+            {
+              label: t('موعد قفل الديدلاين (قبل أول مباراة بـ 15 دقيقة)', 'Deadline Lock (15 Min Before Tip-Off)'),
+              desc: t('يُقفل الديدلاين تلقائياً قبل موعد انطلاق أول مباراة في الجولة بـ 15 دقيقة تماماً (مع عدّاد تنازلي حي أعلى تشكيلتك).', 'The Round deadline locks automatically exactly 15 minutes before the first game of the Round tips off, tracked by a live countdown timer.')
+            },
+            {
+              label: t('الجولة الجارية والمقفلة (LIVE / LOCKED)', 'Live / Locked Round Freeze'),
+              desc: t('طوال فترة لعب الجولة (من انطلاق أول مباراة وحتى انتهاء آخر مباراة فيها) تتجمد التشكيلة والكابتن والبطاقات للجولة الحالية حفاظاً على العدالة، وأي تعديل أو انتقال أو تعيين كابتن أو بطاقة يُحفظ تلقائياً في «تحضير الجولة القادمة».', 'Throughout the Round (from first tip-off until the final game ends), current lineup, captains, and chips are locked for fairness. Any edits, transfers, captain picks, or chips automatically save to "Next Round Prep".')
+            },
+            {
+              label: t('فتح الجولة الجديدة تلقائياً', 'Instant Automatic Round Rollover'),
+              desc: t('بمجرد انتهاء آخر مباراة في الجولة، تُغلق الجولة تلقائياً وتُفتح الجولة القادمة فوراً؛ وتُضاف نقاطك للمجموع العام وتتصفر النقاط للجميع وتحصل على انتقال مجاني جديد (بحد أقصى 2 FT) وتنقص فترة انتظار البطاقات بمقدار جولة واحدة.', 'As soon as the last game of the Round finishes, the Round closes and the next Round opens immediately: points bank to your season total, scores reset to 0, you gain +1 Free Transfer (max 2 FT), and chip cooldowns decrease by 1 Round.')
+            }
+          ]
+        },
+        {
+          badge: t('د • التشكيلة والميزانية والكابتن', 'D • Squad, Budget & Captain'),
           icon: '💰',
-          title: t('التشكيلة والميزانية (Squad & Budget)', 'Squad & Budget'),
+          title: t('التشكيلة، الميزانية، الكابتن والتبديل التلقائي', 'Squad, Budget, Captain & Auto-Sub'),
           accent: 'var(--positive)',
           items: [
             {
-              label: t('سقف الميزانية', 'Budget Cap'),
-              desc: t('ميزانيتك $120.0M لبناء تشكيلتك الكاملة.', 'You have a $120.0M salary cap to build your full squad.')
-            },
-            {
-              label: t('التشكيلة الإلزامية (8 لاعبين)', 'Mandatory 8-Player Squad'),
-              desc: t('5 لاعبين أساسيين (PG, SG, SF, PF, C) + 3 لاعبين دكة (من أي مركز). لا يمكن تثبيت وحفظ التشكيلة إلا بعد إكمال الـ 8 لاعبين بالكامل.', '5 starters (PG, SG, SF, PF, C) + 3 bench players (any position). You must fill all 8 slots before confirming and saving your squad.')
-            },
-            {
-              label: t('خانة الروكي المجانية ($0.0M)', 'Free Rookie Slot ($0.0M)'),
-              desc: t('خانة إضافية مجانية للاعب من روكيز 2026-27 (تعمل عند تفعيل بطاقة الروكي)، بنظام تدوير الـ 10 روكيز (لا يتكرر نفس الروكي حتى تستخدم الـ 10).', 'An extra free slot for a 2026-27 NBA Rookie (scores when Rookie Card is active), using a 10-rookie rotation (each rookie can only be reused after all 10 are used).')
+              label: t('سقف الميزانية ($120.0M) والتشكيلة الإلزامية', '$120.0M Salary Cap & 8-Player Squad'),
+              desc: t('ميزانيتك $120.0M لبناء 5 أساسيين (PG, SG, SF, PF, C) + 3 دكة (من أي مركز) — إلزامي إكمال الـ 8 لاعبين قبل التثبيت + خانة روكي مجانية ($0.0M) بنظام تدوير الروكيز.', '$120.0M budget for 5 starters (PG, SG, SF, PF, C) + 3 bench players (any position) — all 8 required to confirm — plus a free Rookie slot ($0.0M) with rookie rotation.')
             },
             {
               label: t('حماية سعر الشراء', 'Purchase Price Protection'),
               desc: t('إذا ارتفع سعر لاعب بعد شرائك له، تبقى ميزانيتك محمية بسعر شرائك الأصلي.', 'If a player’s market price rises after you sign them, your budget stays protected at your original purchase price.')
-            }
-          ]
-        },
-        {
-          badge: t('ج • الكابتن والتبديل', 'C • Captain & Auto-Sub'),
-          icon: '👑',
-          title: t('الكابتن، الاحتياطي، والتبديل التلقائي', 'Captain, Vice & Auto-Sub'),
-          accent: '#F59E0B',
-          items: [
-            {
-              label: t('الكابتن (C • 2x)', 'Captain (C • 2x)'),
-              desc: t('تضاعف نقاط الكابتن (2x) في كل مباراة (أو 3x عند تفعيل تريبل كابتن).', 'Captain points are doubled (2x) — or tripled (3x) with Triple Captain.')
             },
             {
-              label: t('الكابتن الاحتياطي (V)', 'Vice-Captain (V)'),
-              desc: t('تتفعل مضاعفته (2x) تلقائياً في حال لم يشارك الكابتن الأساسي أو كان مصاباً (0 نقاط).', 'Automatically inherits the 2x multiplier if your Captain does not play or is injured (0 pts).')
+              label: t('الكابتن (C • 2x) والاحتياطي (V)', 'Captain (C • 2x) & Vice-Captain (V)'),
+              desc: t('تضاعف نقاط الكابتن (2x) طوال الجولة (شاملاً مباراتي الباك تو باك والدبل، أو 3x مع تريبل كابتن). وإذا غاب الكابتن الأساسي (0 نقاط بعد انتهاء مبارياته) تتفعل مضاعفة الاحتياطي (V) تلقائياً.', 'Captain earns 2x points for the full Round (including both B2B/Double games, or 3x with Triple Captain). If your Captain misses all Round games (0 pts), Vice-Captain (V) automatically takes over.')
             },
             {
               label: t('التبديل التلقائي من الدكة (Auto-Sub)', 'Automatic Bench Substitution'),
-              desc: t('إذا لم يشارك أي لاعب أساسي أو كان مصاباً (0 نقاط)، يدخل مكانه تلقائياً أول لاعب جاهز وشارك من الدكة.', 'If any starter misses a game or is injured (0 pts), the first fit playing bench player automatically subs in.')
-            }
-          ]
-        },
-        {
-          badge: t('د • الديدلاين والقفل', 'D • Deadline & Lock'),
-          icon: '⏰',
-          title: t('الديدلاين، قفل الأسبوع، وتحضير الأسبوع القادم', 'Deadline & Weekly Lock'),
-          accent: 'var(--nba-red)',
-          items: [
-            {
-              label: t('أسبوع الـ NBA الرسمي', 'Official NBA Week'),
-              desc: t('يمتد أسبوع الـ NBA الرسمي من يوم الاثنين إلى يوم الأحد.', 'Each official NBA gameweek runs from Monday to Sunday.')
-            },
-            {
-              label: t('موعد قفل الديدلاين', 'Weekly Deadline Lock'),
-              desc: t('يُقفل الديدلاين كل يوم ثلاثاء الساعة 02:00 فجراً بتوقيت السعودية (KSA).', 'Deadline locks every Tuesday at 02:00 AM Saudi Time (KSA).')
-            },
-            {
-              label: t('التجميد وتحضير الأسبوع القادم', 'Freeze & Next Week Prep'),
-              desc: t('بعد قفل الديدلاين: تتجمد نقاط وتشكيلة وكابتن وبطاقات الأسبوع الحالي حفاظاً على العدالة، وأي تعديل أو انتقال أو تغيير كابتن أو تفعيل بطاقة تقوم به يُحفظ تلقائياً في «تحضير الأسبوع القادم».', 'After deadline lock, current week scores, lineup, captains, and chips freeze for fairness. Any transfer, captain change, or chip activation automatically saves to "Prep Next Week".')
+              desc: t('إذا غاب أي لاعب أساسي عن جميع مبارياته في الجولة أو كان مصاباً (0 نقاط)، يدخل مكانه تلقائياً أول لاعب جاهز وشارك من الدكة.', 'If any starter misses all their Round games or is injured (0 pts), the first fit playing bench player automatically subs in.')
             }
           ]
         },
@@ -6244,8 +7569,8 @@
               desc: t('الانتقالات مجانية وغير محدودة قبل تثبيت أول تشكيلة كاملة (الـ 8 لاعبين) فقط.', 'Transfers are free and unlimited ONLY before confirming your first full 8-player squad.')
             },
             {
-              label: t('رصيد الانتقالات المجانية (FT)', 'Weekly Free Transfers (FT)'),
-              desc: t('بعد تثبيت التشكيلة الأولى: تحصل على انتقال مجاني كل أسبوع (يتراكم بحد أقصى انتقالين مجانيين 2 FT).', 'After confirming your initial squad, you receive 1 Free Transfer per week (rolls over up to a max of 2 FT).')
+              label: t('رصيد الانتقالات المجانية (FT)', 'Per-Round Free Transfers (FT)'),
+              desc: t('بعد تثبيت التشكيلة الأولى: تحصل على انتقال مجاني جديد مع بداية كل جولة (يتراكم بحد أقصى انتقالين مجانيين 2 FT).', 'After confirming your initial squad, you receive 1 Free Transfer every new Round (rolls over up to a max of 2 FT).')
             },
             {
               label: t('خصم الانتقالات الإضافية (-50 PTS)', 'Extra Transfer Penalty (-50 PTS)'),
@@ -6261,23 +7586,23 @@
           items: [
             {
               label: t('تريبل كابتن (Triple Captain - 3xC)', 'Triple Captain (3xC)'),
-              desc: t('يضرب نقاط الكابتن ×3 بدلاً من ×2 • فترة الانتظار: 4 أسابيع.', 'Multiplies Captain points by 3x instead of 2x • Cooldown: 4 weeks.')
+              desc: t('يضرب نقاط الكابتن ×3 بدلاً من ×2 طوال الجولة (خيار مثالي في جولات الباك تو باك والدبل!) • فترة الانتظار: 4 جولات.', 'Multiplies Captain points by 3x instead of 2x for the whole Round (ideal for B2B & Double rounds!) • Cooldown: 4 Rounds.')
             },
             {
               label: t('بوست الدكة (Bench Boost - BB)', 'Bench Boost (BB)'),
-              desc: t('تُحتسب نقاط لاعبي الدكة الـ 3 مع الأساسيين • فترة الانتظار: أسبوعين.', 'Counts all 3 bench players’ points alongside your starters • Cooldown: 2 weeks.')
+              desc: t('تُحتسب نقاط لاعبي الدكة الـ 3 مع الأساسيين طوال الجولة • فترة الانتظار: جولتان.', 'Counts all 3 bench players’ points alongside your starters for the Round • Cooldown: 2 Rounds.')
             },
             {
               label: t('بطاقة الروكي (Rookie Card - RK)', 'Rookie Card (RK)'),
-              desc: t('تفعّل احتساب نقاط خانة الروكي المجانية • فترة الانتظار: 3 أسابيع.', 'Activates scoring for your free Rookie slot • Cooldown: 3 weeks.')
+              desc: t('تفعّل احتساب نقاط خانة الروكي المجانية في الجولة • فترة الانتظار: 3 جولات.', 'Activates scoring for your free Rookie slot for the Round • Cooldown: 3 Rounds.')
             },
             {
               label: t('فري هيت (Free Hit - FH)', 'Free Hit (FH)'),
-              desc: t('انتقالات مجانية غير محدودة بدون خصم لأسبوع واحد • فترة الانتظار: 4 أسابيع.', 'Unlimited free transfers with zero point penalty for one gameweek • Cooldown: 4 weeks.')
+              desc: t('انتقالات مجانية غير محدودة بدون خصم لجولة واحدة • فترة الانتظار: 4 جولات.', 'Unlimited free transfers with zero point penalty for one Round • Cooldown: 4 Rounds.')
             },
             {
               label: t('محرك الأسعار الديناميكية (±$0.5M)', 'Dynamic Price Engine (±$0.5M)'),
-              desc: t('تتغير أسعار اللاعبين بمقدار ±$0.5M مع نهاية كل أسبوع حسب الأداء ونسبة الإقبال في الانتقالات.', 'Player prices rise or fall by ±$0.5M at the end of each week based on performance and transfer demand.')
+              desc: t('تتغير أسعار اللاعبين بمقدار ±$0.5M مع نهاية كل جولة حسب الأداء ونسبة الإقبال في الانتقالات.', 'Player prices rise or fall by ±$0.5M at the end of each Round based on performance and transfer demand.')
             }
           ]
         }
@@ -6288,13 +7613,13 @@
           <div class="nba-surface rounded-3xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
             <div class="space-y-1.5">
               <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold" style="background: var(--accent-soft); color: var(--accent);">
-                📖 ${t('الدليل الرسمي • NBA Fantasy 2026-27', 'Official Rulebook • NBA Fantasy 2026-27')}
+                📖 ${t('الدليل الرسمي v4.0 • نظام الجولات والـ B2B والنقاط الحية', 'Official Rulebook v4.0 • Auto-Rounds, B2B & Live Scoring')}
               </span>
               <h1 class="text-xl sm:text-2xl font-extrabold text-main">${t('قوانين لعبة NBA Fantasy', 'NBA Fantasy Game Rules')}</h1>
               <p class="text-xs sm:text-sm text-sec max-w-2xl">
                 ${t(
-                  'كل ما تحتاج معرفته حول احتساب النقاط، بناء التشكيلة، الكابتن، الديدلاين، الانتقالات، والبطاقات الخاصة.',
-                  'Everything you need to know about scoring, squad building, captains, weekly deadlines, transfers, and chips.'
+                  'كل ما تحتاج معرفته حول نظام الجولات التلقائي، الباك تو باك (⚡ B2B) والدبل (🔥 2G)، النقاط الحية المباشرة، الديدلاين، الكابتن، الانتقالات، والبطاقات الخاصة.',
+                  'Everything you need to know about Auto-Rounds, Back-to-Back (⚡ B2B) & Double (🔥 2G), Real-Time Live Scoring, deadlines, captains, transfers, and chips.'
                 )}
               </p>
             </div>
@@ -6336,14 +7661,16 @@
       if (!isOwnerAdmin()) {
         return `<div class="nba-surface rounded-3xl p-8 text-center space-y-3"><h2 class="text-lg font-bold text-err">${t('هذه الصفحة محصورة لمالك الدوري فقط', 'Restricted to League Owner Only')}</h2><button onclick="requestTabSwitch('squad')" class="px-5 py-2.5 rounded-xl btn-primary font-bold text-xs">${t('العودة لتشكيلتي', 'Back to My Squad')}</button></div>`;
       }
-      const w = leagueConfig.weekInfo;
+      const currR = getCurrentRoundNumber();
+      const nextR = getNextRoundNumber();
+      const locked = isCurrentRoundLocked();
       return `<div class="space-y-4">
         <div class="nba-surface rounded-3xl p-4 sm:p-5"><h2 class="text-lg font-bold text-main">${t('لوحة تحكم الأدمن (مالك الدوري)', 'Admin Control Panel (Owner)')}</h2><p class="text-xs text-sec mt-0.5">${t('مخفية عن جميع المستخدمين وتظهر فقط لإيميلك:', 'Hidden from regular users. Visible only to owner email:')} <span dir="ltr">${escapeHtml(leagueConfig.ownerAdminEmail)}</span></p></div>
         <div class="grid sm:grid-cols-2 gap-3">
           <div class="nba-surface rounded-2xl p-4 space-y-2.5">
-            <h3 class="text-sm font-bold text-main">${t('إدارة الأسابيع والأسعار', 'Gameweek & Price Controls')}</h3>
-            <button onclick="adminAdvanceGameweek()" class="w-full py-2.5 rounded-xl btn-primary font-bold text-xs">${t(`إغلاق الأسبوع ${w.weekNumber} والانتقال للأسبوع ${w.nextWeekNumber} + تحديث الأسعار`, `Close Week ${w.weekNumber}, Advance to Week ${w.nextWeekNumber} & Update Prices`)}</button>
-            <button onclick="adminToggleWeekLock()" class="w-full py-2.5 rounded-xl btn-ghost font-bold text-xs">${t(`تبديل قفل الأسبوع ${w.weekNumber} (الحالي: ${w.isCurrentWeekLocked ? 'مقفل' : 'مفتوح'})`, `Toggle Week ${w.weekNumber} Lock (Current: ${w.isCurrentWeekLocked ? 'Locked' : 'Open'})`)}</button>
+            <h3 class="text-sm font-bold text-main">${t('إدارة الجولات والأسعار', 'Round & Price Controls')}</h3>
+            <button onclick="adminAdvanceGameweek()" class="w-full py-2.5 rounded-xl btn-primary font-bold text-xs">${t(`إغلاق الجولة ${currR} والانتقال للجولة ${nextR} + تحديث الأسعار`, `Close Round ${currR}, Advance to Round ${nextR} & Update Prices`)}</button>
+            <button onclick="adminToggleWeekLock()" class="w-full py-2.5 rounded-xl btn-ghost font-bold text-xs">${t(`تبديل قفل الجولة ${currR} (الحالي: ${locked ? 'مقفلة' : 'مفتوحة'})`, `Toggle Round ${currR} Lock (Current: ${locked ? 'Locked' : 'Open'})`)}</button>
             <button onclick="adminToggleMaintenance()" class="w-full py-2.5 rounded-xl btn-ghost font-semibold text-xs">${t('تفعيل وضع الصيانة', 'Toggle Maintenance Mode')}</button>
           </div>
           <div class="nba-surface rounded-2xl p-4 space-y-2.5">
@@ -6358,16 +7685,25 @@
 
     window.adminAdvanceGameweek = function() {
       if (!isOwnerAdmin()) return;
+      const oldR = getCurrentRoundNumber();
+      if (leagueConfig.roundInfo && Array.isArray(leagueConfig.roundInfo.upcomingRounds) && leagueConfig.roundInfo.upcomingRounds.some(r => Number(r.roundNumber) === oldR + 1)) {
+        advanceBrowserToNextRound(oldR);
+        return;
+      }
       runDynamicPriceEngine(true);
       const l = appState.confirmedLineup;
       const earned = evaluateLineupScore(getActiveScoringLineup(l)).total;
       l.totalPoints += earned;
       l.roundPoints = 0;
 
-      leagueConfig.weekInfo.weekNumber += 1;
-      leagueConfig.weekInfo.nextWeekNumber = leagueConfig.weekInfo.weekNumber + 1;
-      leagueConfig.weekInfo.isCurrentWeekLocked = false;
-      leagueConfig.gameweek = leagueConfig.weekInfo.weekNumber;
+      const newR = oldR + 1;
+      leagueConfig.roundInfo = leagueConfig.roundInfo || {};
+      leagueConfig.roundInfo.roundNumber = newR;
+      leagueConfig.roundInfo.nextRoundNumber = newR + 1;
+      leagueConfig.roundInfo.prevRoundNumber = oldR;
+      leagueConfig.roundInfo.isCurrentRoundLocked = false;
+      leagueConfig.roundInfo.status = 'OPEN';
+      syncMirrorWeekInfoFromRoundInfo();
 
       if (l.initialSquadConfirmed) l.firstDeadlineLocked = true;
       Object.keys(l.chipCooldowns).forEach(k => { if (l.chipCooldowns[k] > 0) l.chipCooldowns[k]--; });
@@ -6378,28 +7714,37 @@
       l.queuedNextChip = null;
       if (prom) l.chipCooldowns[prom] = leagueConfig.rules.cooldowns[prom] || 3;
 
-      NBA_PLAYERS.forEach(p => { p.pts = 0; });
-      l.lastProcessedWeek = leagueConfig.weekInfo.weekNumber;
-      l.lockedWeekSnapshot = createLockedSnap(l, leagueConfig.weekInfo.weekNumber);
+      window.__PLAYER_ROUND_GAMES__ = {};
+      refreshAllPlayersRoundMetadata(false);
+      l.lastProcessedRound = newR;
+      l.lastProcessedWeek = newR;
+      l.roundPointsRound = newR;
+      l.lockedRoundSnapshot = createLockedSnap(l, newR);
+      l.lockedWeekSnapshot = l.lockedRoundSnapshot;
       appState.draftLineup = cloneObj(l);
       appState.hasUnsavedChanges = false;
       saveCurrentAccountToStorage();
       saveMarketAndConfig();
       if (fbDb && appState.uid && appState.authMode === 'firebase') syncManagerToFirestore(false);
       renderAll();
-      showToast(t(`بدأ الأسبوع ${leagueConfig.weekInfo.weekNumber}! أضيفت ${earned} نقطة وتحدثت الأسعار.`, `Week ${leagueConfig.weekInfo.weekNumber} started! Added ${earned} pts and updated prices.`), 'success');
+      showToast(t(`بدأت الجولة ${newR}! أضيفت ${earned} نقطة وتحدثت الأسعار وتصفرت نقاط الجميع.`, `Round ${newR} started! Added ${earned} pts, updated prices & reset scores to 0.`), 'success');
     };
 
     window.adminToggleWeekLock = function() {
       if (!isOwnerAdmin()) return;
-      leagueConfig.weekInfo.isCurrentWeekLocked = !leagueConfig.weekInfo.isCurrentWeekLocked;
-      if (leagueConfig.weekInfo.isCurrentWeekLocked && appState.confirmedLineup.initialSquadConfirmed) {
-        appState.confirmedLineup.lockedWeekSnapshot = createLockedSnap(appState.confirmedLineup, leagueConfig.weekInfo.weekNumber);
+      const newLocked = !isCurrentRoundLocked();
+      if (!leagueConfig.roundInfo) leagueConfig.roundInfo = { roundNumber: getCurrentRoundNumber(), nextRoundNumber: getNextRoundNumber() };
+      leagueConfig.roundInfo.isCurrentRoundLocked = newLocked;
+      leagueConfig.roundInfo.status = newLocked ? (liveScoreEngine.liveEventCount > 0 ? 'LIVE' : 'LOCKED') : 'OPEN';
+      syncMirrorWeekInfoFromRoundInfo();
+      if (newLocked && appState.confirmedLineup.initialSquadConfirmed) {
+        appState.confirmedLineup.lockedRoundSnapshot = createLockedSnap(appState.confirmedLineup, getCurrentRoundNumber());
+        appState.confirmedLineup.lockedWeekSnapshot = appState.confirmedLineup.lockedRoundSnapshot;
         saveCurrentAccountToStorage();
       }
       saveMarketAndConfig();
       renderAll();
-      showToast(t(`الأسبوع ${leagueConfig.weekInfo.weekNumber} الآن: ${leagueConfig.weekInfo.isCurrentWeekLocked ? 'مقفل' : 'مفتوح'}.`, `Week ${leagueConfig.weekInfo.weekNumber} is now: ${leagueConfig.weekInfo.isCurrentWeekLocked ? 'Locked' : 'Open'}.`), 'info');
+      showToast(t(`الجولة ${getCurrentRoundNumber()} الآن: ${newLocked ? 'مقفلة' : 'مفتوحة'}.`, `Round ${getCurrentRoundNumber()} is now: ${newLocked ? 'Locked' : 'Open'}.`), 'info');
     };
 
     window.adminToggleMaintenance = function(v = null) {
@@ -6466,78 +7811,73 @@
       else if (pendingNavTab) { appState.activeTab = pendingNavTab; pendingNavTab = null; renderAll(); }
     };
 
-    function checkAndApplyAutoWeekRollover(silent = false) {
-      const fresh = computeRealNbaWeekInfo();
-      const curr = leagueConfig.weekInfo || {};
-      const currWkNum = Number(curr.weekNumber || 0);
+    function checkAndApplyAutoRoundRollover(silent = false) {
+      const ri = leagueConfig.roundInfo;
+      if (!ri) return false;
+      const nowMs = Date.now();
+      const currR = getCurrentRoundNumber();
+      const nextR = getNextRoundNumber();
 
-      // احترام التقديم اليدوي للأسبوع من لوحة الأدمن إن كان أكبر من الأسبوع الحقيقي
-      if (currWkNum > fresh.weekNumber) return false;
+      // 1) فحص هل حان موعد قفل الجولة الحالية (قبل أول مباراة بـ 15 دقيقة)
+      const currLockMs = Date.parse(ri.currentRoundLockIso || '');
+      const lockJustTriggered = !ri.isCurrentRoundLocked && !isNaN(currLockMs) && nowMs >= currLockMs;
+      if (lockJustTriggered) {
+        ri.isCurrentRoundLocked = true;
+        ri.status = liveScoreEngine.liveEventCount > 0 ? 'LIVE' : 'LOCKED';
+        syncMirrorWeekInfoFromRoundInfo();
 
-      const weekAdvanced = fresh.weekNumber > currWkNum;
-      const lockChanged = fresh.weekNumber === currWkNum && Boolean(fresh.isCurrentWeekLocked) !== Boolean(curr.isCurrentWeekLocked);
-      const deadlineChanged = fresh.deadline.lockIso !== (leagueConfig.deadline?.lockIso || '');
+        const nextLockMs = Date.parse(ri.nextRoundLockIso || '');
+        if (!isNaN(nextLockMs)) {
+          const { lockLabel, lockLabelEn } = formatLockLabelsKsa(nextLockMs, nextR);
+          leagueConfig.deadline = {
+            ...leagueConfig.deadline,
+            open: false,
+            lockIso: new Date(nextLockMs).toISOString(),
+            lockLabel,
+            lockLabelEn
+          };
+        }
 
-      if (!weekAdvanced && !lockChanged && !deadlineChanged) return false;
-
-      leagueConfig.weekInfo = {
-        weekNumber: fresh.weekNumber,
-        dateRangeAr: fresh.dateRangeAr,
-        dateRangeEn: fresh.dateRangeEn,
-        nextWeekNumber: fresh.nextWeekNumber,
-        nextDateRangeAr: fresh.nextDateRangeAr,
-        nextDateRangeEn: fresh.nextDateRangeEn,
-        isCurrentWeekLocked: fresh.isCurrentWeekLocked,
-        currentWeekLockIso: fresh.currentWeekLockIso,
-        nextWeekLockIso: fresh.nextWeekLockIso
-      };
-      leagueConfig.gameweek = fresh.weekNumber;
-      leagueConfig.deadline = { ...fresh.deadline };
-
-      if (weekAdvanced) {
-        runDynamicPriceEngine(true);
-        NBA_PLAYERS.forEach(p => { p.pts = 0; });
-      }
-
-      if (appState.loggedIn && appState.confirmedLineup) {
-        handleAutoWeekRollover(appState.confirmedLineup);
-        appState.confirmedLineup.roundPoints = evaluateLineupScore(getActiveScoringLineup(appState.confirmedLineup)).total;
-
-        if (weekAdvanced) {
-          if (!appState.hasUnsavedChanges) {
-            appState.draftLineup = cloneObj(appState.confirmedLineup);
-          } else {
-            appState.draftLineup.freeTransfers = appState.confirmedLineup.freeTransfers;
-            appState.draftLineup.activeChip = appState.confirmedLineup.activeChip;
-            appState.draftLineup.queuedNextChip = appState.confirmedLineup.queuedNextChip;
-            appState.draftLineup.chipCooldowns = cloneObj(appState.confirmedLineup.chipCooldowns);
-            appState.draftLineup.lockedWeekSnapshot = cloneObj(appState.confirmedLineup.lockedWeekSnapshot);
-            appState.draftLineup.lastProcessedWeek = appState.confirmedLineup.lastProcessedWeek;
-            appState.draftLineup.totalPoints = appState.confirmedLineup.totalPoints;
-            appState.draftLineup.roundPoints = appState.confirmedLineup.roundPoints;
-            appState.draftLineup.firstDeadlineLocked = appState.confirmedLineup.firstDeadlineLocked;
-          }
-        } else if (lockChanged && fresh.isCurrentWeekLocked) {
+        if (appState.loggedIn && appState.confirmedLineup && appState.confirmedLineup.initialSquadConfirmed) {
+          appState.confirmedLineup.lockedRoundSnapshot = createLockedSnap(appState.confirmedLineup, currR);
+          appState.confirmedLineup.lockedWeekSnapshot = appState.confirmedLineup.lockedRoundSnapshot;
+          appState.draftLineup.lockedRoundSnapshot = cloneObj(appState.confirmedLineup.lockedRoundSnapshot);
           appState.draftLineup.lockedWeekSnapshot = cloneObj(appState.confirmedLineup.lockedWeekSnapshot);
+          saveCurrentAccountToStorage();
+          if (fbDb && appState.uid && appState.authMode === 'firebase') syncManagerToFirestore(false);
         }
-        saveCurrentAccountToStorage();
-        if (fbDb && appState.uid && appState.authMode === 'firebase') syncManagerToFirestore(false);
+
+        saveMarketAndConfig();
+        renderAll();
+        if (!silent) {
+          showToast(t(`تم قفل ديدلاين الجولة ${currR} قبل أول مباراة بـ 15 دقيقة — يمكنك الآن التحضير للجولة ${nextR}.`, `Round ${currR} deadline locked 15 min before tip-off — you can now prep Round ${nextR}.`), 'info');
+        }
+        return true;
       }
 
-      saveMarketAndConfig();
-      renderAll();
-
-      if (!silent) {
-        if (weekAdvanced) {
-          showToast(t(`بدأ الأسبوع ${fresh.weekNumber} تلقائياً! تم ترحيل النقاط وتحديث الانتقالات المجانية والبطاقات.`, `Week ${fresh.weekNumber} started automatically! Points banked and transfers updated.`), 'success');
-        } else if (lockChanged && fresh.isCurrentWeekLocked) {
-          showToast(t(`تم إقفال الأسبوع ${fresh.weekNumber} وتجميد تشكيلتك تلقائياً — يمكنك الآن التحضير للأسبوع ${fresh.nextWeekNumber}.`, `Week ${fresh.weekNumber} locked automatically — you can now prep Week ${fresh.nextWeekNumber}.`), 'info');
+      // 2) التأكد من مزامنة حالة الترحيل على تشكيلة المستخدم إن تقدمت الجولة
+      if (appState.loggedIn && appState.confirmedLineup) {
+        const prevProc = appState.confirmedLineup.lastProcessedRound;
+        handleAutoRoundRollover(appState.confirmedLineup);
+        if (prevProc !== appState.confirmedLineup.lastProcessedRound) {
+          appState.confirmedLineup.roundPoints = evaluateLineupScore(getActiveScoringLineup(appState.confirmedLineup)).total;
+          appState.confirmedLineup.roundPointsRound = currR;
+          if (!appState.hasUnsavedChanges) appState.draftLineup = cloneObj(appState.confirmedLineup);
+          saveCurrentAccountToStorage();
+          if (fbDb && appState.uid && appState.authMode === 'firebase') syncManagerToFirestore(false);
+          renderAll();
+          return true;
         }
       }
-      return true;
+      return false;
+    }
+
+    function checkAndApplyAutoWeekRollover(silent = false) {
+      return checkAndApplyAutoRoundRollover(silent);
     }
 
     function updateCountdown() {
+      updateLiveControlsDom();
       const el = document.getElementById('live-deadline-countdown');
       if (!el) return;
       const lockIso = leagueConfig.deadline.lockIso || '';
@@ -6548,7 +7888,8 @@
         el.textContent = 'LOCKED';
         if (window.__LAST_ROLLOVER_CHECK_ISO__ !== lockIso) {
           window.__LAST_ROLLOVER_CHECK_ISO__ = lockIso;
-          checkAndApplyAutoWeekRollover(false);
+          checkAndApplyAutoRoundRollover(false);
+          pollEspnLiveRoundScores(false);
         }
         return;
       }
@@ -6631,7 +7972,7 @@
       }
     }
 
-    // التشغيل والتحديث التلقائي الصامت عند فتح الصفحة وكل دقيقة لفحص الأسابيع وكل 5 دقائق للبيانات الحية
+    // التشغيل والتحديث التلقائي الصامت عند فتح الصفحة + التحديث الحي كل 45 ثانية أثناء المباريات
     window.addEventListener('DOMContentLoaded', async () => {
       try {
         updateStaticDomLanguage();
@@ -6642,17 +7983,19 @@
         }
         applyLiveSyncData();
         restoreActiveSession();
-        checkAndApplyAutoWeekRollover(true);
+        checkAndApplyAutoRoundRollover(true);
         applyUiTheme();
         renderAll();
         initFirebaseServices();
         maybeShowWelcomeDisclaimer();
+        // بدء التحديث الحي المباشر من ESPN فوراً بالتوازي مع مزامنة القوائم والإصابات
+        pollEspnLiveRoundScores(false);
         autoSyncDirectFromEspnBrowser();
         if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
           navigator.serviceWorker.register('./sw.js').catch(() => {});
         }
         setInterval(updateCountdown, 1000);
-        setInterval(() => checkAndApplyAutoWeekRollover(false), 60 * 1000);
+        setInterval(() => checkAndApplyAutoRoundRollover(false), 60 * 1000);
         setInterval(autoSyncDirectFromEspnBrowser, 5 * 60 * 1000);
       } catch (err) {
         console.error('Init error:', err);
