@@ -1,4 +1,4 @@
-META|2026-12-23 05:03 AM KSA|ESPN_SeasonAvgs, ESPN_Rosters_30Teams, ESPN_Standings_GP, ESPN_Schedule, ESPN_BoxScores, ESPN_Injuries, ESPN_News, CBS_Sports_NBA, Yahoo_Sports_NBA|1
+META|2026-12-23 12:45 PM KSA|ESPN_SeasonAvgs, ESPN_Rosters_30Teams, ESPN_Standings_GP, ESPN_Schedule, ESPN_BoxScores, ESPN_Injuries, ESPN_News, CBS_Sports_NBA, Yahoo_Sports_NBA, Google_News_NBA|1
 NBA_WEEK|30|1|Dec 22 – Dec 23, 2026|31|Dec 25 – Dec 26, 2026
 DEADLINE|0|2026-12-25T16:45:00+00:00|Dec 25 • 7:45 PM KSA (Round 31 Lock)|الجولة 30 (22 ديسمبر – 23 ديسمبر 2026)|الجولة 31 (25 ديسمبر – 26 ديسمبر 2026)
 SEASON_AVG|Luka Doncic|LAL|36.4|36.5|7.8|6.7|2.3|4.8|SG|77|51.0
@@ -534,281 +534,6 @@ SEASON_AVG|Tobi Lawal|DAL|0.0|0.0|0.0|0.0|0.0|0.0|SF|33|2.5
 SEASON_AVG|Tre Donaldson|MIA|0.0|0.0|0.0|0.0|0.0|0.0|SG|24|2.5
 SEASON_AVG|Tyler Nickel|NYK|0.0|0.0|0.0|0.0|0.0|0.0|SF|55|2.5
 SEASON_AVG|Ugonna Onyenso|DET|0.0|0.0|0.0|0.0|0.0|0.0|C|34|2.5
-PLAYER_STAT|Julian Champagnie|SAS|8|7|4|0|0|35.0|0|2|5.9
-PLAYER_STAT|Victor Wembanyama|SAS|27|12|1|4|0|35.0|0|0|8.7
-PLAYER_STAT|Devin Vassell|SAS|21|6|5|0|2|31.0|0|3|8.5
-PLAYER_STAT|Stephon Castle|SAS|25|3|6|0|1|31.0|0|4|7.6
-PLAYER_STAT|Dylan Harper|SAS|30|5|7|0|1|32.0|0|2|8.9
-PLAYER_STAT|Harrison Barnes|SAS|0|0|0|0|0|6.0|0|0|4.7
-PLAYER_STAT|David Jones Garcia|SAS|2|4|3|1|0|10.0|0|0|5.8
-PLAYER_STAT|Carter Bryant|SAS|19|8|1|0|5|27.0|0|4|8.7
-PLAYER_STAT|Maliq Brown|SAS|0|1|0|0|0|2.0|0|0|5.1
-PLAYER_STAT|Tarris Reed Jr.|SAS|6|9|2|2|2|21.0|0|0|6.7
-PLAYER_STAT|Jordan McLaughlin|SAS|4|1|1|1|0|14.0|0|1|5.1
-PLAYER_STAT|Ja'Kobi Gillespie|SAS|2|1|1|0|0|15.0|0|0|5.2
-PLAYER_STAT|RJ Barrett|TOR|9|3|3|0|1|24.0|4|1|5.5
-PLAYER_STAT|Scottie Barnes|TOR|15|4|3|1|0|27.0|0|0|6.8
-PLAYER_STAT|Allen Graves|TOR|2|4|0|0|0|19.0|2|0|5.0
-PLAYER_STAT|Jakob Poeltl|TOR|8|5|0|1|1|15.0|0|0|6.3
-PLAYER_STAT|Immanuel Quickley|TOR|25|3|5|0|1|25.0|9|3|8.8
-PLAYER_STAT|Kyle Anderson|TOR|0|0|0|0|0|3.0|0|0|4.8
-PLAYER_STAT|Nate Bittle|TOR|2|3|0|1|0|4.0|3|0|5.4
-PLAYER_STAT|Malachi Smith|TOR|0|0|0|0|0|4.0|0|0|5.0
-PLAYER_STAT|Jamal Shead|TOR|6|5|4|1|0|23.0|4|0|6.0
-PLAYER_STAT|Ja'Kobe Walter|TOR|7|2|1|0|1|21.0|4|1|5.9
-PLAYER_STAT|Alijah Martin|TOR|0|2|0|0|0|12.0|1|0|4.8
-PLAYER_STAT|Jarrett Allen|CLE|11|11|5|1|1|32.0|0|0|7.9
-PLAYER_STAT|Evan Mobley|CLE|22|12|3|0|0|36.0|0|4|8.5
-PLAYER_STAT|James Harden|CLE|17|2|7|1|1|35.0|0|3|7.2
-PLAYER_STAT|Donovan Mitchell|CLE|18|4|7|0|0|35.0|0|2|6.9
-PLAYER_STAT|Sam Merrill|CLE|26|2|2|0|1|34.0|0|8|8.8
-PLAYER_STAT|Mario Hezonja|CLE|3|0|0|0|0|3.0|0|0|5.2
-PLAYER_STAT|Thomas Bryant|CLE|8|2|0|0|0|17.0|0|2|5.8
-PLAYER_STAT|Norchad Omier|CLE|0|2|0|0|0|3.0|0|0|5.0
-PLAYER_STAT|Peyton Watson|CLE|16|3|1|1|0|26.0|0|0|6.9
-PLAYER_STAT|Jaylon Tyson|CLE|0|0|0|0|0|3.0|0|0|4.9
-PLAYER_STAT|Craig Porter Jr.|CLE|0|8|3|1|0|29.0|0|0|5.0
-PLAYER_STAT|Tyrese Proctor|CLE|0|2|0|0|0|3.0|0|0|5.0
-PLAYER_STAT|Meleek Thomas|CLE|5|4|3|0|1|18.0|0|1|5.5
-PLAYER_STAT|Tristan da Silva|ORL|13|4|2|0|1|31.0|0|3|6.6
-PLAYER_STAT|Wendell Carter Jr.|ORL|15|7|2|2|0|26.0|0|0|7.5
-PLAYER_STAT|Goga Bitadze|ORL|4|12|1|0|0|23.0|0|0|6.2
-PLAYER_STAT|Desmond Bane|ORL|30|2|2|0|2|27.0|0|7|9.5
-PLAYER_STAT|Jalen Suggs|ORL|22|2|11|0|1|25.0|0|2|9.0
-PLAYER_STAT|Jamal Cain|ORL|5|5|0|0|0|6.0|0|1|6.1
-PLAYER_STAT|Nikola Vucevic|ORL|18|7|3|1|1|26.0|0|2|8.0
-PLAYER_STAT|Colin Castleton|ORL|2|3|1|1|0|17.0|0|0|5.4
-PLAYER_STAT|Jevon Carter|ORL|0|4|1|1|1|17.0|0|0|5.1
-PLAYER_STAT|Kevin Porter Jr.|ORL|12|3|2|0|2|19.0|0|1|6.5
-PLAYER_STAT|Alex Morales|ORL|5|0|1|0|0|6.0|0|0|5.6
-PLAYER_STAT|Anthony Black|ORL|11|5|4|1|0|28.0|0|1|6.5
-PLAYER_STAT|Jase Richardson|ORL|3|0|3|0|2|12.0|0|1|5.7
-PLAYER_STAT|Caleb Martin|DAL|7|3|5|2|1|28.0|0|1|6.3
-PLAYER_STAT|Daniel Gafford|DAL|7|5|0|0|1|20.0|0|1|5.9
-PLAYER_STAT|Morez Johnson Jr.|DAL|14|9|5|3|1|35.0|0|0|8.2
-PLAYER_STAT|Cooper Flagg|DAL|48|7|8|2|3|33.0|0|2|10.0
-PLAYER_STAT|Kyrie Irving|DAL|5|2|4|0|0|20.0|0|1|5.3
-PLAYER_STAT|Naji Marshall|DAL|10|5|2|0|2|23.0|0|0|6.5
-PLAYER_STAT|Santi Aldama|DAL|7|8|4|0|1|25.0|0|1|5.9
-PLAYER_STAT|Zaccharie Risacher|DAL|15|5|2|0|1|33.0|0|1|7.3
-PLAYER_STAT|Max Christie|DAL|3|2|0|0|0|12.0|0|0|5.4
-PLAYER_STAT|Walter Clayton Jr.|DAL|14|0|2|1|0|19.0|0|2|6.6
-PLAYER_STAT|Julius Randle|BKN|10|5|1|0|0|22.0|0|1|5.7
-PLAYER_STAT|Trey Murphy III|BKN|22|0|2|0|2|33.0|0|5|8.1
-PLAYER_STAT|Danny Wolf|BKN|8|10|3|1|1|25.0|0|2|6.3
-PLAYER_STAT|Day'Ron Sharpe|BKN|11|5|2|0|0|27.0|0|1|6.3
-PLAYER_STAT|Mikel Brown Jr.|BKN|20|8|4|0|1|32.0|0|4|7.9
-PLAYER_STAT|Grant Nelson|BKN|4|2|7|0|0|24.0|0|0|5.8
-PLAYER_STAT|Noah Clowney|BKN|7|4|4|1|2|24.0|0|1|6.8
-PLAYER_STAT|Jordan Poole|BKN|17|3|2|0|0|18.0|0|2|6.8
-PLAYER_STAT|Keon Ellis|BKN|13|2|0|0|0|22.0|0|1|6.5
-PLAYER_STAT|Egor Demin|BKN|19|2|2|2|1|30.0|0|3|6.6
-PLAYER_STAT|Lauri Markkanen|UTA|20|9|2|1|0|35.0|0|3|7.6
-PLAYER_STAT|Jusuf Nurkic|UTA|4|8|6|0|1|20.0|0|0|6.0
-PLAYER_STAT|Svi Mykhailiuk|UTA|3|3|3|1|0|22.0|0|1|5.8
-PLAYER_STAT|Keyonte George|UTA|21|6|12|0|3|36.0|0|2|8.2
-PLAYER_STAT|Ace Bailey|UTA|24|4|0|1|0|34.0|0|5|8.0
-PLAYER_STAT|Jaren Jackson Jr.|UTA|10|7|2|0|2|21.0|0|0|6.3
-PLAYER_STAT|Kyle Filipowski|UTA|1|0|0|0|0|7.0|0|0|4.9
-PLAYER_STAT|Brice Sensabaugh|UTA|9|2|0|0|2|19.0|0|1|5.8
-PLAYER_STAT|Mo Bamba|UTA|0|0|0|0|0|6.0|0|0|4.8
-PLAYER_STAT|Jaxson Hayes|UTA|19|7|5|1|0|28.0|0|0|8.2
-PLAYER_STAT|Josh Okogie|UTA|0|4|0|1|1|14.0|0|0|5.0
-PLAYER_STAT|Cam Thomas|UTA|5|1|0|0|0|12.0|0|1|4.8
-PLAYER_STAT|Isaiah Collier|UTA|8|2|1|0|0|21.0|0|2|5.7
-PLAYER_STAT|Jalen Smith|CHI|13|5|0|1|0|28.0|0|1|6.6
-PLAYER_STAT|Isaac Okoro|CHI|3|3|1|0|0|25.0|0|1|5.1
-PLAYER_STAT|Matas Buzelis|CHI|14|8|4|0|1|31.0|0|2|6.7
-PLAYER_STAT|Norman Powell|CHI|40|2|3|0|2|36.0|0|3|9.6
-PLAYER_STAT|Josh Giddey|CHI|14|10|14|1|1|35.0|0|2|8.3
-PLAYER_STAT|Zach Collins|CHI|2|2|0|0|0|5.0|0|0|5.2
-PLAYER_STAT|Drew Peterson|CHI|2|2|0|0|0|5.0|0|0|5.2
-PLAYER_STAT|Patrick Williams|CHI|9|4|0|0|2|18.0|0|3|6.5
-PLAYER_STAT|Leonard Miller|CHI|2|2|1|0|1|9.0|0|0|5.4
-PLAYER_STAT|Noa Essengue|CHI|9|5|0|1|1|14.0|0|1|6.3
-PLAYER_STAT|Nic Claxton|CHI|17|9|3|2|1|32.0|0|0|7.8
-PLAYER_STAT|Buddy Hield|CHI|0|2|2|0|0|13.0|0|0|4.5
-PLAYER_STAT|Tre Jones|CHI|12|5|4|0|0|20.0|0|1|6.2
-PLAYER_STAT|Dailyn Swain|CHI|3|0|1|0|1|8.0|0|0|5.5
-PLAYER_STAT|Brandon Ingram|LAC|6|3|0|0|1|24.0|0|1|5.4
-PLAYER_STAT|Derrick Jones Jr.|DEN|9|11|0|3|2|18.0|0|1|7.3
-PLAYER_STAT|Rui Hachimura|DEN|23|4|2|0|0|22.0|0|4|7.8
-PLAYER_STAT|Brook Lopez|LAC|12|0|1|1|2|20.0|0|4|6.6
-PLAYER_STAT|Darius Garland|LAC|18|3|13|0|0|37.0|0|1|7.1
-PLAYER_STAT|Isaiah Jackson|LAC|0|3|0|1|2|8.0|0|0|5.6
-PLAYER_STAT|Baba Miller|LAC|7|5|4|0|1|23.0|0|0|5.3
-PLAYER_STAT|Nick Martinelli|LAC|6|1|0|0|0|9.0|0|0|5.7
-PLAYER_STAT|Kris Dunn|DEN|4|3|7|2|6|20.0|0|1|7.5
-PLAYER_STAT|Max Strus|LAC|5|4|1|0|0|20.0|0|1|5.6
-PLAYER_STAT|Kobe Sanders|LAC|4|1|2|0|1|19.0|0|0|5.3
-PLAYER_STAT|Gradey Dick|LAC|2|11|3|0|0|19.0|0|0|5.6
-PLAYER_STAT|Keaton Wagler|LAC|7|5|2|0|0|31.0|0|0|4.1
-PLAYER_STAT|Moussa Diabate|CHA|3|7|4|0|0|21.0|0|0|5.9
-PLAYER_STAT|Brandon Miller|CHA|14|5|3|0|0|31.0|0|2|6.2
-PLAYER_STAT|Naz Reid|CHA|17|16|3|2|1|37.0|0|2|6.7
-PLAYER_STAT|Grayson Allen|CHA|22|6|4|0|1|36.0|0|5|8.3
-PLAYER_STAT|Coby White|CHA|18|0|4|0|0|25.0|0|2|6.6
-PLAYER_STAT|Grant Williams|CHA|0|1|0|0|0|11.0|0|0|4.4
-PLAYER_STAT|Tidjane Salaun|CHA|10|2|0|0|1|15.0|0|2|6.7
-PLAYER_STAT|Ryan Kalkbrenner|CHA|10|7|2|1|0|26.0|0|0|6.7
-PLAYER_STAT|Dennis Schroder|CHA|6|6|3|0|0|18.0|0|0|6.0
-PLAYER_STAT|Sion James|CHA|4|2|1|0|0|14.0|0|1|5.3
-PLAYER_STAT|Christian Anderson|CHA|7|4|2|0|0|18.0|0|2|5.7
-PLAYER_STAT|Draymond Green|GSW|0|2|5|0|1|25.0|0|0|5.0
-PLAYER_STAT|Gui Santos|GSW|2|5|3|0|1|24.0|0|0|5.2
-PLAYER_STAT|Yaxel Lendeborg|GSW|26|6|4|2|0|34.0|0|2|8.7
-PLAYER_STAT|Charles Bassey|GSW|13|13|3|0|1|29.0|0|0|7.6
-PLAYER_STAT|Brandin Podziemski|GSW|15|5|3|0|1|34.0|0|3|6.7
-PLAYER_STAT|Georges Niang|GSW|2|1|3|0|0|17.0|0|0|5.3
-PLAYER_STAT|Graham Ike|GSW|1|1|2|0|0|6.0|0|0|4.9
-PLAYER_STAT|Malevy Leons|GSW|6|0|1|1|2|7.0|0|1|6.1
-PLAYER_STAT|Al Horford|GSW|2|3|1|1|0|18.0|0|0|5.2
-PLAYER_STAT|Gary Payton II|GSW|11|7|5|0|0|19.0|0|1|6.9
-PLAYER_STAT|Brandon Williams|GSW|11|3|2|0|1|19.0|0|0|6.5
-PLAYER_STAT|LJ Cryer|GSW|10|4|0|0|0|15.0|0|2|6.2
-PLAYER_STAT|Will Richard|GSW|3|6|0|1|0|16.0|0|1|5.5
-PLAYER_STAT|Pascal Siakam|IND|22|5|2|1|0|36.0|0|2|7.6
-PLAYER_STAT|Ivica Zubac|IND|8|9|0|0|0|25.0|0|0|6.0
-PLAYER_STAT|Andrew Nembhard|IND|12|2|9|0|2|37.0|0|2|6.6
-PLAYER_STAT|Aaron Nesmith|IND|23|4|5|0|1|33.0|0|4|8.1
-PLAYER_STAT|Tyrese Haliburton|IND|13|2|7|1|0|19.0|0|2|6.8
-PLAYER_STAT|Larry Nance Jr.|IND|7|1|0|0|1|5.0|0|1|6.2
-PLAYER_STAT|Obi Toppin|IND|12|5|3|0|1|20.0|0|2|7.0
-PLAYER_STAT|Jalen Slawson|IND|6|2|2|0|0|16.0|0|2|5.6
-PLAYER_STAT|Jarace Walker|IND|0|0|0|0|0|1.0|0|0|5.0
-PLAYER_STAT|Jay Huff|IND|0|2|0|1|0|10.0|0|0|4.8
-PLAYER_STAT|T.J. McConnell|IND|13|2|6|0|1|16.0|0|0|7.4
-PLAYER_STAT|Kelly Oubre Jr.|IND|11|3|0|3|0|29.0|0|1|6.3
-PLAYER_STAT|OG Anunoby|NYK|15|5|3|0|0|34.0|0|3|6.6
-PLAYER_STAT|Karl-Anthony Towns|NYK|22|19|6|1|0|36.0|0|2|9.2
-PLAYER_STAT|Josh Hart|NYK|9|8|4|1|2|35.0|0|2|6.0
-PLAYER_STAT|Mikal Bridges|NYK|14|6|5|1|3|36.0|0|2|7.4
-PLAYER_STAT|Jalen Brunson|NYK|28|1|4|0|0|37.0|0|2|7.4
-PLAYER_STAT|Tyler Nickel|NYK|0|0|0|0|0|1.0|0|0|4.9
-PLAYER_STAT|Dalton Knecht|NYK|3|3|0|0|0|17.0|0|1|5.2
-PLAYER_STAT|James Wiseman|NYK|2|2|0|0|0|12.0|0|0|5.1
-PLAYER_STAT|Landry Shamet|NYK|17|3|1|1|1|29.0|0|4|7.4
-PLAYER_STAT|Jose Alvarado|NYK|10|3|5|1|1|29.0|0|2|6.7
-PLAYER_STAT|Tyler Kolek|NYK|13|1|2|0|0|20.0|0|3|6.1
-PLAYER_STAT|Michael Porter Jr.|NOP|11|10|4|0|1|31.0|0|2|5.3
-PLAYER_STAT|Zion Williamson|NOP|8|3|0|1|3|29.0|0|0|5.9
-PLAYER_STAT|Yves Missi|NOP|7|6|0|2|1|23.0|0|0|6.2
-PLAYER_STAT|Jalen Green|NOP|16|4|5|1|1|34.0|0|2|6.9
-PLAYER_STAT|Jeremiah Fears|NOP|16|3|5|1|6|36.0|0|0|7.6
-PLAYER_STAT|Herbert Jones|NOP|3|1|2|1|0|12.0|0|1|5.1
-PLAYER_STAT|Saddiq Bey|NOP|13|4|1|0|1|26.0|0|3|6.6
-PLAYER_STAT|Trendon Watford|NOP|12|3|0|0|0|20.0|0|2|6.6
-PLAYER_STAT|Derik Queen|NOP|2|4|3|1|2|16.0|0|0|5.7
-PLAYER_STAT|Bryce McGowens|NOP|2|3|1|0|2|14.0|0|0|5.1
-PLAYER_STAT|Anthony Davis|WAS|15|16|1|2|0|28.0|10|1|8.0
-PLAYER_STAT|AJ Dybantsa|WAS|17|5|5|1|1|27.0|7|1|7.8
-PLAYER_STAT|Kyshawn George|WAS|12|3|1|1|0|27.0|5|1|6.0
-PLAYER_STAT|Alex Sarr|WAS|10|3|1|1|0|19.0|4|2|6.1
-PLAYER_STAT|Trae Young|WAS|10|2|10|0|1|24.0|7|1|6.5
-PLAYER_STAT|Khris Middleton|WAS|0|1|0|0|0|6.0|1|0|4.7
-PLAYER_STAT|Bub Carrington|WAS|0|1|0|0|0|4.0|1|0|4.8
-PLAYER_STAT|Bilal Coulibaly|WAS|2|0|0|0|0|15.0|1|0|4.8
-PLAYER_STAT|Will Riley|WAS|9|1|2|0|0|17.0|3|1|6.2
-PLAYER_STAT|Tre Johnson|WAS|3|2|0|0|0|9.0|2|1|4.8
-PLAYER_STAT|Jayson Tatum|BOS|35|9|4|1|1|36.0|0|4|9.0
-PLAYER_STAT|Sam Hauser|BOS|3|0|4|0|0|13.0|0|1|5.4
-PLAYER_STAT|Neemias Queta|BOS|2|5|3|0|1|12.0|0|0|5.8
-PLAYER_STAT|Devin Carter|BOS|0|2|0|0|0|6.0|0|0|4.8
-PLAYER_STAT|Jordan Walsh|BOS|2|4|1|0|0|19.0|0|0|5.6
-PLAYER_STAT|Mitchell Robinson|BOS|12|11|4|5|0|26.0|0|0|8.2
-PLAYER_STAT|Mike Conley|BOS|12|4|8|0|2|28.0|0|0|7.2
-PLAYER_STAT|Ron Harper Jr.|BOS|6|1|0|0|0|12.0|0|2|5.6
-PLAYER_STAT|Baylor Scheierman|BOS|2|9|1|0|0|18.0|0|0|5.6
-PLAYER_STAT|Hugo Gonzalez|BOS|0|5|0|0|0|9.0|0|0|4.6
-PLAYER_STAT|Giannis Antetokounmpo|MIA|24|9|4|1|0|29.0|0|1|7.6
-PLAYER_STAT|Bam Adebayo|MIA|24|8|0|1|1|36.0|0|0|8.3
-PLAYER_STAT|Klay Thompson|MIA|18|1|2|1|5|30.0|0|4|8.4
-PLAYER_STAT|Davion Mitchell|MIA|14|3|9|0|0|33.0|0|1|7.1
-PLAYER_STAT|Pelle Larsson|MIA|20|10|2|0|0|33.0|0|2|7.7
-PLAYER_STAT|Andrew Wiggins|MIA|5|1|3|0|0|18.0|0|1|5.7
-PLAYER_STAT|Bobby Portis|MIA|8|4|1|0|1|19.0|0|2|6.1
-PLAYER_STAT|Nikola Jovic|MIA|10|2|4|0|0|22.0|0|2|6.2
-PLAYER_STAT|Dru Smith|MIA|4|2|4|0|4|26.0|0|0|6.3
-PLAYER_STAT|Ryan Conwell|MIA|3|1|4|1|1|15.0|0|1|5.6
-PLAYER_STAT|Kris Murray|MEM|7|7|6|0|1|28.0|0|1|6.9
-PLAYER_STAT|Cedric Coward|MEM|18|9|6|0|2|31.0|0|4|7.1
-PLAYER_STAT|Jaylen Wells|MEM|7|2|0|0|0|11.0|0|1|5.7
-PLAYER_STAT|Zach Edey|MEM|11|8|1|1|0|15.0|0|0|6.5
-PLAYER_STAT|Cam Spencer|MEM|14|3|7|1|3|34.0|0|3|6.7
-PLAYER_STAT|Jerami Grant|MEM|9|4|2|0|2|26.0|0|3|6.3
-PLAYER_STAT|Taylor Hendricks|MEM|3|2|1|0|0|12.0|0|0|5.6
-PLAYER_STAT|Isaiah Stewart|MEM|12|5|0|3|0|21.0|0|0|7.0
-PLAYER_STAT|Scotty Pippen Jr.|MEM|0|3|2|1|0|17.0|0|0|4.0
-PLAYER_STAT|Jahmai Mashack|MEM|0|1|2|0|0|11.0|0|0|5.2
-PLAYER_STAT|Javon Small|MEM|10|4|1|0|1|14.0|0|2|6.5
-PLAYER_STAT|Domantas Sabonis|SAC|9|9|2|0|1|22.0|0|0|6.8
-PLAYER_STAT|De'Andre Hunter|SAC|18|5|1|1|0|27.0|0|2|7.7
-PLAYER_STAT|Keegan Murray|SAC|0|0|0|0|0|12.0|0|0|4.3
-PLAYER_STAT|Zach LaVine|SAC|7|1|2|1|0|18.0|0|1|5.7
-PLAYER_STAT|Darius Acuff Jr.|SAC|17|1|6|1|1|29.0|0|2|6.2
-PLAYER_STAT|Leaky Black|SAC|2|1|0|0|1|15.0|0|0|5.3
-PLAYER_STAT|Precious Achiuwa|SAC|7|2|3|2|1|24.0|0|1|5.9
-PLAYER_STAT|Alex Karaban|SAC|0|1|0|0|0|3.0|0|0|5.1
-PLAYER_STAT|Dylan Cardwell|SAC|10|9|0|1|0|15.0|0|0|6.6
-PLAYER_STAT|Maxime Raynaud|SAC|9|7|4|0|0|21.0|0|0|6.6
-PLAYER_STAT|Gabe Vincent|SAC|8|1|1|0|0|15.0|0|1|5.5
-PLAYER_STAT|Malik Monk|SAC|12|1|4|0|0|19.0|0|1|6.2
-PLAYER_STAT|Daeqwon Plowden|SAC|1|2|1|0|0|10.0|0|0|4.5
-PLAYER_STAT|Emanuel Sharp|SAC|3|2|1|0|2|26.0|0|0|4.6
-PLAYER_STAT|Aday Mara|OKC|6|4|1|2|1|9.0|6|0|6.0
-PLAYER_STAT|Alex Caruso|OKC|4|3|1|0|1|8.0|0|0|5.7
-PLAYER_STAT|Shai Gilgeous-Alexander|OKC|9|0|2|1|1|12.0|4|1|6.0
-PLAYER_STAT|Jared McCain|OKC|10|2|1|0|0|12.0|3|1|6.1
-PLAYER_STAT|Ajay Mitchell|OKC|12|2|4|0|1|15.0|0|1|7.0
-PLAYER_STAT|Jaylin Williams|OKC|3|5|1|0|0|17.0|0|1|5.5
-PLAYER_STAT|Brooks Barnhizer|OKC|0|1|0|0|0|4.0|1|0|5.1
-PLAYER_STAT|Kenrich Williams|OKC|7|2|0|0|0|8.0|2|1|6.2
-PLAYER_STAT|Nique Clifford|OKC|5|1|2|0|0|10.0|3|1|5.8
-PLAYER_STAT|Josh Dix|OKC|0|1|0|0|0|7.0|1|0|4.8
-PLAYER_STAT|Nikola Topic|OKC|0|2|2|0|1|8.0|3|0|5.4
-PLAYER_STAT|Bennett Stirtz|OKC|3|1|1|1|0|10.0|4|1|5.4
-PLAYER_STAT|Jake LaRavia|LAL|9|5|1|1|1|33.0|0|1|6.4
-PLAYER_STAT|Walker Kessler|LAL|17|20|3|3|0|34.0|0|0|8.5
-PLAYER_STAT|Matisse Thybulle|LAL|3|1|3|1|2|23.0|0|1|6.0
-PLAYER_STAT|Luka Doncic|LAL|39|6|7|1|0|36.0|0|5|9.4
-PLAYER_STAT|Austin Reaves|LAL|16|2|6|0|0|37.0|0|0|6.2
-PLAYER_STAT|Sandro Mamukelashvili|LAL|5|2|0|0|1|11.0|0|1|5.4
-PLAYER_STAT|Ziaire Williams|LAL|5|3|1|0|0|23.0|0|1|5.7
-PLAYER_STAT|Adou Thiero|LAL|11|1|1|1|1|19.0|0|0|6.9
-PLAYER_STAT|Collin Sexton|LAL|10|1|1|0|0|12.0|0|2|6.2
-PLAYER_STAT|Quentin Grimes|LAL|3|3|0|0|0|20.0|0|0|5.1
-PLAYER_STAT|Jaden McDaniels|MIN|13|4|0|1|1|32.0|0|1|6.5
-PLAYER_STAT|Jonathan Kuminga|MIN|7|6|3|1|1|29.0|0|0|5.7
-PLAYER_STAT|Rudy Gobert|MIN|13|14|6|0|0|36.0|0|0|7.5
-PLAYER_STAT|Ayo Dosunmu|MIN|7|2|1|0|0|24.0|0|1|5.0
-PLAYER_STAT|LaMelo Ball|MIN|39|4|7|1|1|35.0|0|6|10.0
-PLAYER_STAT|Trey Lyles|MIN|7|5|1|0|0|22.0|0|1|6.0
-PLAYER_STAT|Johni Broome|MIN|0|1|0|0|0|2.0|0|0|4.8
-PLAYER_STAT|Jaylen Clark|MIN|4|0|1|0|1|17.0|0|0|5.7
-PLAYER_STAT|Zyon Pullin|MIN|7|1|4|0|0|19.0|0|0|6.1
-PLAYER_STAT|Toumani Camara|POR|13|5|1|0|0|31.0|0|3|6.4
-PLAYER_STAT|Deni Avdija|POR|12|6|6|0|1|32.0|0|0|5.5
-PLAYER_STAT|Donovan Clingan|POR|13|8|0|1|1|21.0|0|0|7.1
-PLAYER_STAT|Ja Morant|POR|11|1|5|0|0|17.0|0|1|6.4
-PLAYER_STAT|Jayson Kent|POR|4|3|0|0|1|21.0|0|0|5.1
-PLAYER_STAT|Robert Williams III|POR|4|3|0|0|0|9.0|0|0|5.4
-PLAYER_STAT|Scoot Henderson|POR|11|3|0|0|2|32.0|0|3|5.4
-PLAYER_STAT|Chris Youngblood|POR|0|0|0|0|0|2.0|0|0|5.0
-PLAYER_STAT|Sidy Cissoko|POR|1|1|2|1|1|24.0|0|0|4.3
-PLAYER_STAT|Braden Smith|IND|0|1|1|0|0|6.0|0|0|4.8
-PLAYER_STAT|Kobe Brown|IND|2|1|0|0|0|1.0|0|0|5.2
-PLAYER_STAT|Moussa Cisse|DAL|3|6|1|0|0|10.0|0|0|5.4
-PLAYER_STAT|Marcus Sasser|DAL|0|0|0|0|0|2.0|0|0|4.8
-PLAYER_STAT|LeBron James|PHI|21|5|9|0|1|34.0|0|5|8.4
-PLAYER_STAT|Joel Embiid|PHI|30|3|1|0|3|31.0|0|1|8.4
-PLAYER_STAT|Jaylen Brown|PHI|25|3|2|1|1|32.0|0|1|7.8
-PLAYER_STAT|Tyrese Maxey|PHI|18|1|3|2|0|36.0|0|1|6.9
-PLAYER_STAT|VJ Edgecombe|PHI|9|7|5|0|2|37.0|0|0|6.4
-PLAYER_STAT|Dean Wade|PHI|6|1|1|0|1|21.0|0|2|6.1
-PLAYER_STAT|Dominick Barlow|PHI|4|2|0|0|1|14.0|0|0|5.3
-PLAYER_STAT|Adem Bona|PHI|4|3|0|2|0|25.0|0|0|5.7
-PLAYER_STAT|Kentavious Caldwell-Pope|PHI|3|3|1|0|4|22.0|0|1|6.2
-PLAYER_STAT|Anfernee Simons|PHI|5|0|0|0|1|14.0|0|1|5.1
 PLAYER_STAT|Onyeka Okongwu|ATL|28|10|5|1|2|36.0|0|6|9.3
 PLAYER_STAT|Nickeil Alexander-Walker|ATL|22|3|2|1|0|36.0|0|3|6.4
 PLAYER_STAT|Luguentz Dort|ATL|15|5|2|0|1|33.0|0|3|6.8
@@ -827,8 +552,214 @@ PLAYER_STAT|Marvin Bagley III|DEN|13|6|1|0|0|19.0|0|0|6.7
 PLAYER_STAT|DeMar DeRozan|DEN|9|4|2|1|0|17.0|0|0|6.3
 PLAYER_STAT|Julian Strawther|DEN|13|3|1|0|1|17.0|0|1|6.6
 PLAYER_STAT|Ryan Nembhard|DEN|2|0|4|0|1|9.0|0|0|5.7
+PLAYER_STAT|Gui Santos|GSW|18|3|3|0|1|27.0|5|4|7.5
+PLAYER_STAT|Yaxel Lendeborg|GSW|13|4|6|1|1|33.0|7|1|6.5
+PLAYER_STAT|Charles Bassey|GSW|13|13|2|1|0|30.0|6|0|7.5
 PLAYER_STAT|Stephen Curry|GSW|31|2|6|0|1|31.0|0|6|9.0
-PLAYER_STAT|Collin Murray-Boyles|TOR|18|7|2|2|4|27.0|12|1|8.3
+PLAYER_STAT|Brandin Podziemski|GSW|29|4|11|0|1|33.0|13|7|10.0
+PLAYER_STAT|Georges Niang|GSW|11|2|3|0|1|15.0|5|1|5.9
+PLAYER_STAT|Al Horford|GSW|2|3|1|1|0|18.0|0|0|5.2
+PLAYER_STAT|Gary Payton II|GSW|4|3|1|0|2|13.0|5|0|5.3
+PLAYER_STAT|Brandon Williams|GSW|4|1|3|0|3|16.0|6|0|5.3
+PLAYER_STAT|Will Richard|GSW|15|2|1|0|1|25.0|5|1|6.8
+PLAYER_STAT|RJ Barrett|TOR|9|5|3|0|1|33.0|4|1|4.7
+PLAYER_STAT|Allen Graves|TOR|2|4|0|0|0|24.0|2|0|4.7
+PLAYER_STAT|Jakob Poeltl|TOR|8|5|0|1|1|15.0|0|0|6.3
+PLAYER_STAT|Immanuel Quickley|TOR|40|3|6|0|2|35.0|11|4|10.0
+PLAYER_STAT|Jamal Shead|TOR|8|5|4|1|1|33.0|5|0|6.2
+PLAYER_STAT|Kyle Anderson|TOR|0|0|0|0|0|3.0|0|0|4.8
+PLAYER_STAT|Collin Murray-Boyles|TOR|22|11|4|2|4|35.0|14|1|9.1
+PLAYER_STAT|Malachi Smith|TOR|0|0|0|0|0|4.0|0|0|5.0
+PLAYER_STAT|Ja'Kobe Walter|TOR|5|5|2|0|0|31.0|3|1|5.5
+PLAYER_STAT|Alijah Martin|TOR|3|4|0|0|1|16.0|3|1|5.4
+PLAYER_STAT|Isaiah Hartenstein|OKC|19|12|2|0|0|34.0|5|2|7.6
+PLAYER_STAT|Kenrich Williams|OKC|14|2|0|0|0|26.0|3|2|7.1
+PLAYER_STAT|Shai Gilgeous-Alexander|OKC|31|2|4|2|3|36.0|13|1|8.2
+PLAYER_STAT|Jared McCain|OKC|15|4|2|0|0|31.0|4|2|6.3
+PLAYER_STAT|Ajay Mitchell|OKC|12|2|4|0|1|15.0|0|1|7.0
+PLAYER_STAT|Jaylin Williams|OKC|3|5|1|0|0|17.0|0|1|5.5
+PLAYER_STAT|Brooks Barnhizer|OKC|0|1|0|0|0|4.0|1|0|5.1
+PLAYER_STAT|Aday Mara|OKC|16|7|6|2|1|30.0|8|0|7.5
+PLAYER_STAT|Nique Clifford|OKC|12|1|2|0|0|20.0|4|2|6.8
+PLAYER_STAT|Nikola Topic|OKC|5|2|3|0|1|17.0|4|1|5.8
+PLAYER_STAT|Bennett Stirtz|OKC|5|2|3|1|0|25.0|4|1|5.9
+PLAYER_STAT|Moussa Diabate|CHA|3|7|4|0|0|21.0|0|0|5.9
+PLAYER_STAT|Brandon Miller|CHA|14|5|3|0|0|31.0|0|2|6.2
+PLAYER_STAT|Naz Reid|CHA|17|16|3|2|1|37.0|0|2|6.7
+PLAYER_STAT|Dennis Schroder|CHA|6|6|3|0|0|18.0|0|0|6.0
+PLAYER_STAT|Grayson Allen|CHA|22|6|4|0|1|36.0|0|5|8.3
+PLAYER_STAT|Grant Williams|CHA|0|1|0|0|0|11.0|0|0|4.4
+PLAYER_STAT|Tidjane Salaun|CHA|10|2|0|0|1|15.0|0|2|6.7
+PLAYER_STAT|Ryan Kalkbrenner|CHA|10|7|2|1|0|26.0|0|0|6.7
+PLAYER_STAT|Sion James|CHA|4|2|1|0|0|14.0|0|1|5.3
+PLAYER_STAT|Christian Anderson|CHA|7|4|2|0|0|18.0|0|2|5.7
+PLAYER_STAT|Tristan da Silva|ORL|13|4|2|0|1|31.0|0|3|6.6
+PLAYER_STAT|Nikola Vucevic|ORL|18|7|3|1|1|26.0|0|2|8.0
+PLAYER_STAT|Goga Bitadze|ORL|4|12|1|0|0|23.0|0|0|6.2
+PLAYER_STAT|Desmond Bane|ORL|30|2|2|0|2|27.0|0|7|9.5
+PLAYER_STAT|Jalen Suggs|ORL|22|2|11|0|1|25.0|0|2|9.0
+PLAYER_STAT|Jevon Carter|ORL|0|4|1|1|1|17.0|0|0|5.1
+PLAYER_STAT|Kevin Porter Jr.|ORL|12|3|2|0|2|19.0|0|1|6.5
+PLAYER_STAT|Anthony Black|ORL|11|5|4|1|0|28.0|0|1|6.5
+PLAYER_STAT|Julius Randle|BKN|10|5|1|0|0|22.0|0|1|5.7
+PLAYER_STAT|Trey Murphy III|BKN|22|0|2|0|2|33.0|0|5|8.1
+PLAYER_STAT|Danny Wolf|BKN|8|10|3|1|1|25.0|0|2|6.3
+PLAYER_STAT|Day'Ron Sharpe|BKN|11|5|2|0|0|27.0|0|1|6.3
+PLAYER_STAT|Mikel Brown Jr.|BKN|20|8|4|0|1|32.0|0|4|7.9
+PLAYER_STAT|Grant Nelson|BKN|4|2|7|0|0|24.0|0|0|5.8
+PLAYER_STAT|Noah Clowney|BKN|7|4|4|1|2|24.0|0|1|6.8
+PLAYER_STAT|Moritz Wagner|BKN|9|5|3|0|0|17.0|0|2|5.7
+PLAYER_STAT|Jordan Poole|BKN|17|3|2|0|0|18.0|0|2|6.8
+PLAYER_STAT|Keon Ellis|BKN|13|2|0|0|0|22.0|0|1|6.5
+PLAYER_STAT|Caleb Martin|DAL|16|1|4|1|1|26.0|6|4|6.9
+PLAYER_STAT|Daniel Gafford|DAL|13|13|6|1|1|33.0|10|1|8.0
+PLAYER_STAT|Morez Johnson Jr.|DAL|16|13|2|1|0|31.0|8|0|8.0
+PLAYER_STAT|Cooper Flagg|DAL|29|8|7|2|1|37.0|11|3|9.4
+PLAYER_STAT|Zaccharie Risacher|DAL|20|2|2|3|1|29.0|10|2|8.0
+PLAYER_STAT|Naji Marshall|DAL|3|0|1|0|1|12.0|3|1|5.3
+PLAYER_STAT|Santi Aldama|DAL|6|3|3|1|1|19.0|5|0|6.1
+PLAYER_STAT|Moussa Cisse|DAL|0|5|0|1|0|5.0|2|0|5.2
+PLAYER_STAT|Marcus Sasser|DAL|0|0|0|0|0|2.0|0|0|4.8
+PLAYER_STAT|Max Christie|DAL|22|2|3|0|0|30.0|7|6|7.7
+PLAYER_STAT|Walter Clayton Jr.|DAL|3|1|5|0|0|17.0|4|1|5.3
+PLAYER_STAT|LeBron James|PHI|21|5|9|0|1|34.0|0|5|8.4
+PLAYER_STAT|Joel Embiid|PHI|30|3|1|0|3|31.0|0|1|8.4
+PLAYER_STAT|Jaylen Brown|PHI|25|3|2|1|1|32.0|0|1|7.8
+PLAYER_STAT|Tyrese Maxey|PHI|18|1|3|2|0|36.0|0|1|6.9
+PLAYER_STAT|VJ Edgecombe|PHI|9|7|5|0|2|37.0|0|0|6.4
+PLAYER_STAT|Dean Wade|PHI|6|1|1|0|1|21.0|0|2|6.1
+PLAYER_STAT|Dominick Barlow|PHI|4|2|0|0|1|14.0|0|0|5.3
+PLAYER_STAT|Adem Bona|PHI|4|3|0|2|0|25.0|0|0|5.7
+PLAYER_STAT|Kentavious Caldwell-Pope|PHI|3|3|1|0|4|22.0|0|1|6.2
+PLAYER_STAT|Anfernee Simons|PHI|5|0|0|0|1|14.0|0|1|5.1
+PLAYER_STAT|OG Anunoby|NYK|15|5|3|0|0|34.0|0|3|6.6
+PLAYER_STAT|Karl-Anthony Towns|NYK|22|19|6|1|0|36.0|0|2|9.2
+PLAYER_STAT|Josh Hart|NYK|9|8|4|1|2|35.0|0|2|6.0
+PLAYER_STAT|Mikal Bridges|NYK|14|6|5|1|3|36.0|0|2|7.4
+PLAYER_STAT|Jalen Brunson|NYK|28|1|4|0|0|37.0|0|2|7.4
+PLAYER_STAT|Dalton Knecht|NYK|3|3|0|0|0|17.0|0|1|5.2
+PLAYER_STAT|Pacome Dadiet|NYK|12|0|1|0|1|14.0|0|3|6.5
+PLAYER_STAT|James Wiseman|NYK|2|2|0|0|0|12.0|0|0|5.1
+PLAYER_STAT|Jose Alvarado|NYK|10|3|5|1|1|29.0|0|2|6.7
+PLAYER_STAT|Tyler Kolek|NYK|13|1|2|0|0|20.0|0|3|6.1
+PLAYER_STAT|AJ Dybantsa|WAS|23|6|5|1|1|35.0|10|1|8.3
+PLAYER_STAT|Kyshawn George|WAS|23|5|3|1|1|37.0|7|2|7.6
+PLAYER_STAT|Alex Sarr|WAS|12|5|1|2|0|27.0|6|2|6.4
+PLAYER_STAT|Trae Young|WAS|12|4|11|0|1|34.0|8|1|7.0
+PLAYER_STAT|Will Riley|WAS|13|4|2|1|0|26.0|5|1|6.8
+PLAYER_STAT|Khris Middleton|WAS|0|1|0|0|0|6.0|1|0|4.7
+PLAYER_STAT|Deandre Ayton|WAS|8|11|0|2|0|20.0|0|0|6.8
+PLAYER_STAT|Bub Carrington|WAS|0|1|0|0|0|4.0|1|0|4.8
+PLAYER_STAT|Bilal Coulibaly|WAS|8|2|0|0|0|26.0|2|1|5.6
+PLAYER_STAT|Tre Johnson|WAS|3|2|0|0|0|13.0|2|1|4.5
+PLAYER_STAT|Lauri Markkanen|UTA|20|9|2|1|0|35.0|0|3|7.6
+PLAYER_STAT|Jaxson Hayes|UTA|19|7|5|1|0|28.0|0|0|8.2
+PLAYER_STAT|Keyonte George|UTA|21|6|12|0|3|36.0|0|2|8.2
+PLAYER_STAT|Isaiah Collier|UTA|8|2|1|0|0|21.0|0|2|5.7
+PLAYER_STAT|Ace Bailey|UTA|24|4|0|1|0|34.0|0|5|8.0
+PLAYER_STAT|Jaren Jackson Jr.|UTA|10|7|2|0|2|21.0|0|0|6.3
+PLAYER_STAT|Brice Sensabaugh|UTA|9|2|0|0|2|19.0|0|1|5.8
+PLAYER_STAT|Jusuf Nurkic|UTA|4|8|6|0|1|20.0|0|0|6.0
+PLAYER_STAT|Svi Mykhailiuk|UTA|3|3|3|1|0|22.0|0|1|5.8
+PLAYER_STAT|Josh Okogie|UTA|0|4|0|1|1|14.0|0|0|5.0
+PLAYER_STAT|Cam Thomas|UTA|5|1|0|0|0|12.0|0|1|4.8
+PLAYER_STAT|Paul George|BOS|30|4|2|0|1|32.0|0|6|8.4
+PLAYER_STAT|Jayson Tatum|BOS|35|9|4|1|1|36.0|0|4|9.0
+PLAYER_STAT|Neemias Queta|BOS|2|5|3|0|1|12.0|0|0|5.8
+PLAYER_STAT|Derrick White|BOS|16|5|7|1|0|36.0|0|3|7.0
+PLAYER_STAT|Jordan Walsh|BOS|2|4|1|0|0|19.0|0|0|5.6
+PLAYER_STAT|Sam Hauser|BOS|3|0|4|0|0|13.0|0|1|5.4
+PLAYER_STAT|Luka Garza|BOS|6|3|0|1|1|20.0|0|2|6.2
+PLAYER_STAT|Mitchell Robinson|BOS|12|11|4|5|0|26.0|0|0|8.2
+PLAYER_STAT|Payton Pritchard|BOS|12|2|4|0|1|31.0|0|2|6.4
+PLAYER_STAT|Ron Harper Jr.|BOS|6|1|0|0|0|12.0|0|2|5.6
+PLAYER_STAT|Hugo Gonzalez|BOS|0|5|0|0|0|9.0|0|0|4.6
+PLAYER_STAT|Toumani Camara|POR|13|5|1|0|0|31.0|0|3|6.4
+PLAYER_STAT|Deni Avdija|POR|12|6|6|0|1|32.0|0|0|5.5
+PLAYER_STAT|Donovan Clingan|POR|13|8|0|1|1|21.0|0|0|7.1
+PLAYER_STAT|Ja Morant|POR|11|1|5|0|0|17.0|0|1|6.4
+PLAYER_STAT|Jayson Kent|POR|4|3|0|0|1|21.0|0|0|5.1
+PLAYER_STAT|Robert Williams III|POR|4|3|0|0|0|9.0|0|0|5.4
+PLAYER_STAT|Scoot Henderson|POR|11|3|0|0|2|32.0|0|3|5.4
+PLAYER_STAT|Chris Youngblood|POR|0|0|0|0|0|2.0|0|0|5.0
+PLAYER_STAT|Sidy Cissoko|POR|1|1|2|1|1|24.0|0|0|4.3
+PLAYER_STAT|Pascal Siakam|IND|22|5|2|1|0|36.0|0|2|7.6
+PLAYER_STAT|Ivica Zubac|IND|8|9|0|0|0|25.0|0|0|6.0
+PLAYER_STAT|Andrew Nembhard|IND|12|2|9|0|2|37.0|0|2|6.6
+PLAYER_STAT|Aaron Nesmith|IND|23|4|5|0|1|33.0|0|4|8.1
+PLAYER_STAT|Braden Smith|IND|0|1|1|0|0|6.0|0|0|4.8
+PLAYER_STAT|Obi Toppin|IND|12|5|3|0|1|20.0|0|2|7.0
+PLAYER_STAT|Jalen Slawson|IND|6|2|2|0|0|16.0|0|2|5.6
+PLAYER_STAT|Jarace Walker|IND|0|0|0|0|0|1.0|0|0|5.0
+PLAYER_STAT|Jay Huff|IND|0|2|0|1|0|10.0|0|0|4.8
+PLAYER_STAT|T.J. McConnell|IND|13|2|6|0|1|16.0|0|0|7.4
+PLAYER_STAT|Kelly Oubre Jr.|IND|11|3|0|3|0|29.0|0|1|6.3
+PLAYER_STAT|Kobe Brown|IND|2|1|0|0|0|1.0|0|0|5.2
+PLAYER_STAT|Jarrett Allen|CLE|11|11|5|1|1|32.0|0|0|7.9
+PLAYER_STAT|Evan Mobley|CLE|22|12|3|0|0|36.0|0|4|8.5
+PLAYER_STAT|James Harden|CLE|17|2|7|1|1|35.0|0|3|7.2
+PLAYER_STAT|Donovan Mitchell|CLE|18|4|7|0|0|35.0|0|2|6.9
+PLAYER_STAT|Sam Merrill|CLE|26|2|2|0|1|34.0|0|8|8.8
+PLAYER_STAT|Thomas Bryant|CLE|8|2|0|0|0|17.0|0|2|5.8
+PLAYER_STAT|Peyton Watson|CLE|16|3|1|1|0|26.0|0|0|6.9
+PLAYER_STAT|Craig Porter Jr.|CLE|0|8|3|1|0|29.0|0|0|5.0
+PLAYER_STAT|Meleek Thomas|CLE|5|4|3|0|1|18.0|0|1|5.5
+PLAYER_STAT|Duncan Robinson|DET|22|5|2|0|1|33.0|10|5|8.0
+PLAYER_STAT|John Collins|DET|17|5|0|2|0|31.0|5|3|6.6
+PLAYER_STAT|Isaiah Joe|DET|14|0|8|0|0|30.0|4|4|7.5
+PLAYER_STAT|Ausar Thompson|DET|12|5|13|1|2|31.0|12|0|8.5
+PLAYER_STAT|Daniss Jenkins|DET|21|5|6|0|0|36.0|10|5|8.1
+PLAYER_STAT|Tolu Smith|DET|9|5|0|0|1|18.0|0|0|6.1
+PLAYER_STAT|Ronald Holland II|DET|9|2|1|1|1|12.0|5|1|6.5
+PLAYER_STAT|Kevin Huerter|DET|8|3|2|0|1|25.0|4|0|6.0
+PLAYER_STAT|Chaz Lanier|DET|3|0|0|0|0|3.0|0|1|5.3
+PLAYER_STAT|Ebuka Okorie|DET|6|0|1|1|0|12.0|3|0|5.4
+PLAYER_STAT|Jake LaRavia|LAL|9|5|1|1|1|33.0|0|1|6.4
+PLAYER_STAT|Walker Kessler|LAL|17|20|3|3|0|34.0|0|0|8.5
+PLAYER_STAT|Matisse Thybulle|LAL|3|1|3|1|2|23.0|0|1|6.0
+PLAYER_STAT|Luka Doncic|LAL|39|6|7|1|0|36.0|0|5|9.4
+PLAYER_STAT|Austin Reaves|LAL|16|2|6|0|0|37.0|0|0|6.2
+PLAYER_STAT|Sandro Mamukelashvili|LAL|5|2|0|0|1|11.0|0|1|5.4
+PLAYER_STAT|Ziaire Williams|LAL|5|3|1|0|0|23.0|0|1|5.7
+PLAYER_STAT|Adou Thiero|LAL|11|1|1|1|1|19.0|0|0|6.9
+PLAYER_STAT|Collin Sexton|LAL|10|1|1|0|0|12.0|0|2|6.2
+PLAYER_STAT|Quentin Grimes|LAL|3|3|0|0|0|20.0|0|0|5.1
+PLAYER_STAT|Jaden McDaniels|MIN|13|4|0|1|1|32.0|0|1|6.5
+PLAYER_STAT|Jonathan Kuminga|MIN|7|6|3|1|1|29.0|0|0|5.7
+PLAYER_STAT|Rudy Gobert|MIN|13|14|6|0|0|36.0|0|0|7.5
+PLAYER_STAT|Ayo Dosunmu|MIN|7|2|1|0|0|24.0|0|1|5.0
+PLAYER_STAT|LaMelo Ball|MIN|39|4|7|1|1|35.0|0|6|10.0
+PLAYER_STAT|Trey Lyles|MIN|7|5|1|0|0|22.0|0|1|6.0
+PLAYER_STAT|Johni Broome|MIN|0|1|0|0|0|2.0|0|0|4.8
+PLAYER_STAT|Jaylen Clark|MIN|4|0|1|0|1|17.0|0|0|5.7
+PLAYER_STAT|Bones Hyland|MIN|8|0|7|0|1|19.0|0|1|6.1
+PLAYER_STAT|Zyon Pullin|MIN|7|1|4|0|0|19.0|0|0|6.1
+PLAYER_STAT|Brandon Ingram|LAC|6|3|0|0|1|24.0|0|1|5.4
+PLAYER_STAT|Isaiah Jackson|LAC|0|3|0|1|2|8.0|0|0|5.6
+PLAYER_STAT|Brook Lopez|LAC|12|0|1|1|2|20.0|0|4|6.6
+PLAYER_STAT|Darius Garland|LAC|18|3|13|0|0|37.0|0|1|7.1
+PLAYER_STAT|Kobe Sanders|LAC|4|1|2|0|1|19.0|0|0|5.3
+PLAYER_STAT|Baba Miller|LAC|7|5|4|0|1|23.0|0|0|5.3
+PLAYER_STAT|Nick Martinelli|LAC|6|1|0|0|0|9.0|0|0|5.7
+PLAYER_STAT|Yanic Konan Niederhauser|LAC|10|6|0|1|0|20.0|0|1|6.0
+PLAYER_STAT|Max Strus|LAC|5|4|1|0|0|20.0|0|1|5.6
+PLAYER_STAT|Jalen Pickett|LAC|5|0|5|0|0|23.0|0|1|5.2
+PLAYER_STAT|Cam Christie|LAC|11|3|1|0|0|9.0|0|3|6.7
+PLAYER_STAT|Gradey Dick|LAC|2|11|3|0|0|19.0|0|0|5.6
+PLAYER_STAT|Keaton Wagler|LAC|7|5|2|0|0|31.0|0|0|4.1
+PLAYER_STAT|Giannis Antetokounmpo|MIA|24|9|4|1|0|29.0|0|1|7.6
+PLAYER_STAT|Bam Adebayo|MIA|24|8|0|1|1|36.0|0|0|8.3
+PLAYER_STAT|Klay Thompson|MIA|18|1|2|1|5|30.0|0|4|8.4
+PLAYER_STAT|Dru Smith|MIA|4|2|4|0|4|26.0|0|0|6.3
+PLAYER_STAT|Pelle Larsson|MIA|20|10|2|0|0|33.0|0|2|7.7
+PLAYER_STAT|Bobby Portis|MIA|8|4|1|0|1|19.0|0|2|6.1
+PLAYER_STAT|Simone Fontecchio|MIA|0|0|0|0|0|2.0|0|0|4.7
+PLAYER_STAT|Myron Gardner|MIA|2|2|0|0|0|5.0|0|0|5.4
+PLAYER_STAT|Nikola Jovic|MIA|10|2|4|0|0|22.0|0|2|6.2
+PLAYER_STAT|Nick Richards|MIA|0|0|0|0|0|1.0|0|0|5.0
+PLAYER_STAT|Tim Hardaway Jr.|MIA|4|2|1|0|1|16.0|0|0|5.1
+PLAYER_STAT|Tre Donaldson|MIA|0|0|0|0|0|2.0|0|0|5.0
+PLAYER_STAT|Ryan Conwell|MIA|3|1|4|1|1|15.0|0|1|5.6
 PLAYER_STAT|Dillon Brooks|PHX|6|0|2|0|2|8.0|0|0|6.4
 PLAYER_STAT|Miles Bridges|PHX|23|4|1|1|1|38.0|0|3|8.1
 PLAYER_STAT|Khaman Maluach|PHX|2|7|1|4|0|23.0|0|0|5.9
@@ -837,48 +768,17 @@ PLAYER_STAT|Dejounte Murray|PHX|18|5|5|0|2|31.0|0|0|6.9
 PLAYER_STAT|Oso Ighodaro|PHX|4|9|3|4|0|23.0|0|0|6.7
 PLAYER_STAT|Ryan Dunn|PHX|4|1|0|0|1|18.0|0|0|5.6
 PLAYER_STAT|Rasheer Fleming|PHX|1|5|0|0|0|13.0|0|0|5.2
-PLAYER_STAT|Duop Reath|PHX|0|0|0|0|0|2.0|0|0|4.8
 PLAYER_STAT|Jordan Goodwin|PHX|9|6|2|0|0|24.0|0|2|6.7
 PLAYER_STAT|Jamaree Bouyea|PHX|6|1|4|0|1|15.0|0|0|6.2
-PLAYER_STAT|Pat Spencer|PHX|0|1|0|0|0|2.0|0|0|4.9
-PLAYER_STAT|Duncan Robinson|DET|7|1|0|0|0|12.0|2|1|5.6
-PLAYER_STAT|John Collins|DET|2|3|0|3|0|13.0|5|0|5.5
-PLAYER_STAT|Jalen Duren|DET|11|6|3|1|0|17.0|0|2|6.6
-PLAYER_STAT|Ausar Thompson|DET|8|3|6|0|2|12.0|6|0|7.2
-PLAYER_STAT|Daniss Jenkins|DET|5|2|2|0|0|11.0|3|1|5.6
-PLAYER_STAT|Tolu Smith|DET|9|5|0|0|1|18.0|0|0|6.1
-PLAYER_STAT|Ronald Holland II|DET|6|1|1|1|1|7.0|5|0|6.3
-PLAYER_STAT|Kevin Huerter|DET|2|1|2|0|0|11.0|3|0|5.1
-PLAYER_STAT|Elijah Harkless|DET|0|0|0|0|0|2.0|0|0|5.0
-PLAYER_STAT|Chaz Lanier|DET|3|0|0|0|0|3.0|0|1|5.3
-PLAYER_STAT|Ebuka Okorie|DET|6|0|0|1|0|8.0|2|0|5.6
-PLAYER_STAT|Moritz Wagner|BKN|9|5|3|0|0|17.0|0|2|5.7
-PLAYER_STAT|Isaiah Joe|DET|6|0|2|0|0|9.0|2|2|6.0
-PLAYER_STAT|Pacome Dadiet|NYK|12|0|1|0|1|14.0|0|3|6.5
-PLAYER_STAT|Deandre Ayton|WAS|8|11|0|2|0|20.0|0|0|6.8
-PLAYER_STAT|Paul George|BOS|30|4|2|0|1|32.0|0|6|8.4
-PLAYER_STAT|Derrick White|BOS|16|5|7|1|0|36.0|0|3|7.0
-PLAYER_STAT|Luka Garza|BOS|6|3|0|1|1|20.0|0|2|6.2
-PLAYER_STAT|Payton Pritchard|BOS|12|2|4|0|1|31.0|0|2|6.4
-PLAYER_STAT|Yanic Konan Niederhauser|LAC|10|6|0|1|0|20.0|0|1|6.0
-PLAYER_STAT|Jalen Pickett|LAC|5|0|5|0|0|23.0|0|1|5.2
-PLAYER_STAT|Cam Christie|LAC|11|3|1|0|0|9.0|0|3|6.7
-PLAYER_STAT|Simone Fontecchio|MIA|0|0|0|0|0|2.0|0|0|4.7
-PLAYER_STAT|Myron Gardner|MIA|2|2|0|0|0|5.0|0|0|5.4
-PLAYER_STAT|Nick Richards|MIA|0|0|0|0|0|1.0|0|0|5.0
-PLAYER_STAT|Tim Hardaway Jr.|MIA|4|2|1|0|1|16.0|0|0|5.1
-PLAYER_STAT|Tre Donaldson|MIA|0|0|0|0|0|2.0|0|0|5.0
-PLAYER_STAT|Pete Nance|MIL|5|3|2|0|0|30.0|0|0|5.3
-PLAYER_STAT|Kel'el Ware|MIL|12|10|2|0|2|25.0|0|1|7.1
-PLAYER_STAT|Caris LeVert|MIL|5|3|1|1|2|21.0|0|0|5.7
-PLAYER_STAT|Tyler Herro|MIL|15|2|1|1|0|28.0|0|3|5.4
-PLAYER_STAT|Ryan Rollins|MIL|20|3|6|0|3|33.0|0|2|7.6
+PLAYER_STAT|Kyle Kuzma|MIL|7|4|4|0|1|26.0|0|1|5.4
 PLAYER_STAT|Ousmane Dieng|MIL|12|4|6|0|1|27.0|0|0|6.5
-PLAYER_STAT|Jericho Sims|MIL|6|8|0|0|2|20.0|0|0|6.4
-PLAYER_STAT|Gary Trent Jr.|MIL|9|1|1|0|1|19.0|0|1|5.6
-PLAYER_STAT|Cormac Ryan|MIL|0|0|0|0|0|1.0|0|0|5.0
-PLAYER_STAT|AJ Green|MIL|15|4|1|0|0|31.0|0|5|6.5
+PLAYER_STAT|Kel'el Ware|MIL|12|10|2|0|2|25.0|0|1|7.1
+PLAYER_STAT|Ryan Rollins|MIL|20|3|6|0|3|33.0|0|2|7.6
 PLAYER_STAT|Brayden Burries|MIL|18|5|1|0|0|33.0|0|3|6.6
+PLAYER_STAT|Pete Nance|MIL|5|3|2|0|0|30.0|0|0|5.3
+PLAYER_STAT|Gary Trent Jr.|MIL|9|1|1|0|1|19.0|0|1|5.6
+PLAYER_STAT|AJ Green|MIL|15|4|1|0|0|31.0|0|5|6.5
+PLAYER_STAT|Kasparas Jakucionis|MIL|1|4|1|0|0|14.0|0|0|4.5
 PLAYER_STAT|Kevin Durant|HOU|21|1|2|1|1|35.0|0|1|7.3
 PLAYER_STAT|Jabari Smith Jr.|HOU|6|4|1|0|0|12.0|0|0|6.0
 PLAYER_STAT|Alperen Sengun|HOU|26|10|7|1|2|36.0|0|2|9.5
@@ -887,55 +787,129 @@ PLAYER_STAT|Amen Thompson|HOU|4|8|1|0|0|31.0|0|1|4.8
 PLAYER_STAT|Jae'Sean Tate|HOU|0|5|1|0|0|6.0|0|0|4.9
 PLAYER_STAT|Tari Eason|HOU|13|3|2|2|2|28.0|0|3|6.6
 PLAYER_STAT|Isaiah Crawford|HOU|0|2|0|0|0|3.0|0|0|5.1
-PLAYER_STAT|Steven Adams|HOU|2|5|1|1|0|9.0|0|0|5.6
 PLAYER_STAT|Clint Capela|HOU|4|9|0|1|0|10.0|0|0|6.0
 PLAYER_STAT|Marcus Smart|HOU|4|6|2|1|1|21.0|0|0|5.2
-PLAYER_STAT|Bogdan Bogdanovic|HOU|0|0|0|0|0|6.0|0|0|4.9
 PLAYER_STAT|Reed Sheppard|HOU|6|2|3|0|2|20.0|0|2|5.8
-PLAYER_STAT|Bruce Thornton|HOU|10|0|0|1|0|9.0|0|1|6.3
+PLAYER_STAT|Kris Murray|MEM|7|7|6|0|1|28.0|0|1|6.9
+PLAYER_STAT|Cedric Coward|MEM|18|9|6|0|2|31.0|0|4|7.1
+PLAYER_STAT|Jaylen Wells|MEM|7|2|0|0|0|11.0|0|1|5.7
+PLAYER_STAT|Zach Edey|MEM|11|8|1|1|0|15.0|0|0|6.5
+PLAYER_STAT|Cam Spencer|MEM|14|3|7|1|3|34.0|0|3|6.7
+PLAYER_STAT|Jerami Grant|MEM|9|4|2|0|2|26.0|0|3|6.3
 PLAYER_STAT|Olivier-Maxence Prosper|MEM|0|1|1|0|0|12.0|0|0|4.6
-PLAYER_STAT|Kyle Kuzma|MIL|7|4|4|0|1|26.0|0|1|5.4
-PLAYER_STAT|Kasparas Jakucionis|MIL|1|4|1|0|0|14.0|0|0|4.5
-PLAYER_STAT|DeAndre Jordan|NOP|1|1|1|0|0|7.0|0|0|5.2
-PLAYER_STAT|Terance Mann|NOP|2|1|0|0|0|10.0|0|0|5.2
-PLAYER_STAT|Jordan Hawkins|CHI|4|0|1|0|1|10.0|0|0|5.6
-PLAYER_STAT|Tobias Harris|SAS|16|3|2|0|2|26.0|0|3|7.3
-PLAYER_STAT|Luke Kornet|SAS|6|5|3|0|0|22.0|0|0|6.4
+PLAYER_STAT|Taylor Hendricks|MEM|3|2|1|0|0|12.0|0|0|5.6
+PLAYER_STAT|Isaiah Stewart|MEM|12|5|0|3|0|21.0|0|0|7.0
+PLAYER_STAT|Scotty Pippen Jr.|MEM|0|3|2|1|0|17.0|0|0|4.0
+PLAYER_STAT|Jahmai Mashack|MEM|0|1|2|0|0|11.0|0|0|5.2
+PLAYER_STAT|Javon Small|MEM|10|4|1|0|1|14.0|0|2|6.5
 PLAYER_STAT|Jrue Holiday|POR|14|3|6|1|5|28.0|0|3|7.6
+PLAYER_STAT|Coby White|CHA|18|0|4|0|0|25.0|0|2|6.6
+PLAYER_STAT|Domantas Sabonis|SAC|9|9|2|0|1|22.0|0|0|6.8
+PLAYER_STAT|De'Andre Hunter|SAC|18|5|1|1|0|27.0|0|2|7.7
+PLAYER_STAT|Precious Achiuwa|SAC|7|2|3|2|1|24.0|0|1|5.9
+PLAYER_STAT|Zach LaVine|SAC|7|1|2|1|0|18.0|0|1|5.7
+PLAYER_STAT|Darius Acuff Jr.|SAC|17|1|6|1|1|29.0|0|2|6.2
+PLAYER_STAT|Leaky Black|SAC|2|1|0|0|1|15.0|0|0|5.3
+PLAYER_STAT|Maxime Raynaud|SAC|9|7|4|0|0|21.0|0|0|6.6
+PLAYER_STAT|Gabe Vincent|SAC|8|1|1|0|0|15.0|0|1|5.5
+PLAYER_STAT|Malik Monk|SAC|12|1|4|0|0|19.0|0|1|6.2
+PLAYER_STAT|Emanuel Sharp|SAC|3|2|1|0|2|26.0|0|0|4.6
+PLAYER_STAT|Michael Porter Jr.|NOP|11|10|4|0|1|31.0|0|2|5.3
+PLAYER_STAT|Zion Williamson|NOP|8|3|0|1|3|29.0|0|0|5.9
+PLAYER_STAT|Yves Missi|NOP|7|6|0|2|1|23.0|0|0|6.2
+PLAYER_STAT|Jalen Green|NOP|16|4|5|1|1|34.0|0|2|6.9
+PLAYER_STAT|Jeremiah Fears|NOP|16|3|5|1|6|36.0|0|0|7.6
+PLAYER_STAT|Herbert Jones|NOP|3|1|2|1|0|12.0|0|1|5.1
+PLAYER_STAT|Saddiq Bey|NOP|13|4|1|0|1|26.0|0|3|6.6
+PLAYER_STAT|Trendon Watford|NOP|12|3|0|0|0|20.0|0|2|6.6
+PLAYER_STAT|DeAndre Jordan|NOP|1|1|1|0|0|7.0|0|0|5.2
+PLAYER_STAT|Derik Queen|NOP|2|4|3|1|2|16.0|0|0|5.7
+PLAYER_STAT|Terance Mann|NOP|2|1|0|0|0|10.0|0|0|5.2
+PLAYER_STAT|Isaac Okoro|CHI|3|3|1|0|0|25.0|0|1|5.1
+PLAYER_STAT|Matas Buzelis|CHI|14|8|4|0|1|31.0|0|2|6.7
+PLAYER_STAT|Nic Claxton|CHI|17|9|3|2|1|32.0|0|0|7.8
+PLAYER_STAT|Norman Powell|CHI|40|2|3|0|2|36.0|0|3|9.6
+PLAYER_STAT|Josh Giddey|CHI|14|10|14|1|1|35.0|0|2|8.3
+PLAYER_STAT|Zach Collins|CHI|2|2|0|0|0|5.0|0|0|5.2
+PLAYER_STAT|Patrick Williams|CHI|9|4|0|0|2|18.0|0|3|6.5
+PLAYER_STAT|Leonard Miller|CHI|2|2|1|0|1|9.0|0|0|5.4
+PLAYER_STAT|Buddy Hield|CHI|0|2|2|0|0|13.0|0|0|4.5
+PLAYER_STAT|Tre Jones|CHI|12|5|4|0|0|20.0|0|1|6.2
+PLAYER_STAT|Jordan Hawkins|CHI|4|0|1|0|1|10.0|0|0|5.6
+PLAYER_STAT|Dailyn Swain|CHI|3|0|1|0|1|8.0|0|0|5.5
 PLAYER_STAT|Jarred Vanderbilt|LAL|2|4|1|0|1|11.0|0|0|5.8
 PLAYER_STAT|Cameron Carr|LAL|3|2|0|0|0|8.0|0|1|5.0
+PLAYER_STAT|Rui Hachimura|DEN|23|4|2|0|0|22.0|0|4|7.8
+PLAYER_STAT|Derrick Jones Jr.|DEN|9|11|0|3|2|18.0|0|1|7.3
+PLAYER_STAT|Kris Dunn|DEN|4|3|7|2|6|20.0|0|1|7.5
+PLAYER_STAT|Wendell Carter Jr.|ORL|15|7|2|2|0|26.0|0|0|7.5
 PLAYER_STAT|Jalen Wilson|ATL|3|1|0|0|0|6.0|0|1|5.4
 PLAYER_STAT|RayJ Dennis|ATL|2|0|0|0|0|11.0|0|0|4.4
-PLAYER_STAT|Isaiah Hartenstein|OKC|5|7|1|0|0|15.0|3|0|5.5
-PLAYER_STAT|Luke Kennard|PHX|12|2|2|0|1|18.0|0|2|6.7
-PLAYER_STAT|Jamison Battle|TOR|11|2|0|0|1|16.0|4|3|6.4
+PLAYER_STAT|Jalen Smith|CHI|13|5|0|1|0|28.0|0|1|6.6
+PLAYER_STAT|Julian Champagnie|SAS|8|7|4|0|0|35.0|0|2|5.9
+PLAYER_STAT|Victor Wembanyama|SAS|27|12|1|4|0|35.0|0|0|8.7
+PLAYER_STAT|Devin Vassell|SAS|21|6|5|0|2|31.0|0|3|8.5
+PLAYER_STAT|Stephon Castle|SAS|25|3|6|0|1|31.0|0|4|7.6
+PLAYER_STAT|Dylan Harper|SAS|30|5|7|0|1|32.0|0|2|8.9
+PLAYER_STAT|Tobias Harris|SAS|16|3|2|0|2|26.0|0|3|7.3
+PLAYER_STAT|Carter Bryant|SAS|19|8|1|0|5|27.0|0|4|8.7
+PLAYER_STAT|Luke Kornet|SAS|6|5|3|0|0|22.0|0|0|6.4
+PLAYER_STAT|Tarris Reed Jr.|SAS|6|9|2|2|2|21.0|0|0|6.7
+PLAYER_STAT|Jordan McLaughlin|SAS|4|1|1|1|0|14.0|0|1|5.1
+PLAYER_STAT|Ja'Kobi Gillespie|SAS|2|1|1|0|0|15.0|0|0|5.2
+PLAYER_STAT|Bogdan Bogdanovic|HOU|0|0|0|0|0|6.0|0|0|4.9
+PLAYER_STAT|Jamison Battle|TOR|11|3|0|0|1|24.0|4|3|6.4
+PLAYER_STAT|Nate Bittle|TOR|2|3|0|1|0|4.0|3|0|5.4
+PLAYER_STAT|Anthony Davis|WAS|15|16|1|3|0|33.0|11|1|8.3
 PLAYER_STAT|Tre Mann|WAS|3|0|0|0|0|3.0|0|1|5.4
-PLAYER_STAT|Paul Reed|DET|2|4|0|1|1|8.0|4|0|5.1
-PLAYER_STAT|Javonte Green|DET|3|0|0|1|0|3.0|2|1|5.3
+PLAYER_STAT|Egor Demin|BKN|19|2|2|2|1|30.0|0|3|6.6
+PLAYER_STAT|Josh Dix|OKC|0|5|2|0|1|16.0|3|0|5.3
+PLAYER_STAT|Dorian Finney-Smith|ATL|2|1|0|0|1|4.0|0|0|5.4
+PLAYER_STAT|Luke Kennard|PHX|12|2|2|0|1|18.0|0|2|6.7
+PLAYER_STAT|Harrison Barnes|SAS|0|0|0|0|0|6.0|0|0|4.7
+PLAYER_STAT|David Jones Garcia|SAS|2|4|3|1|0|10.0|0|0|5.8
+PLAYER_STAT|Bryce McGowens|NOP|2|3|1|0|2|14.0|0|0|5.1
+PLAYER_STAT|Cormac Ryan|MIL|0|0|0|0|0|1.0|0|0|5.0
+PLAYER_STAT|Dylan Cardwell|SAC|10|9|0|1|0|15.0|0|0|6.6
+PLAYER_STAT|Daeqwon Plowden|SAC|1|2|1|0|0|10.0|0|0|4.5
+PLAYER_STAT|Davion Mitchell|MIA|14|3|9|0|0|33.0|0|1|7.1
+PLAYER_STAT|Paul Reed|DET|12|8|2|1|2|21.0|7|0|7.1
+PLAYER_STAT|Javonte Green|DET|6|0|1|0|0|9.0|2|2|5.5
+PLAYER_STAT|Baylor Scheierman|BOS|2|9|1|0|0|18.0|0|0|5.6
+PLAYER_STAT|Jabari Walker|PHI|1|1|0|0|0|6.0|0|0|4.9
+PLAYER_STAT|Larry Nance Jr.|IND|7|1|0|0|1|5.0|0|1|6.2
 PLAYER_STAT|Blake Wesley|IND|3|3|6|0|2|19.0|0|1|6.2
 PLAYER_STAT|Johnny Furphy|IND|4|2|1|0|1|10.0|0|0|5.2
+PLAYER_STAT|Jaden Akins|NYK|0|0|0|0|0|6.0|0|0|4.7
+PLAYER_STAT|Norchad Omier|CLE|0|2|0|0|0|3.0|0|0|5.0
 PLAYER_STAT|Micah Potter|POR|4|2|0|0|0|6.0|0|0|5.7
 PLAYER_STAT|Branden Carlson|POR|4|2|1|0|0|11.0|0|0|5.8
 PLAYER_STAT|Yang Hansen|POR|4|2|2|0|0|6.0|0|0|5.7
 PLAYER_STAT|Joshua Jefferson|BKN|6|9|1|1|1|26.0|0|1|6.2
 PLAYER_STAT|Tyler Bilodeau|BKN|19|6|4|2|1|32.0|0|4|9.0
-PLAYER_STAT|Jabari Walker|PHI|1|1|0|0|0|6.0|0|0|4.9
-PLAYER_STAT|Dorian Finney-Smith|ATL|2|1|0|0|1|4.0|0|0|5.4
-PLAYER_STAT|Jaden Akins|NYK|0|0|0|0|0|6.0|0|0|4.7
+PLAYER_STAT|Noa Essengue|CHI|9|5|0|1|1|14.0|0|1|6.3
+PLAYER_STAT|Andrew Wiggins|MIA|5|1|3|0|0|18.0|0|1|5.7
 PLAYER_STAT|Cameron Boozer|MEM|11|6|2|1|0|20.0|0|0|6.3
-PLAYER_STAT|Nate Ament|MIL|4|1|4|0|0|19.0|0|0|5.7
-PLAYER_STAT|Bogoljub Markovic|MIL|0|1|0|0|0|1.0|0|0|5.1
-PLAYER_STAT|Kam Jones|MIL|2|0|1|0|0|1.0|0|0|5.4
-PLAYER_STAT|Bones Hyland|MIN|8|0|7|0|1|19.0|0|1|6.1
+PLAYER_STAT|Terrence Shannon Jr.|MIN|16|1|2|0|0|24.0|0|1|6.5
+PLAYER_STAT|Jamal Cain|ORL|5|5|0|0|0|6.0|0|1|6.1
+PLAYER_STAT|Colin Castleton|ORL|2|3|1|1|0|17.0|0|0|5.4
+PLAYER_STAT|Alex Morales|ORL|5|0|1|0|0|6.0|0|0|5.6
+PLAYER_STAT|Jase Richardson|ORL|3|0|3|0|2|12.0|0|1|5.7
 PLAYER_STAT|Alpha Diallo|DEN|3|2|0|0|0|9.0|0|1|5.2
 PLAYER_STAT|Spencer Jones|DEN|6|0|0|0|0|9.0|0|2|5.6
 PLAYER_STAT|Tyus Jones|DEN|0|2|1|0|0|5.0|0|0|5.1
 PLAYER_STAT|Aaron Gordon|LAC|13|7|1|1|0|23.0|0|0|6.0
-PLAYER_STAT|Terrence Shannon Jr.|MIN|16|1|2|0|0|24.0|0|1|6.5
+PLAYER_STAT|Nate Ament|MIL|4|1|4|0|0|19.0|0|0|5.7
+PLAYER_STAT|Bogoljub Markovic|MIL|0|1|0|0|0|1.0|0|0|5.1
+PLAYER_STAT|Jericho Sims|MIL|6|8|0|0|2|20.0|0|0|6.4
+PLAYER_STAT|Kam Jones|MIL|2|0|1|0|0|1.0|0|0|5.4
+PLAYER_STAT|Malevy Leons|GSW|2|3|0|2|0|14.0|4|0|5.6
+PLAYER_STAT|Graham Ike|GSW|4|2|4|0|2|18.0|5|0|6.2
+PLAYER_STAT|LJ Cryer|GSW|5|2|1|0|0|15.0|3|1|5.3
+INJURY|CJ McCollum|ATL|Injured|The Hawks announced Tuesday that McCollum (عضلة الساق) has progressed to basketball activities and will be re-evaluated in approximately 10-to-14 days.|26 ديسمبر 2026|15 ديسمبر 2026
+INJURY|Mouhamed Gueye|ATL|Injured|Atlanta recalled Gueye (القدم) from the G League's College Park Skyhawks on Tuesday.|7 يناير 2027|16 ديسمبر 2026
 INJURY|Asa Newell|ATL|Injured|Newell underwent عملية جراحية Tuesday for a plantar plate tear in his left great toe, and he will be re-evaluated in approximately four months, Brad Rowland of the Locked On Podcast Network reports.|17 مارس 2027|18 نوفمبر 2026
 INJURY|Aaron Wiggins|ATL|Injured|Wiggins has been diagnosed with left Achilles tendinitis and will be re-evaluated in 10-14 days, Brad Rowland of the Locked On Podcast Network reports.|10 يناير 2027|20 ديسمبر 2026
-INJURY|CJ McCollum|ATL|Injured|The Hawks announced Tuesday that McCollum (عضلة الساق) has progressed to basketball activities and will be re-evaluated in approximately 10-to-14 days.|26 ديسمبر 2026|15 ديسمبر 2026
-INJURY|Jalen Johnson|ATL|Injured|Johnson will be re-evaluated in approximately 10-14 days due to a sprained left الكاحل, Kevin Chouinard of the Hawks' official site reports.|26 ديسمبر 2026|15 ديسمبر 2026
 INJURY|Moussa Diabate|CHA|Injured|Diabate (concussion) is خارج التشكيلة لمباراة Wednesday's game against the Magic.|26 ديسمبر 2026|23 ديسمبر 2026
 INJURY|Kon Knueppel|CHA|Injured|Knueppel (العضلة الخلفية) is listed as خارج التشكيلة لمباراة Monday's game against the 76ers.|29 ديسمبر 2026|21 ديسمبر 2026
 INJURY|Noa Essengue|CHI|Doubtful|Essengue (الورك) is مشكوك في مشاركته for Wednesday's game against Miami.|23 ديسمبر 2026|22 ديسمبر 2026
@@ -945,9 +919,7 @@ INJURY|Peyton Watson|CLE|Doubtful|Watson (الظهر) is listed as مشكوك ف
 INJURY|Jaylon Tyson|CLE|Doubtful|Tyson (الكاحل management) is مشكوك في مشاركته for Wednesday's game against the Wizards.|23 ديسمبر 2026|23 ديسمبر 2026
 INJURY|Nae'Qwan Tomlin|CLE|Injured|Tomlin (الظهر) has been ruled خارج التشكيلة لمباراة Tuesday's game against the Spurs.|6 يناير 2027|15 ديسمبر 2026
 INJURY|Tarik Biberovic|DAL|Injured|Biberovic (heel) is listed as خارج التشكيلة لمباراة Tuesday's game against the Warriors.|23 ديسمبر 2026|22 ديسمبر 2026
-INJURY|Naji Marshall|DAL|Doubtful|Marshall (الكتف) is listed as مشكوك في مشاركته for Tuesday's game against the Warriors, Mike Curtis of The Dallas Morning News reports.|22 ديسمبر 2026|22 ديسمبر 2026
 INJURY|Jett Howard|DAL|Injured|Howard (الركبة) will remain on the inactive list for Tuesday's game against the Warriors.|23 ديسمبر 2026|22 ديسمبر 2026
-INJURY|Sergio de Larrea|DAL|Injured|De Larrea (الركبة) is probable for Tuesday's game against the Warriors.|22 ديسمبر 2026|22 ديسمبر 2026
 INJURY|Kyrie Irving|DAL|Injured|Head coach Dusty May said Monday that Irving (الركبة) won't play in either leg of Dallas' upcoming الظهر-to-الظهر set Tuesday and Wednesday, Christian Clark of The Athletic reports.|26 ديسمبر 2026|21 ديسمبر 2026
 INJURY|Dereck Lively II|DAL|Injured|Lively (القدم) has been cleared for full-contact practices and scrimmages.|26 ديسمبر 2026|21 ديسمبر 2026
 INJURY|P.J. Washington|DAL|Injured|Washington (finger) will miss at least one week, Mike Curtis of The Dallas Morning News reports.|26 ديسمبر 2026|17 ديسمبر 2026
@@ -955,10 +927,10 @@ INJURY|Trevon Brazile|DEN|Injured|Brazile (thumb) will remain on the inactive li
 INJURY|Jalen Duren|DET|Injured|Duren (العضلة الخلفية) has been ruled خارج التشكيلة لمباراة Tuesday's game against the Thunder.|23 ديسمبر 2026|22 ديسمبر 2026
 INJURY|Cade Cunningham|DET|Injured|Cunningham (الركبة) will miss at least two more weeks, per Shams Charania of ESPN.|27 ديسمبر 2026|10 ديسمبر 2026
 INJURY|Taurean Prince|DET|Injured|Prince underwent arthroscopic right الركبة عملية جراحية Nov. 18 and will be re-evaluated in four weeks, Eric Vincent of ClutchPoints.com reports.|27 ديسمبر 2026|24 نوفمبر 2026
+INJURY|De'Anthony Melton|GSW|Injured|Melton (الركبة) has been ruled خارج التشكيلة لمباراة Tuesday's game against the Mavericks.|23 ديسمبر 2026|23 ديسمبر 2026
 INJURY|Al Horford|GSW|Injured|Horford (الظهر) is خارج التشكيلة لمباراة Tuesday's game against the Mavericks.|23 ديسمبر 2026|22 ديسمبر 2026
 INJURY|Draymond Green|GSW|Injured|Green (left abdominal إصابة management) is خارج التشكيلة لمباراة Tuesday's game against the Mavericks.|23 ديسمبر 2026|22 ديسمبر 2026
 INJURY|Stephen Curry|GSW|Injured|Curry (elbow) is خارج التشكيلة لمباراة Tuesday's game against the Mavericks, per Brett Siegel of ClutchPoints.com.|23 ديسمبر 2026|22 ديسمبر 2026
-INJURY|De'Anthony Melton|GSW|Injured|Melton (الركبة) is مشكوك في مشاركته for Tuesday's game against the Mavericks, Anthony Slater of ESPN.com reports.|22 ديسمبر 2026|22 ديسمبر 2026
 INJURY|Moses Moody|GSW|Injured|Moody (الركبة) participated in parts of Wednesday's practice and will continue to increase his on-court workload during practice in the coming weeks.|15 يناير 2027|11 ديسمبر 2026
 INJURY|Jimmy Butler III|GSW|Injured|Butler (الركبة) has been gradually increasing the intensity of his on-court workouts and could be cleared for certain periods of team practice within the next few weeks.|15 يناير 2027|11 ديسمبر 2026
 INJURY|Kristaps Porzingis|GSW|Injured|Porzingis announced on his social media that he's stepping away from basketball.|2 يناير 2027|7 نوفمبر 2026
@@ -987,13 +959,13 @@ INJURY|GG Jackson|MEM|Injured|Jackson underwent a procedure Wednesday to repair 
 INJURY|Richie Saunders|MEM|Injured|Saunders signed a two-way contract with the Grizzlies on Saturday, Shams Charania of ESPN reports.|18 يناير 2027|7 نوفمبر 2026
 INJURY|Tyler Herro|MIL|Injured|Herro (الظهر) is listed as مشكوك في مشاركته for Wednesday's game against the Timberwolves.|23 ديسمبر 2026|23 ديسمبر 2026
 INJURY|Caris LeVert|MIL|Injured|LeVert (الركبة) has been ruled خارج التشكيلة لمباراة Wednesday's game against Minnesota.|27 ديسمبر 2026|23 ديسمبر 2026
+INJURY|Jaime Jaquez Jr.|MIL|Injured|Jaquez (الكاحل) is خارج التشكيلة لمباراة Wednesday's game against Minnesota.|27 ديسمبر 2026|23 ديسمبر 2026
+INJURY|Nate Ament|MIL|Doubtful|Ament is مشكوك في مشاركته for Wednesday's game against the Timberwolves due to a lumbar spine spasm.|23 ديسمبر 2026|23 ديسمبر 2026
+INJURY|Jalen Johnson|ATL|Injured|Johnson will be re-evaluated in approximately 10-14 days due to a sprained left الكاحل, Kevin Chouinard of the Hawks' official site reports.|26 ديسمبر 2026|15 ديسمبر 2026
 INJURY|Henri Veesaar|ATL|Injured|Veesaar was diagnosed with a torn right ACL and is expected to miss the 2026-27 season, the Hawks announced Monday.|1 يوليو 2027|21 سبتمبر 2026
-INJURY|Mouhamed Gueye|ATL|Injured|Atlanta recalled Gueye (القدم) from the G League's College Park Skyhawks on Tuesday.|7 يناير 2027|16 ديسمبر 2026
 INJURY|Neemias Queta|BOS|Doubtful|Queta (right الركبة contusion) is listed as probable for Wednesday's game against Portland, per Taylor Snow of the Celtics' official site.|23 ديسمبر 2026|23 ديسمبر 2026
 INJURY|Day'Ron Sharpe|BKN|Doubtful|Sharpe (الورك) is listed as مشكوك في مشاركته for Wednesday's game against the Spurs.|23 ديسمبر 2026|23 ديسمبر 2026
 INJURY|Nolan Traore|BKN|Injured|Traore will be re-evaluated in approximately 8-10 weeks due to a right العضلة الخلفية strain, Michael Scotto of HoopsHype.com reports.|27 يناير 2027|23 نوفمبر 2026
-INJURY|Jaime Jaquez Jr.|MIL|Injured|Jaquez (الكاحل) is خارج التشكيلة لمباراة Wednesday's game against Minnesota.|27 ديسمبر 2026|23 ديسمبر 2026
-INJURY|Nate Ament|MIL|Doubtful|Ament is مشكوك في مشاركته for Wednesday's game against the Timberwolves due to a lumbar spine spasm.|23 ديسمبر 2026|23 ديسمبر 2026
 INJURY|Myles Turner|MIL|Injured|The Bucks announced Monday that Turner sustained a sprained right MCL sprain according to Marc J. Spears of ESPN.com during Saturday's 119-111 win over Oklahoma City. An MRI confirmed the إصابة, and Turner will undergo treatment before being re-evaluated in six weeks.|12 يناير 2027|30 نوفمبر 2026
 INJURY|Terrence Shannon Jr.|MIN|Doubtful|Shannon (المعصم) is listed as مشكوك في مشاركته for Wednesday's game against the Bucks.|23 ديسمبر 2026|23 ديسمبر 2026
 INJURY|Bones Hyland|MIN|Doubtful|Hyland (الكاحل) is مشكوك في مشاركته for Wednesday's game in Milwaukee.|23 ديسمبر 2026|23 ديسمبر 2026
@@ -1051,19 +1023,9 @@ INJURY|Darryn Peterson|UTA|Injured|Peterson is expected to miss one to two weeks
 INJURY|Tristan Vukcevic|WAS|Injured|Vukcevic (الورك) has been ruled خارج التشكيلة لمباراة Thursday's game at Miami.|26 ديسمبر 2026|2 ديسمبر 2026
 INJURY|Justin Champagnie|WAS|Injured|Champagnie (القدم) is expected to miss several months, per Josh Robbins of The Athletic.|25 فبراير 2027|28 أكتوبر 2026
 INJURY|Jamir Watkins|WAS|Injured|The Wizards announced Thursday that Watkins has undergone عملية جراحية for a torn ACL.|2 أبريل 2027|30 يوليو 2026
-MATCH|espn_401910159|الجولة 29|Dec 22, 2026|Final|CHA|PHI|Finished|107 - 96|Final
-MATCH|espn_401910160|الجولة 29|Dec 22, 2026|Final|CLE|NYK|Finished|107 - 100|Final
-MATCH|espn_401910161|الجولة 29|Dec 22, 2026|Final|ORL|SAC|Finished|136 - 103|Final
-MATCH|espn_401910162|الجولة 29|Dec 22, 2026|Final|BKN|POR|Finished|112 - 95|Final
-MATCH|espn_401910163|الجولة 29|Dec 22, 2026|Final|MIA|CHI|Finished|128 - 122|Final
-MATCH|espn_401910164|الجولة 29|Dec 22, 2026|Final|MIN|PHX|Finished|113 - 119|Final
-MATCH|espn_401910165|الجولة 29|Dec 22, 2026|Final|NOP|MEM|Finished|90 - 102|Final
-MATCH|espn_401910166|الجولة 29|Dec 22, 2026|Final|SAS|MIL|Finished|118 - 103|Final
-MATCH|espn_401910167|الجولة 29|Dec 22, 2026|Final|LAL|IND|Finished|109 - 108|Final
-MATCH|espn_401910168|الجولة 29|Dec 22, 2026|Final|LAC|DEN|Finished|88 - 126|Final
-MATCH|espn_401910169|الجولة 30|Dec 23, 2026|0.0 - 3rd|WAS|TOR|LIVE|78 - 83|0.0 - 3rd
-MATCH|espn_401910170|الجولة 30|Dec 23, 2026|4:49 - 2nd|OKC|DET|LIVE|45 - 50|4:49 - 2nd
-MATCH|espn_401910171|الجولة 30|Dec 23, 2026|6:30 AM KSA|GSW|DAL|Upcoming|vs|12/22 - 10:30 PM EST
+MATCH|espn_401910169|الجولة 30|Dec 23, 2026|Final|WAS|TOR|Finished|109 - 102|Final
+MATCH|espn_401910170|الجولة 30|Dec 23, 2026|Final|OKC|DET|Finished|117 - 127|Final
+MATCH|espn_401910171|الجولة 30|Dec 23, 2026|Final|GSW|DAL|Finished|118 - 128|Final
 MATCH|espn_401910172|الجولة 30|Dec 24, 2026|3:00 AM KSA|ATL|DET|Upcoming|vs|12/23 - 7:00 PM EST
 MATCH|espn_401910173|الجولة 30|Dec 24, 2026|3:00 AM KSA|ORL|CHA|Upcoming|vs|12/23 - 7:00 PM EST
 MATCH|espn_401910174|الجولة 30|Dec 24, 2026|3:00 AM KSA|WAS|CLE|Upcoming|vs|12/23 - 7:00 PM EST
@@ -1092,27 +1054,27 @@ MATCH|espn_401910191|الجولة 31|Dec 27, 2026|3:00 AM KSA|ORL|TOR|Upcoming|v
 MATCH|espn_401910192|الجولة 31|Dec 27, 2026|4:00 AM KSA|CHI|DET|Upcoming|vs|12/26 - 8:00 PM EST
 MATCH|espn_401910193|الجولة 31|Dec 27, 2026|4:00 AM KSA|DAL|PHX|Upcoming|vs|12/26 - 8:00 PM EST
 MATCH|espn_401910194|الجولة 31|Dec 27, 2026|6:30 AM KSA|LAC|MEM|Upcoming|vs|12/26 - 10:30 PM EST
-NEWS|Tue, 22 Dec 2026 23:50|CBS Sports NBA|Pistons vs. Thunder picks, odds, best bets, prediction, start time: 2026 NBA betting preview for Dec. 22|Here's everything bettors need to know for Thunder vs. Pistons on Tuesday
-NEWS|23 ديسمبر 2026 • 1:52 AM KSA|ESPN NBA|Diana Taurasi, Derrick Rose among 1st-time Hall of Fame candidates|Former No. 1 overall picks and league MVPs Diana Taurasi and Derrick Rose headline the list of first-time candidates for the Basketball Hall of Fame.
-NEWS|23 ديسمبر 2026 • 4:41 AM KSA|ESPN NBA|Warriors to sit Stephen Curry, Draymond Green, Al Horford vs. Mavericks|The Warriors will rest veterans Stephen Curry, Draymond Green and Al Horford against the Mavericks on Tuesday night on the front side of الظهر-to-الظهر games.
-NEWS|23 ديسمبر 2026 • 1:39 AM KSA|ESPN NBA|NBA buzz: Latest on trades, news, roster moves and intel for the 2026-27 season|We have the latest NBA trade news, rumblings and analysis from ESPN's insiders, with daily updates until the Feb. 11 deadline.
-NEWS|23 ديسمبر 2026 • 3:26 AM KSA|ESPN NBA|NBA owners unanimously approve Las Vegas expansion team|The NBA board of governors voted unanimously to award an expansion team in Las Vegas to Walmart heiress Nancy Walton Laurie and her husband, Bill Laurie, for what sources said is $10.5 billion.
-NEWS|23 ديسمبر 2026 • 3:30 AM KSA|ESPN NBA|Bucks fire GM Jon Horst in wake of suspension over Gary Trent Jr. deal|The Milwaukee Bucks fired general manager Jon Horst on Tuesday in the wake of his suspension by the NBA for a deal that intended to circumvent the salary cap.
-NEWS|23 ديسمبر 2026 • 12:57 AM KSA|ESPN NBA|Windy: Bucks facing brutal future after cap circumvention punishment|تغطية رياضية عاجلة من شبكة ESPN لأحدث مجريات فرق ولاعبي دوري NBA اليوم.
-NEWS|23 ديسمبر 2026 • 12:19 AM KSA|ESPN NBA|Where to watch 2026 NBA 'Dunk the Halls' Christmas game|Here's what to know about the animated showdown between the Knicks and Spurs.
-NEWS|23 ديسمبر 2026 • 1:37 AM KSA|ESPN NBA|FAQ: Everything we know about Vegas and Seattle expansion, plus NBA's next steps|The NBA is nearing official expansion into Las Vegas and Seattle. Here's what that means for the league and cities involved.
-NEWS|22 ديسمبر 2026 • 11:23 PM KSA|ESPN NBA|Brian Windhorst: Derrick Rose will have a lot of traction in HOF discussions|تغطية رياضية عاجلة من شبكة ESPN لأحدث مجريات فرق ولاعبي دوري NBA اليوم.
-NEWS|23 ديسمبر 2026 • 12:35 AM KSA|ESPN NBA|A declaration of war on this new burgeoning Future's League' - Windy on Nike/KD split 😳|Shams Charania, Brian Windhorst, Tim MacMahon, Chiney Ogwumike and Vince Goodwill join Vanessa Richardson on NBA Today to discuss some of the biggest storylines around the association:
-NEWS|23 ديسمبر 2026 • 2:14 AM KSA|ESPN NBA|76ers, already without Joel Embiid, rule LeBron James out Wednesday vs. Rockets|The 76ers, who were already going to be without Joel Embiid, have now ruled LeBron James خارج التشكيلة لمباراة Wednesday night's game against the Rockets.
-NEWS|23 ديسمبر 2026 • 2:26 AM KSA|ESPN NBA|Dunk the Halls with the Spurs and Knicks on Christmas Day|تغطية رياضية عاجلة من شبكة ESPN لأحدث مجريات فرق ولاعبي دوري NBA اليوم.
+NEWS|23 ديسمبر 2026 • 6:53 AM KSA|ESPN NBA|Detroit Pistons vs. Oklahoma City Thunder: Game Highlights|تغطية رياضية عاجلة من شبكة ESPN لأحدث مجريات فرق ولاعبي دوري NBA اليوم.
+NEWS|23 ديسمبر 2026 • 7:18 AM KSA|ESPN NBA|Pistons beat the Thunder 127-117 in a matchup of short-handed teams|— Duncan Robinson scored 22 points, Daniss Jenkins had 21 and the Detroit Pistons beat the Oklahoma City Thunder 127-117 on Tuesday night in a matchup of short-handed teams.
+NEWS|23 ديسمبر 2026 • 10:40 AM KSA|ESPN NBA|New Orleans hosts Oklahoma City on 8-game home slide|Oklahoma City Thunder (15-14, ninth in the Western Conference) vs. New Orleans Pelicans (8-23, 12th in the Western Conference)
+NEWS|23 ديسمبر 2026 • 10:40 AM KSA|ESPN NBA|Memphis hosts Toronto after Quickley's 40-point game|Toronto Raptors (12-17, ninth in the Eastern Conference) vs. Memphis Grizzlies (20-11, fifth in the Western Conference)
 NEWS|Wed, 23 Dec 2026 00:07|CBS Sports NBA|Bucks fire GM Jon Horst just days after Gary Trent Jr. salary cap circumvention punishment|As part of the NBA's punishment, Horst was suspended through Aug. 31 for 'proposing, negotiating, and entering into the prohibited agreement on behalf of the Bucks'
-NEWS|Tue, 22 Dec 2026 23:38|CBS Sports NBA|Use BetMGM bonus code CBSSPORTS to get $1,500 bonus bets for Arizona State-Washington, Thunder-Pistons|Use the latest MGM promo code CBSSPORTS to get $1,500 in bonus bets if your first bet loses for college football, NBA, NFL betting on Tuesday
+NEWS|23 ديسمبر 2026 • 9:57 AM KSA|ESPN NBA|Cooper Flagg has 29 points to lead Mavericks past Warriors without Curry|— Cooper Flagg had 29 points, seven rebounds and seven assists a day after celebrating his 20th birthday, Zaccharie Risacher scored 20, and the Dallas Mavericks beat the undermanned Golden State Warriors missing Stephen Curry 128-118 on Tuesday night.
+NEWS|23 ديسمبر 2026 • 6:13 AM KSA|ESPN NBA|Dybantsa and George each score 23 points as the Wizards beat the Raptors 109-102|— AJ Dybantsa and Kyshawn George each scored 23 points, and the Washington Wizards beat the Toronto Raptors 109-102 on Tuesday night.
+NEWS|23 ديسمبر 2026 • 6:06 AM KSA|ESPN NBA|Toronto Raptors vs. Washington Wizards: Game Highlights|تغطية رياضية عاجلة من شبكة ESPN لأحدث مجريات فرق ولاعبي دوري NBA اليوم.
+NEWS|23 ديسمبر 2026 • 10:40 AM KSA|ESPN NBA|Daniels, Hawks to host Thompson and the Pistons|Detroit Pistons (17-12, fifth in the Eastern Conference) vs. Atlanta Hawks (17-11, fourth in the Eastern Conference)
+NEWS|Tue, 22 Dec 2026 23:50|CBS Sports NBA|Pistons vs. Thunder picks, odds, best bets, prediction, start time: 2026 NBA betting preview for Dec. 22|Here's everything bettors need to know for Thunder vs. Pistons on Tuesday
+NEWS|23 ديسمبر 2026 • 10:43 AM KSA|ESPN NBA|Los Angeles faces Golden State, aims to break home losing streak|Golden State Warriors (15-14, 10th in the Western Conference) vs. Los Angeles Clippers (5-23, 14th in the Western Conference)
+NEWS|23 ديسمبر 2026 • 10:40 AM KSA|ESPN NBA|Cleveland takes on Washington for conference matchup|Cleveland Cavaliers (13-17, eighth in the Eastern Conference) vs. Washington Wizards (11-19, 13th in the Eastern Conference)
+NEWS|23 ديسمبر 2026 • 9:04 AM KSA|ESPN NBA|Dallas Mavericks vs. Golden State Warriors: Game Highlights|تغطية رياضية عاجلة من شبكة ESPN لأحدث مجريات فرق ولاعبي دوري NBA اليوم.
+NEWS|23 ديسمبر 2026 • 10:43 AM KSA|ESPN NBA|Flagg, Mavericks take on the Kings|Dallas Mavericks (17-11, sixth in the Western Conference) vs. Sacramento Kings (4-24, 15th in the Western Conference)
 NEWS|Tue, 22 Dec 2026 23:34|CBS Sports NBA|Use FanDuel promo code to get $150 bonus bets for Washington-Arizona State, Pistons-Thunder, NBA, bowl games|Sign up with the latest FanDuel promo code and wager on Tuesday's top games to get your bonus bets
 NEWS|Tue, 22 Dec 2026 23:01|CBS Sports NBA|Best Kalshi promo code CBSSPORTS55: Claim $55 bonus for Washington-Arizona State, Pistons-Thunder on Tuesday|New Kalshi users can get a $55 bonus after making $25+ in trades on Tuesday's top games
 NEWS|Tue, 22 Dec 2026 22:38|CBS Sports NBA|Winners and losers of the NBA's expansion to Las Vegas: Seattle, LeBron James, the new team in the East, more|The owners are getting rich(er), the players get more job opportunities and we may finally get an NBA Cup that makes sense
-NEWS|Wed, 23 Dec 2026 01:39|Yahoo Sports NBA|Derrick Rose, Blake Griffin, Diana Taurasi headline 2027 Basketball Hall of Fame candidates|Other names of note include Rick Carlisle, Jennifer Azzi and the 1997-2000 Houston Comets.
-NEWS|Wed, 23 Dec 2026 00:38|Yahoo Sports NBA|Yahoo Perfect 5: Luka Dončić and Jaylen Brown lead my Wednesday lineup|Dan Titus breaks down his lineup for Wednesday&#39;s Perfect 5 slate.
-NEWS|Wed, 23 Dec 2026 00:12|Yahoo Sports NBA|Nancy and Bill Laurie win NBA&#39;s Las Vegas expansion team with a $13-billion bid|The NBA Board of Governors voted to award its Las Vegas expansion team to an ownership group led by Walmart heiress Nancy Walton Laurie and Bill Laurie.
-NEWS|Wed, 23 Dec 2026 00:00|Yahoo Sports NBA|Betr Promo Code YAHOOBONUS: Get Up To $100 الظهر Plus A Mystery Free Entry For Tuesday&#39;s Thunder-Pistons|The Betr promo code YAHOOBONUS gives new users a Bonus Match up to $100 and a Mystery Free Entry. Use it on the Thunder vs. Pistons prediction below.
-NEWS|Tue, 22 Dec 2026 23:52|Yahoo Sports NBA|NBA approves new franchise in Las Vegas|The NBA approves a new Las Vegas based franchise after accepting a bid worth a reported $13bn from a group led by Walmart heiress Nancy Walton Laurie and her husband Bill Laurie.
-NEWS|Tue, 22 Dec 2026 23:30|Yahoo Sports NBA|How to watch Warriors vs. Mavericks|Golden State basketball is on the way! Come join our game thread and chat about tonight’s matchup here.
+NEWS|Tue, 22 Dec 2026 22:40|CBS Sports NBA|NBA approves Las Vegas expansion team: What to know about 31st team, from expansion draft to where fees go|Las Vegas is getting a team and Seattle is still on the clock, so what does that mean for everyone else?
+NEWS|Wed, 23 Dec 2026 07:28|Yahoo Sports NBA|New trade rumor might reveal Utah’s plan|A bigger trade rumor than you might think
+NEWS|Wed, 23 Dec 2026 07:07|Yahoo Sports NBA|Warriors vs. Mavericks player grades: Brandin Podziemski has career game in loss|Assessing every Golden State player from the team’s 128-118 loss to Dallas.
+NEWS|Wed, 23 Dec 2026 07:00|Yahoo Sports NBA|Game Preview: Knicks vs. Jazz, December 23, 2026|Another sub .500 opponent means another chance to get الظهر to winning but also another chance to disappoint
+NEWS|Wed, 23 Dec 2026 06:14|Yahoo Sports NBA|Keaton Wagler ties Clippers shooting low in rough first start|Keaton Wagler’s career start with the Los Angeles Clippers didn’t come with the result he would’ve wanted.
+NEWS|Wed, 23 Dec 2026 06:09|Yahoo Sports NBA|3 thoughts as the Mavericks pull out a 128-118 win over the Golden State Warriors|Dallas avoided a letdown on the front end of a الظهر-to-الظهر set on the West Coast.
+NEWS|Wed, 23 Dec 2026 05:13|Yahoo Sports NBA|Maine Celtics win winter showcase championship|The Maine Celtics finish the job in the championship game
