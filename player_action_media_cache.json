@@ -558,5 +558,68 @@
     "arenaPhotoUrl": "https://r2.thesportsdb.com/images/media/player/thumb/0qmcvw1709014343.jpg",
     "fanartUrl": "",
     "thumbUrl": "https://r2.thesportsdb.com/images/media/player/thumb/0qmcvw1709014343.jpg"
+  },
+  "darrynpeterson": {
+    "renderUrl": "https://r2.thesportsdb.com/images/media/player/cutout/mfcabg1783940049.png",
+    "renderType": "cutout",
+    "arenaPhotoUrl": "https://r2.thesportsdb.com/images/media/player/thumb/458ff4b59e28594dec67da6d5da8c1e6.jpg",
+    "fanartUrl": "",
+    "thumbUrl": "https://r2.thesportsdb.com/images/media/player/thumb/458ff4b59e28594dec67da6d5da8c1e6.jpg"
+  },
+  "jalensuggs": {
+    "renderUrl": "https://r2.thesportsdb.com/images/media/player/cutout/ax40zo1709465207.png",
+    "renderType": "cutout",
+    "arenaPhotoUrl": "https://r2.thesportsdb.com/images/media/player/thumb/dqohxx1709465153.jpg",
+    "fanartUrl": "",
+    "thumbUrl": "https://r2.thesportsdb.com/images/media/player/thumb/dqohxx1709465153.jpg"
+  },
+  "anthonyblack": {
+    "renderUrl": "https://r2.thesportsdb.com/images/media/player/cutout/yywx8i1709466332.png",
+    "renderType": "cutout",
+    "arenaPhotoUrl": "https://r2.thesportsdb.com/images/media/player/thumb/5850e0e13664018bba0dd4baf568703e.jpg",
+    "fanartUrl": "",
+    "thumbUrl": "https://r2.thesportsdb.com/images/media/player/thumb/5850e0e13664018bba0dd4baf568703e.jpg"
+  },
+  "chetholmgren": {
+    "renderUrl": "https://r2.thesportsdb.com/images/media/player/cutout/kv9ag21709409374.png",
+    "renderType": "cutout",
+    "arenaPhotoUrl": "https://r2.thesportsdb.com/images/media/player/thumb/40z2sp1769333236.jpg",
+    "fanartUrl": "",
+    "thumbUrl": "https://r2.thesportsdb.com/images/media/player/thumb/40z2sp1769333236.jpg"
+  },
+  "dysondaniels": {
+    "renderUrl": "https://r2.thesportsdb.com/images/media/player/cutout/y4ftq31759432936.png",
+    "renderType": "cutout",
+    "arenaPhotoUrl": "https://r2.thesportsdb.com/images/media/player/thumb/04dj3r1709064599.jpg",
+    "fanartUrl": "",
+    "thumbUrl": "https://r2.thesportsdb.com/images/media/player/thumb/04dj3r1709064599.jpg"
+  },
+  "milesbridges": {
+    "renderUrl": "https://r2.thesportsdb.com/images/media/player/cutout/co8a3j1792493275.png",
+    "renderType": "cutout",
+    "arenaPhotoUrl": "https://r2.thesportsdb.com/images/media/player/thumb/d310bfcef7d1fd3455f086902715c08a.jpg",
+    "fanartUrl": "",
+    "thumbUrl": "https://r2.thesportsdb.com/images/media/player/thumb/d310bfcef7d1fd3455f086902715c08a.jpg"
+  },
+  "vjedgecombe": {
+    "renderUrl": "",
+    "renderType": "",
+    "arenaPhotoUrl": "",
+    "fanartUrl": "",
+    "thumbUrl": ""
+  },
+  "donovanclingan": {
+    "renderUrl": "https://r2.thesportsdb.com/images/media/player/cutout/ok9nn51729328356.png",
+    "renderType": "cutout",
+    "arenaPhotoUrl": "https://r2.thesportsdb.com/images/media/player/thumb/ivxacp1729328468.jpg",
+    "fanartUrl": "",
+    "thumbUrl": "https://r2.thesportsdb.com/images/media/player/thumb/ivxacp1729328468.jpg"
+  },
+  "joshgiddey": {
+    "renderUrl": "https://r2.thesportsdb.com/images/media/player/cutout/nas26u1760778957.png",
+    "renderType": "cutout",
+    "arenaPhotoUrl": "https://r2.thesportsdb.com/images/media/player/thumb/1bvvrf1760779021.jpg",
+    "fanartUrl": "",
+    "thumbUrl": "https://r2.thesportsdb.com/images/media/player/thumb/1bvvrf1760779021.jpg"
   }
 }
