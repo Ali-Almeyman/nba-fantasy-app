@@ -140,18 +140,78 @@ def normalize_name(name):
     return re.sub(r"[^a-z0-9]", "", clean(name).lower())
 
 
-def normalize_pos(raw_pos):
-    p = clean(raw_pos).upper()
-    if p in VALID_POSITIONS:
-        return p
-    if "PG" in p:
-        return "PG"
-    if "SG" in p or p == "G" or p == "G-F":
-        return "SG"
-    if "PF" in p or p == "F-C" or p == "C-F":
+def normalize_pos(raw_pos, raw_name="", height_in=0.0, weight_lb=0.0, apg=0.0, rpg=0.0, three_pm=0.0):
+    """
+    تطبيع مركز اللاعب بدقة إلى أحد المراكز الخمسة الأساسية فقط (PG, SG, SF, PF, C)
+    اعتماداً على اسم/اختصار المركز أولاً ثم الطول والوزن ومعدلات اللعب للرموز العامة (G, F, G-F, F-C).
+    """
+    p = clean(raw_pos).upper().replace("/", "-")
+    p_name = clean(raw_name).upper()
+
+    for token in (p, p_name):
+        if token in VALID_POSITIONS:
+            return token
+        if token in ("POINT GUARD", "PG"):
+            return "PG"
+        if token in ("SHOOTING GUARD", "SG"):
+            return "SG"
+        if token in ("SMALL FORWARD", "SF"):
+            return "SF"
+        if token in ("POWER FORWARD", "PF"):
+            return "PF"
+        if token in ("CENTER", "C"):
+            return "C"
+
+    h = safe_float(height_in, 0.0)
+    w = safe_float(weight_lb, 0.0)
+    a = safe_float(apg, 0.0)
+    r = safe_float(rpg, 0.0)
+    t3 = safe_float(three_pm, 0.0)
+
+    if p in ("G-F", "F-G", "GUARD-FORWARD", "FORWARD-GUARD", "GF"):
+        if h > 0 and h <= 77.5:
+            return "SG"
+        return "SF"
+
+    if p in ("F-C", "C-F", "FORWARD-CENTER", "CENTER-FORWARD", "FC"):
+        if h >= 83.0 or w >= 250.0:
+            return "C"
         return "PF"
-    if "C" in p:
+
+    if p in ("G", "GUARD") or "GUARD" in p_name:
+        if a >= 3.5:
+            return "PG"
+        if h > 0 and h <= 75.0:
+            return "PG"
+        if h >= 77.0:
+            return "SG"
+        if a >= 2.1:
+            return "PG"
+        return "SG"
+
+    if p in ("F", "FORWARD") or "FORWARD" in p_name:
+        if h >= 80.5 or w >= 232.0:
+            return "PF"
+        if h > 0 and h <= 78.5 and (w <= 0 or w < 226.0):
+            return "SF"
+        if r >= 4.8 and t3 < 1.8:
+            return "PF"
+        return "SF"
+
+    if "C" in p or "CENTER" in p_name:
         return "C"
+
+    # Fallback عام يعتمد على الطول إذا لم يتوفر اختصار واضح
+    if h >= 82.5:
+        return "C"
+    if h >= 80.0:
+        return "PF"
+    if h >= 78.0:
+        return "SF"
+    if h >= 75.5:
+        return "SG"
+    if h > 0:
+        return "PG"
     return "SF"
 
 
@@ -280,66 +340,45 @@ def are_texts_duplicate(t1, t2):
     return False
 
 
-def _fallback_ar_dictionary(text):
-    """قاموس احتياطي سريع لمصطلحات الإصابات والأخبار عند تعذر خدمة الترجمة"""
-    replacements = [
-        (r"\bquestionable\b", "مشكوك في مشاركته"),
-        (r"\bdoubtful\b", "فرصته ضعيفة"),
-        (r"\bout for\b", "خارج التشكيلة لمباراة"),
-        (r"\bruled out\b", "تم استبعاده"),
-        (r"\bday-to-day\b", "تقييم يومي"),
-        (r"\bsurgery\b", "عملية جراحية"),
-        (r"\binjury\b", "إصابة"),
-        (r"\bknee\b", "الركبة"),
-        (r"\bankle\b", "الكاحل"),
-        (r"\bhamstring\b", "العضلة الخلفية"),
-        (r"\bshoulder\b", "الكتف"),
-        (r"\bcalf\b", "عضلة الساق"),
-        (r"\bfoot\b", "القدم"),
-        (r"\bhand\b", "اليد"),
-        (r"\bback\b", "الظهر"),
-        (r"\bhip\b", "الورك"),
-        (r"\bwrist\b", "المعصم"),
-        (r"\billness\b", "وعكة صحية"),
-    ]
-    out = text
-    for pat, repl in replacements:
-        out = re.sub(pat, repl, out, flags=re.IGNORECASE)
-    return out
-
-
-def translate_en_to_ar(text):
-    """ترجمة إنجليزي->عربي آمنة للخيوط مع ذاكرة تخزين وقاطع حماية (Circuit Breaker)"""
+def translate_en_to_ar(text, return_empty_on_fail=False):
+    """ترجمة كاملة إنجليزي->عربي آمنة للخيوط بدون أي دمج عشوائي لكلمات عربية داخل جملة إنجليزية"""
     global _TRANS_FAIL_COUNT, _TRANS_DISABLED
     s = clean(text)
-    if not s or not is_mostly_english(s):
+    if not s:
+        return ""
+    if not is_mostly_english(s):
         return s
 
     with _TRANS_LOCK:
         if s in _TRANS_CACHE:
             return _TRANS_CACHE[s]
         if _TRANS_DISABLED:
-            return _fallback_ar_dictionary(s)
+            return "" if return_empty_on_fail else s
 
-    try:
-        q = urllib.parse.quote(s[:450])
-        url = f"https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ar&dt=t&q={q}"
-        data = fetch_json(url, timeout=6)
-        if isinstance(data, list) and data and isinstance(data[0], list):
-            translated = "".join(seg[0] for seg in data[0] if isinstance(seg, list) and seg and seg[0])
-            translated = clean(translated)
-            if translated:
-                with _TRANS_LOCK:
-                    _TRANS_CACHE[s] = translated
-                    _TRANS_FAIL_COUNT = 0
-                return translated
-    except Exception:
-        with _TRANS_LOCK:
-            _TRANS_FAIL_COUNT += 1
-            if _TRANS_FAIL_COUNT >= 4:
-                _TRANS_DISABLED = True
+    for attempt in range(2):
+        try:
+            q = urllib.parse.quote(s[:480])
+            url = f"https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ar&dt=t&q={q}"
+            data = fetch_json(url, timeout=7)
+            if isinstance(data, list) and data and isinstance(data[0], list):
+                translated = "".join(seg[0] for seg in data[0] if isinstance(seg, list) and seg and seg[0])
+                translated = clean(translated)
+                # التأكد أن الترجمة عربية حقيقية مكتملة وليست جملة إنجليزية مشوهة
+                ar_chars = len(re.findall(r"[\u0600-\u06FF]", translated))
+                if translated and ar_chars >= 6 and not is_mostly_english(translated):
+                    with _TRANS_LOCK:
+                        _TRANS_CACHE[s] = translated
+                        _TRANS_FAIL_COUNT = 0
+                    return translated
+        except Exception:
+            if attempt == 0:
+                continue
+            with _TRANS_LOCK:
+                _TRANS_FAIL_COUNT += 1
+                if _TRANS_FAIL_COUNT >= 12:
+                    _TRANS_DISABLED = True
 
-    return _fallback_ar_dictionary(s)
+    return "" if return_empty_on_fail else s
 
 
 # ============================================================================
@@ -678,7 +717,9 @@ def fetch_all_nba_players_and_averages(sources_ok):
             tpm = round(stat_vals.get("avgThreePointFieldGoalsMade", 0.0), 1)
 
             pos_obj = ath.get("position") if isinstance(ath.get("position"), dict) else {}
-            pos = normalize_pos(pos_obj.get("abbreviation", "SF"))
+            raw_pos_abbr = clean(pos_obj.get("abbreviation", ""))
+            raw_pos_name = clean(pos_obj.get("displayName") or pos_obj.get("name") or "")
+            pos = normalize_pos(raw_pos_abbr, raw_pos_name, 0.0, 0.0, apg, rpg, tpm)
             espn_id = clean(ath.get("id", ""))
             hs_obj = ath.get("headshot") if isinstance(ath.get("headshot"), dict) else {}
             headshot = clean(hs_obj.get("href", "")) or (
@@ -691,6 +732,10 @@ def fetch_all_nba_players_and_averages(sources_ok):
                 "name": name,
                 "team": team_code,
                 "pos": pos,
+                "_rawPos": raw_pos_abbr,
+                "_rawPosName": raw_pos_name,
+                "_heightIn": 0.0,
+                "_weightLb": 0.0,
                 "jersey": clean(ath.get("jersey", "0")) or "0",
                 "headshot": headshot,
                 "mpg": mpg,
@@ -707,7 +752,58 @@ def fetch_all_nba_players_and_averages(sources_ok):
     if stats_fetched > 0:
         sources_ok.append("ESPN_SeasonAvgs")
 
-    # ب) سحب قوائم جميع فرق الـ NBA الـ 30 لضمان تواجد كل الـ 500+ لاعب وأنديتهم الحالية
+    # ب) سحب خرائط المراكز الخمسة الرسمية (Depth Charts: PG/SG/SF/PF/C) لجميع الـ 30 فريقاً بالتوازي
+    def fetch_team_depthchart(abbr):
+        url = f"https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/{abbr}/depthcharts"
+        try:
+            return (abbr, fetch_json(url, timeout=12))
+        except Exception:
+            return (abbr, None)
+
+    depth_pos_by_id = {}    # espnId -> (rank_idx, exact_5_pos)
+    depth_pos_by_norm = {}  # normName -> (rank_idx, exact_5_pos)
+    dc_results = run_parallel(fetch_team_depthchart, ALL_30_ESPN_TEAMS, max_workers=10)
+    dc_teams_ok = 0
+    for abbr, dc_data in dc_results:
+        if not isinstance(dc_data, dict):
+            continue
+        charts = dc_data.get("depthchart") or dc_data.get("items") or []
+        team_has_dc = False
+        for chart in charts:
+            if not isinstance(chart, dict):
+                continue
+            positions_map = chart.get("positions") if isinstance(chart.get("positions"), dict) else {}
+            for pos_key, pos_block in positions_map.items():
+                if not isinstance(pos_block, dict):
+                    continue
+                p_meta = pos_block.get("position") if isinstance(pos_block.get("position"), dict) else {}
+                exact_p = clean(p_meta.get("abbreviation") or pos_key).upper()
+                if exact_p not in VALID_POSITIONS:
+                    continue
+                athletes_list = pos_block.get("athletes") or []
+                for rank_idx, entry in enumerate(athletes_list):
+                    if not isinstance(entry, dict):
+                        continue
+                    ath = entry.get("athlete") if isinstance(entry.get("athlete"), dict) else entry
+                    eid = clean(ath.get("id", ""))
+                    dname = clean(ath.get("displayName") or ath.get("fullName") or "")
+                    if not eid and not dname:
+                        continue
+                    team_has_dc = True
+                    # أولوية للمركز الذي يكون فيه اللاعب بترتيب أعلى في العمق (مثلاً Starter = 0 يتغلب على Backup = 2)
+                    if eid and (eid not in depth_pos_by_id or rank_idx < depth_pos_by_id[eid][0]):
+                        depth_pos_by_id[eid] = (rank_idx, exact_p)
+                    if dname:
+                        nk = normalize_name(dname)
+                        if nk and (nk not in depth_pos_by_norm or rank_idx < depth_pos_by_norm[nk][0]):
+                            depth_pos_by_norm[nk] = (rank_idx, exact_p)
+        if team_has_dc:
+            dc_teams_ok += 1
+
+    if dc_teams_ok > 0:
+        sources_ok.append(f"ESPN_DepthCharts_{dc_teams_ok}Teams")
+
+    # ج) سحب قوائم جميع فرق الـ NBA الـ 30 لضمان تواجد كل الـ 500+ لاعب وأنديتهم وأطوالهم وأوزانهم الحالية
     def fetch_team_roster(abbr):
         url = f"https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/{abbr}/roster"
         return (abbr, fetch_json(url, timeout=12))
@@ -739,7 +835,10 @@ def fetch_all_nba_players_and_averages(sources_ok):
             norm = normalize_name(name)
             espn_id = clean(ath.get("id", ""))
             pos_obj = ath.get("position") if isinstance(ath.get("position"), dict) else {}
-            pos = normalize_pos(pos_obj.get("abbreviation", "SF"))
+            raw_pos_abbr = clean(pos_obj.get("abbreviation", ""))
+            raw_pos_name = clean(pos_obj.get("displayName") or pos_obj.get("name") or "")
+            height_in = safe_float(ath.get("height", 0.0), 0.0)
+            weight_lb = safe_float(ath.get("weight", 0.0), 0.0)
             jersey = clean(ath.get("jersey", "0")) or "0"
             exp_obj = ath.get("experience") if isinstance(ath.get("experience"), dict) else {}
             is_rookie = safe_int(exp_obj.get("years", 1), 1) == 0
@@ -748,24 +847,41 @@ def fetch_all_nba_players_and_averages(sources_ok):
                 f"https://a.espncdn.com/i/headshots/nba/players/full/{espn_id}.png" if espn_id else ""
             )
 
-            if norm in players_by_norm:
-                p = players_by_norm[norm]
-                p["team"] = team_code
+            existing = players_by_norm.get(norm)
+            apg_hint = existing["apg"] if existing else 0.0
+            rpg_hint = existing["rpg"] if existing else 0.0
+            tpm_hint = existing["threePm"] if existing else 0.0
+
+            # الأولوية 1: المركز الرسمي الدقيق من ESPN Depth Chart (PG / SG / SF / PF / C)
+            dc_hit = depth_pos_by_id.get(espn_id) or depth_pos_by_norm.get(norm)
+            if dc_hit and dc_hit[1] in VALID_POSITIONS:
+                pos = dc_hit[1]
+            else:
+                pos = normalize_pos(raw_pos_abbr, raw_pos_name, height_in, weight_lb, apg_hint, rpg_hint, tpm_hint)
+
+            if existing:
+                existing["team"] = team_code
                 if jersey != "0":
-                    p["jersey"] = jersey
+                    existing["jersey"] = jersey
                 if pos in VALID_POSITIONS:
-                    p["pos"] = pos
+                    existing["pos"] = pos
+                existing["_heightIn"] = height_in
+                existing["_weightLb"] = weight_lb
                 if espn_id:
-                    p["espnId"] = espn_id
+                    existing["espnId"] = espn_id
                 if headshot:
-                    p["headshot"] = headshot
-                p["isRookie"] = is_rookie
+                    existing["headshot"] = headshot
+                existing["isRookie"] = is_rookie
             else:
                 players_by_norm[norm] = {
                     "espnId": espn_id,
                     "name": name,
                     "team": team_code,
                     "pos": pos,
+                    "_rawPos": raw_pos_abbr,
+                    "_rawPosName": raw_pos_name,
+                    "_heightIn": height_in,
+                    "_weightLb": weight_lb,
                     "jersey": jersey,
                     "headshot": headshot,
                     "mpg": 0.0,
@@ -778,6 +894,24 @@ def fetch_all_nba_players_and_averages(sources_ok):
                     "isRookie": is_rookie,
                 }
 
+    # د) تمريرة نهائية على جميع اللاعبين لضمان تطبيق Depth Chart أو التطبيع الدقيق وتنظيف الحقول المؤقتة
+    for norm, p in players_by_norm.items():
+        dc_hit = depth_pos_by_id.get(p.get("espnId", "")) or depth_pos_by_norm.get(norm)
+        if dc_hit and dc_hit[1] in VALID_POSITIONS:
+            p["pos"] = dc_hit[1]
+        elif p.get("pos") not in VALID_POSITIONS:
+            p["pos"] = normalize_pos(
+                p.get("_rawPos", ""),
+                p.get("_rawPosName", ""),
+                p.get("_heightIn", 0.0),
+                p.get("_weightLb", 0.0),
+                p.get("apg", 0.0),
+                p.get("rpg", 0.0),
+                p.get("threePm", 0.0),
+            )
+        for tmp_k in ("_rawPos", "_rawPosName", "_heightIn", "_weightLb"):
+            p.pop(tmp_k, None)
+
     if roster_teams_ok > 0:
         sources_ok.append(f"ESPN_Rosters_{roster_teams_ok}Teams")
 
@@ -785,7 +919,8 @@ def fetch_all_nba_players_and_averages(sources_ok):
         players_by_norm.values(),
         key=lambda x: (-x["price"], -x["ppg"], x["name"]),
     )
-    print(f"        -> Loaded {len(all_players_list)} active NBA players from {roster_teams_ok}/30 teams.")
+    pos_counts = {k: sum(1 for x in all_players_list if x["pos"] == k) for k in ("PG", "SG", "SF", "PF", "C")}
+    print(f"        -> Loaded {len(all_players_list)} active NBA players from {roster_teams_ok}/30 teams | Pos: {pos_counts}")
     return all_players_list
 
 
@@ -1578,22 +1713,19 @@ def fetch_injuries_and_news(injuries_out, news_out, sources_ok):
 
         def translate_inj_row(row):
             p_name, t_code, st_norm, note_en, ret_ar, rep_ar = row
-            note_ar = translate_en_to_ar(note_en)
-            return (p_name, t_code, st_norm, note_ar, ret_ar, rep_ar)
+            comment_ar = translate_en_to_ar(note_en, return_empty_on_fail=True)
+            return (p_name, t_code, st_norm, comment_ar, ret_ar, rep_ar, note_en)
 
-        # ترجمة أول 60 إصابة بالتوازي والباقي بالقاموس السريع للحفاظ على السرعة
-        translated_head = run_parallel(translate_inj_row, raw_injuries[:60], max_workers=6)
-        translated_tail = [
-            (r[0], r[1], r[2], _fallback_ar_dictionary(r[3]), r[4], r[5])
-            for r in raw_injuries[60:]
-        ]
-        for row in translated_head + translated_tail:
+        # ترجمة جميع التقارير الطبية بالكامل إلى عربية سليمة (مع حفظ النص الإنجليزي الأصلي النظيف في commentEn بدون أي خلط)
+        translated_all = run_parallel(translate_inj_row, raw_injuries, max_workers=8)
+        for row in translated_all:
             injuries_out[normalize_name(row[0])] = row
 
         injuries_ok = len(injuries_out) > 0
         if injuries_ok:
             sources_ok.append("ESPN_Injuries")
-        print(f"        -> Injuries OK ({len(injuries_out)} official injury reports with Return & Report dates).")
+        ar_ok_cnt = sum(1 for r in injuries_out.values() if r[3])
+        print(f"        -> Injuries OK ({len(injuries_out)} official injury reports | {ar_ok_cnt} full Arabic translations).")
     except Exception as ex:
         print(f"        -> ESPN Injuries error ({ex})")
 
@@ -1868,9 +2000,10 @@ def main():
                 )
 
             for row in injuries_out.values():
+                note_txt = row[3] or (row[6] if len(row) > 6 else "")
                 f.write(
                     f"INJURY|{clean(row[0])}|{clean(row[1])}|{clean(row[2])}|"
-                    f"{clean(row[3])}|{clean(row[4])}|{clean(row[5])}\n"
+                    f"{clean(note_txt)}|{clean(row[4])}|{clean(row[5])}\n"
                 )
 
             for m in sorted_matches:
@@ -1935,7 +2068,9 @@ def main():
                     "name": row[0],
                     "team": row[1],
                     "status": row[2],
-                    "note": row[3],
+                    "note": row[3] or (row[6] if len(row) > 6 else ""),
+                    "commentAr": row[3],
+                    "commentEn": row[6] if len(row) > 6 else row[3],
                     "returnDate": row[4],
                     "reportDate": row[5],
                 }
