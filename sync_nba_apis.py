@@ -26,6 +26,7 @@
 """
 
 import json
+import os
 import re
 import ssl
 import sys
@@ -53,6 +54,8 @@ except Exception:
 OUTPUT_FILE = "nba_live_data.txt"
 WEB_OUTPUT_FILE = "nba_live_data.js"
 JSON_OUTPUT_FILE = "nba_live_data.json"
+RENDERS_CACHE_FILE = "player_renders_cache.json"
+ACTION_MEDIA_CACHE_FILE = "player_action_media_cache.json"
 KSA_TZ = timezone(timedelta(hours=3))
 ET_TZ = timezone(timedelta(hours=-5))
 
@@ -1672,6 +1675,117 @@ def fetch_injuries_and_news(injuries_out, news_out, sources_ok):
 # 7. [المرحلة 4/4] الحفظ الموحد إلى nba_live_data.txt و nba_live_data.js
 # ============================================================================
 
+def attach_action_renders_to_players(all_players_list, top_n=120, max_new_per_run=35):
+    """
+    جلب وتخزين الصور الحركية المقصوصة (actionRenderUrl: strRender / strCutout)
+    وصور اللعب الحقيقية داخل صالة الـ NBA (arenaPhotoUrl: strThumb / strFanart1)
+    في ملف كاش دائم (player_action_media_cache.json) بدون مشاكل CORS أو إعادة جلب مكرر.
+    """
+    import time
+    cache = {}
+    # ترحيل الكاش القديم تلقائياً إن وُجد ثم دمج الكاش الدائم الجديد
+    for cpath in (RENDERS_CACHE_FILE, ACTION_MEDIA_CACHE_FILE):
+        if os.path.exists(cpath):
+            try:
+                with open(cpath, "r", encoding="utf-8") as cf:
+                    loaded = json.load(cf)
+                    if isinstance(loaded, dict):
+                        for k, v in loaded.items():
+                            if isinstance(v, dict):
+                                prev = cache.get(k, {})
+                                cache[k] = {
+                                    "renderUrl": v.get("renderUrl") or prev.get("renderUrl", ""),
+                                    "renderType": v.get("renderType") or prev.get("renderType", ""),
+                                    "arenaPhotoUrl": v.get("arenaPhotoUrl") or v.get("thumbUrl") or v.get("fanartUrl") or prev.get("arenaPhotoUrl", ""),
+                                    "fanartUrl": v.get("fanartUrl") or prev.get("fanartUrl", ""),
+                                    "thumbUrl": v.get("thumbUrl") or v.get("arenaPhotoUrl") or prev.get("thumbUrl", ""),
+                                }
+            except Exception:
+                pass
+
+    ranked = sorted(
+        all_players_list,
+        key=lambda x: (float(x.get("price", 0) or 0), float(x.get("ppg", 0) or 0)),
+        reverse=True,
+    )
+    to_fetch = []
+    for p in ranked[:top_n]:
+        nk = normalize_name(p.get("name", ""))
+        if nk and (nk not in cache or (not cache[nk].get("renderUrl") and not cache[nk].get("arenaPhotoUrl"))):
+            to_fetch.append((nk, p.get("name", "")))
+
+    updated = False
+    rate_limited = False
+    for nk, pname in to_fetch[:max_new_per_run]:
+        if rate_limited:
+            break
+        matched = None
+        for api_key in ("3", "123"):
+            url = f"https://www.thesportsdb.com/api/v1/json/{api_key}/searchplayers.php?p={urllib.parse.quote(pname)}"
+            try:
+                data = fetch_json(url, timeout=7)
+            except urllib.error.HTTPError as he:
+                if he.code == 429:
+                    rate_limited = True
+                    break
+                continue
+            except Exception:
+                continue
+            players = (data or {}).get("player") or []
+            if isinstance(players, list) and players:
+                matched = next((x for x in players if str(x.get("strSport") or "").lower() == "basketball"), players[0])
+                break
+        if rate_limited:
+            break
+        if matched:
+            r_render = str(matched.get("strRender") or "").strip()
+            r_cutout = str(matched.get("strCutout") or "").strip()
+            r_url = r_render or r_cutout
+            r_type = "render" if r_render else ("cutout" if r_cutout else "")
+            t_url = str(matched.get("strThumb") or "").strip()
+            f_url = str(matched.get("strFanart1") or matched.get("strFanart2") or "").strip()
+            arena_url = t_url or f_url
+            cache[nk] = {
+                "renderUrl": r_url,
+                "renderType": r_type,
+                "arenaPhotoUrl": arena_url,
+                "fanartUrl": f_url,
+                "thumbUrl": t_url,
+            }
+            updated = True
+        else:
+            if nk not in cache:
+                cache[nk] = {"renderUrl": "", "renderType": "", "arenaPhotoUrl": "", "fanartUrl": "", "thumbUrl": ""}
+                updated = True
+        time.sleep(0.35)
+
+    if updated or not os.path.exists(ACTION_MEDIA_CACHE_FILE):
+        try:
+            with open(ACTION_MEDIA_CACHE_FILE, "w", encoding="utf-8") as cf:
+                json.dump(cache, cf, ensure_ascii=False, indent=2)
+        except Exception:
+            pass
+
+    attached_renders = 0
+    attached_arenas = 0
+    for p in all_players_list:
+        nk = normalize_name(p.get("name", ""))
+        entry = cache.get(nk)
+        if isinstance(entry, dict):
+            if entry.get("renderUrl"):
+                p["actionRenderUrl"] = entry["renderUrl"]
+                p["actionRenderType"] = entry.get("renderType", "cutout")
+                attached_renders += 1
+            arena_u = entry.get("arenaPhotoUrl") or entry.get("thumbUrl") or entry.get("fanartUrl") or ""
+            if arena_u:
+                p["arenaPhotoUrl"] = arena_u
+                p["actionThumbUrl"] = arena_u
+                attached_arenas += 1
+            if entry.get("fanartUrl"):
+                p["arenaFanartUrl"] = entry["fanartUrl"]
+    return attached_renders, attached_arenas
+
+
 def main():
     print("======================================================================")
     print("  NBA FANTASY 2026-27 • UNIFIED LIVE SYNC ENGINE (v4.0 - AUTO ROUNDS)")
@@ -1717,6 +1831,9 @@ def main():
         p["nextIsBlankRound"] = bool(nts.get("isBlank", p["nextRoundGamesCount"] == 0))
         p["nextIsBackToBack"] = bool(nts.get("isBackToBack", False))
         p["nextIsDoubleRound"] = bool(nts.get("isDoubleRound", False))
+
+    renders_attached, arenas_attached = attach_action_renders_to_players(all_players_list, top_n=120, max_new_per_run=35)
+    print(f"  [3.5/4] Attached {renders_attached} action cutout renders & {arenas_attached} arena photos ({ACTION_MEDIA_CACHE_FILE}).")
 
     sorted_matches = sorted(matches_out.values(), key=lambda m: m.get("isoKsa", ""))
     src_summary = ", ".join(sources_ok) if sources_ok else "Local_Fallback"

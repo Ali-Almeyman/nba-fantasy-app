@@ -1,4 +1,4 @@
-META|2026-12-24 09:34 PM KSA|ESPN_SeasonAvgs, ESPN_Rosters_30Teams, ESPN_Standings_GP, ESPN_Schedule, ESPN_BoxScores, ESPN_Injuries, ESPN_News, CBS_Sports_NBA, Yahoo_Sports_NBA, Google_News_NBA|1
+META|2026-12-25 01:21 AM KSA|ESPN_SeasonAvgs, ESPN_Rosters_30Teams, ESPN_Standings_GP, ESPN_Schedule, ESPN_BoxScores, ESPN_Injuries, ESPN_News, CBS_Sports_NBA, Yahoo_Sports_NBA, Google_News_NBA|1
 NBA_WEEK|31|0|Dec 25 – Dec 26, 2026|32|Dec 27 – Dec 28, 2026
 DEADLINE|1|2026-12-25T16:45:00+00:00|Dec 25 • 7:45 PM KSA (Round 31 Lock)|الجولة 31 (25 ديسمبر – 26 ديسمبر 2026)|الجولة 32 (27 ديسمبر – 28 ديسمبر 2026)
 SEASON_AVG|Luka Doncic|LAL|35.9|36.0|7.8|6.5|2.2|4.8|SG|77|51.0
@@ -54,6 +54,7 @@ SEASON_AVG|Cameron Boozer|MEM|29.7|15.8|5.2|8.8|1.4|1.6|SF|27|15.5
 SEASON_AVG|Brandon Miller|CHA|31.7|19.5|3.0|4.6|1.6|2.6|SF|24|15.0
 SEASON_AVG|Desmond Bane|ORL|34.1|19.5|3.1|3.5|1.5|4.3|SG|3|15.0
 SEASON_AVG|Michael Porter Jr.|NOP|33.2|19.3|1.9|7.1|1.3|3.1|SF|5|15.0
+SEASON_AVG|RJ Barrett|TOR|33.2|19.3|4.1|5.9|0.9|1.4|SF|9|15.0
 SEASON_AVG|Immanuel Quickley|TOR|32.1|17.8|7.0|3.7|0.8|2.6|SG|5|15.0
 SEASON_AVG|Kyshawn George|WAS|33.7|17.6|4.3|4.7|2.2|2.4|SF|18|15.0
 SEASON_AVG|Naz Reid|CHA|33.3|17.2|2.6|8.6|1.6|2.4|C|0|15.0
@@ -123,6 +124,7 @@ SEASON_AVG|Toumani Camara|POR|32.2|13.7|1.5|4.4|1.5|3.0|SF|33|9.5
 SEASON_AVG|Jalen Duren|DET|18.7|12.3|2.3|7.0|1.7|0.7|C|0|9.5
 SEASON_AVG|Devin Vassell|SAS|31.4|12.0|3.0|3.7|2.2|1.8|SG|24|9.5
 SEASON_AVG|Wendell Carter Jr.|ORL|31.5|12.0|1.5|8.5|1.6|0.9|C|34|9.5
+SEASON_AVG|Moussa Diabate|CHA|29.6|9.8|2.2|10.2|2.0|0.0|SF|14|9.5
 SEASON_AVG|Day'Ron Sharpe|BKN|25.7|9.0|3.9|7.9|2.4|0.3|C|20|9.5
 SEASON_AVG|Isaiah Hartenstein|OKC|27.2|8.6|3.6|11.1|1.4|0.1|C|55|9.5
 SEASON_AVG|Klay Thompson|MIA|24.8|14.2|2.1|2.0|1.3|3.6|SG|11|9.0
@@ -478,13 +480,11 @@ SEASON_AVG|Mark Williams|PHX|0.0|0.0|0.0|0.0|0.0|0.0|C|25|3.0
 SEASON_AVG|Moses Moody|GSW|0.0|0.0|0.0|0.0|0.0|0.0|SG|4|3.0
 SEASON_AVG|Mouhamed Gueye|ATL|0.0|0.0|0.0|0.0|0.0|0.0|SF|18|3.0
 SEASON_AVG|Moussa Cisse|DAL|0.0|0.0|0.0|0.0|0.0|0.0|C|30|3.0
-SEASON_AVG|Moussa Diabate|CHA|0.0|0.0|0.0|0.0|0.0|0.0|SF|14|3.0
 SEASON_AVG|Nae'Qwan Tomlin|CLE|0.0|0.0|0.0|0.0|0.0|0.0|SF|35|3.0
 SEASON_AVG|Nick Richards|MIA|0.0|0.0|0.0|0.0|0.0|0.0|C|8|3.0
 SEASON_AVG|Noah Penda|ORL|0.0|0.0|0.0|0.0|0.0|0.0|SF|93|3.0
 SEASON_AVG|PJ Hall|CHA|0.0|0.0|0.0|0.0|0.0|0.0|C|16|3.0
 SEASON_AVG|Pat Spencer|PHX|0.0|0.0|0.0|0.0|0.0|0.0|SG|61|3.0
-SEASON_AVG|RJ Barrett|TOR|0.0|0.0|0.0|0.0|0.0|0.0|SF|9|3.0
 SEASON_AVG|Rocco Zikarsky|MIN|0.0|0.0|0.0|0.0|0.0|0.0|C|44|3.0
 SEASON_AVG|Sean Pedulla|SAC|0.0|0.0|0.0|0.0|0.0|0.0|SG|3|3.0
 SEASON_AVG|Shaedon Sharpe|POR|0.0|0.0|0.0|0.0|0.0|0.0|SG|17|3.0
@@ -534,6 +534,94 @@ SEASON_AVG|Tobi Lawal|DAL|0.0|0.0|0.0|0.0|0.0|0.0|SF|33|2.5
 SEASON_AVG|Tre Donaldson|MIA|0.0|0.0|0.0|0.0|0.0|0.0|SG|24|2.5
 SEASON_AVG|Tyler Nickel|NYK|0.0|0.0|0.0|0.0|0.0|0.0|SF|55|2.5
 SEASON_AVG|Ugonna Onyenso|DET|0.0|0.0|0.0|0.0|0.0|0.0|C|34|2.5
+PLAYER_STAT|Kevin Durant|HOU|26|6|3|0|1|30.0|8|3|8.2
+PLAYER_STAT|Jabari Smith Jr.|HOU|6|4|1|0|0|12.0|0|0|6.0
+PLAYER_STAT|Alperen Sengun|HOU|27|11|7|0|0|32.0|9|1|8.7
+PLAYER_STAT|Fred VanVleet|HOU|2|3|2|1|1|24.0|5|0|5.5
+PLAYER_STAT|Amen Thompson|HOU|20|4|3|1|0|30.0|5|2|7.4
+PLAYER_STAT|Jae'Sean Tate|HOU|4|1|0|0|0|5.0|2|0|5.7
+PLAYER_STAT|Tari Eason|HOU|12|7|1|1|2|28.0|7|3|7.0
+PLAYER_STAT|Isaiah Crawford|HOU|0|2|0|0|1|5.0|2|0|5.1
+PLAYER_STAT|Clint Capela|HOU|4|9|0|1|0|10.0|0|0|6.0
+PLAYER_STAT|Marcus Smart|HOU|16|5|3|0|0|29.0|4|4|7.8
+PLAYER_STAT|Reed Sheppard|HOU|3|2|3|0|0|17.0|3|1|5.2
+PLAYER_STAT|Kris Murray|MEM|6|1|2|1|1|22.0|5|2|5.9
+PLAYER_STAT|Cedric Coward|MEM|24|3|2|0|1|25.0|10|5|8.6
+PLAYER_STAT|Jaylen Wells|MEM|14|2|2|0|2|27.0|6|1|7.2
+PLAYER_STAT|Zach Edey|MEM|9|5|2|1|0|22.0|4|0|6.1
+PLAYER_STAT|Cam Spencer|MEM|21|2|11|0|3|32.0|13|4|8.9
+PLAYER_STAT|Jerami Grant|MEM|19|4|1|0|0|20.0|8|5|8.2
+PLAYER_STAT|Olivier-Maxence Prosper|MEM|0|0|0|0|0|5.0|0|0|4.9
+PLAYER_STAT|Taylor Hendricks|MEM|10|4|0|1|0|15.0|3|2|6.5
+PLAYER_STAT|Isaiah Stewart|MEM|9|5|0|2|0|12.0|4|1|6.2
+PLAYER_STAT|Scotty Pippen Jr.|MEM|20|3|4|0|4|22.0|10|2|8.6
+PLAYER_STAT|Jahmai Mashack|MEM|0|1|2|0|0|11.0|0|0|5.2
+PLAYER_STAT|Javon Small|MEM|0|2|3|0|0|16.0|2|0|4.8
+PLAYER_STAT|Brandon Ingram|LAC|11|3|6|0|0|36.0|5|1|5.6
+PLAYER_STAT|Isaiah Jackson|LAC|0|3|0|1|2|8.0|0|0|5.6
+PLAYER_STAT|Brook Lopez|LAC|18|7|3|1|0|22.0|9|5|8.4
+PLAYER_STAT|Darius Garland|LAC|2|0|2|0|2|8.0|4|0|5.7
+PLAYER_STAT|Kobe Sanders|LAC|16|4|0|0|1|26.0|4|4|6.6
+PLAYER_STAT|Baba Miller|LAC|11|6|3|2|1|27.0|7|1|6.9
+PLAYER_STAT|Nick Martinelli|LAC|6|1|0|0|0|9.0|0|0|5.7
+PLAYER_STAT|Yanic Konan Niederhauser|LAC|8|5|0|1|0|15.0|3|0|6.4
+PLAYER_STAT|Max Strus|LAC|18|12|4|0|2|37.0|7|4|7.9
+PLAYER_STAT|Jalen Pickett|LAC|6|0|5|0|1|17.0|4|0|5.8
+PLAYER_STAT|Cam Christie|LAC|0|0|1|0|0|6.0|1|0|4.8
+PLAYER_STAT|Gradey Dick|LAC|5|3|3|0|2|13.0|5|1|6.1
+PLAYER_STAT|Keaton Wagler|LAC|7|5|2|0|0|31.0|0|0|4.1
+PLAYER_STAT|Giannis Antetokounmpo|MIA|28|9|3|1|2|25.0|10|2|9.3
+PLAYER_STAT|Bam Adebayo|MIA|4|6|7|0|2|28.0|6|0|5.8
+PLAYER_STAT|Klay Thompson|MIA|14|3|1|3|0|23.0|7|3|6.4
+PLAYER_STAT|Dru Smith|MIA|0|0|2|0|0|7.0|1|0|4.7
+PLAYER_STAT|Pelle Larsson|MIA|11|0|4|0|0|24.0|3|2|6.8
+PLAYER_STAT|Bobby Portis|MIA|2|4|1|3|1|16.0|7|0|5.5
+PLAYER_STAT|Simone Fontecchio|MIA|0|2|0|0|0|7.0|1|0|4.9
+PLAYER_STAT|Myron Gardner|MIA|5|2|1|0|1|16.0|4|1|5.6
+PLAYER_STAT|Nikola Jovic|MIA|4|2|0|1|0|17.0|3|1|5.1
+PLAYER_STAT|Nick Richards|MIA|2|2|0|1|0|7.0|3|0|5.2
+PLAYER_STAT|Tim Hardaway Jr.|MIA|13|2|1|0|0|10.0|4|3|6.7
+PLAYER_STAT|Tre Donaldson|MIA|0|0|0|0|0|2.0|0|0|5.0
+PLAYER_STAT|Ryan Conwell|MIA|8|1|0|0|0|13.0|2|2|5.5
+PLAYER_STAT|OG Anunoby|NYK|12|4|3|0|0|31.0|4|2|6.0
+PLAYER_STAT|Karl-Anthony Towns|NYK|22|15|3|2|2|38.0|13|0|9.1
+PLAYER_STAT|Josh Hart|NYK|11|7|9|0|1|41.0|6|1|6.9
+PLAYER_STAT|Mikal Bridges|NYK|27|1|4|0|1|40.0|10|7|8.6
+PLAYER_STAT|Jalen Brunson|NYK|29|2|7|0|1|38.0|9|2|8.3
+PLAYER_STAT|Dalton Knecht|NYK|3|3|0|0|0|17.0|0|1|5.2
+PLAYER_STAT|Pacome Dadiet|NYK|2|1|1|1|1|17.0|5|0|5.1
+PLAYER_STAT|James Wiseman|NYK|5|2|0|0|0|8.0|2|0|5.6
+PLAYER_STAT|Jose Alvarado|NYK|6|1|0|0|0|16.0|2|2|5.2
+PLAYER_STAT|Tyler Kolek|NYK|0|2|2|0|0|10.0|2|0|5.1
+PLAYER_STAT|AJ Dybantsa|WAS|18|5|4|0|0|33.0|14|1|6.9
+PLAYER_STAT|Kyshawn George|WAS|26|2|5|0|1|35.0|16|3|8.0
+PLAYER_STAT|Alex Sarr|WAS|9|4|2|3|1|31.0|13|3|6.5
+PLAYER_STAT|Trae Young|WAS|19|3|6|0|1|33.0|14|2|7.1
+PLAYER_STAT|Will Riley|WAS|6|1|3|0|4|26.0|12|1|6.5
+PLAYER_STAT|Khris Middleton|WAS|0|1|0|0|0|9.0|2|0|4.4
+PLAYER_STAT|Deandre Ayton|WAS|4|5|1|0|0|17.0|3|0|5.5
+PLAYER_STAT|Bub Carrington|WAS|0|1|0|0|0|6.0|2|0|4.8
+PLAYER_STAT|Bilal Coulibaly|WAS|15|6|2|3|1|25.0|12|3|8.1
+PLAYER_STAT|Tre Johnson|WAS|15|3|3|0|0|24.0|6|3|7.0
+PLAYER_STAT|Jarrett Allen|CLE|19|11|2|1|0|26.0|8|0|8.7
+PLAYER_STAT|Evan Mobley|CLE|14|10|4|0|1|33.0|6|0|7.5
+PLAYER_STAT|James Harden|CLE|26|2|11|1|1|36.0|14|5|8.7
+PLAYER_STAT|Donovan Mitchell|CLE|21|2|6|0|4|34.0|10|2|7.8
+PLAYER_STAT|Sam Merrill|CLE|8|1|3|0|1|30.0|4|2|6.0
+PLAYER_STAT|Thomas Bryant|CLE|11|6|0|0|0|15.0|3|2|6.5
+PLAYER_STAT|Peyton Watson|CLE|13|5|2|2|2|25.0|8|1|7.5
+PLAYER_STAT|Craig Porter Jr.|CLE|8|3|3|0|0|20.0|3|2|6.2
+PLAYER_STAT|Meleek Thomas|CLE|5|3|1|0|0|20.0|3|1|5.4
+PLAYER_STAT|Duncan Robinson|DET|8|1|5|0|0|22.0|14|2|5.8
+PLAYER_STAT|John Collins|DET|11|1|2|2|0|21.0|11|2|6.4
+PLAYER_STAT|Isaiah Joe|DET|17|1|2|0|0|24.0|8|2|6.3
+PLAYER_STAT|Ausar Thompson|DET|7|8|2|0|3|23.0|18|1|6.6
+PLAYER_STAT|Daniss Jenkins|DET|10|4|4|0|0|21.0|13|2|6.4
+PLAYER_STAT|Tolu Smith|DET|2|3|1|0|0|11.0|3|0|5.5
+PLAYER_STAT|Ronald Holland II|DET|7|1|0|1|0|15.0|8|0|5.4
+PLAYER_STAT|Kevin Huerter|DET|12|5|7|0|0|25.0|9|2|6.9
+PLAYER_STAT|Chaz Lanier|DET|0|0|0|0|0|8.0|0|0|4.5
+PLAYER_STAT|Ebuka Okorie|DET|14|4|1|0|0|20.0|7|0|6.7
 PLAYER_STAT|Isaiah Hartenstein|OKC|13|11|6|2|0|32.0|13|1|7.9
 PLAYER_STAT|Kenrich Williams|OKC|10|8|5|0|0|32.0|7|2|6.8
 PLAYER_STAT|Shai Gilgeous-Alexander|OKC|20|4|4|2|0|35.0|19|3|7.2
@@ -595,74 +683,6 @@ PLAYER_STAT|Noah Clowney|BKN|0|3|0|0|0|4.0|1|0|4.8
 PLAYER_STAT|Moritz Wagner|BKN|4|2|2|0|0|11.0|3|0|5.5
 PLAYER_STAT|Jordan Poole|BKN|5|1|2|0|0|9.0|3|1|5.5
 PLAYER_STAT|Keon Ellis|BKN|13|2|0|0|0|22.0|0|1|6.5
-PLAYER_STAT|Kevin Durant|HOU|26|6|3|0|1|30.0|8|3|8.2
-PLAYER_STAT|Jabari Smith Jr.|HOU|6|4|1|0|0|12.0|0|0|6.0
-PLAYER_STAT|Alperen Sengun|HOU|27|11|7|0|0|32.0|9|1|8.7
-PLAYER_STAT|Fred VanVleet|HOU|2|3|2|1|1|24.0|5|0|5.5
-PLAYER_STAT|Amen Thompson|HOU|20|4|3|1|0|30.0|5|2|7.4
-PLAYER_STAT|Jae'Sean Tate|HOU|4|1|0|0|0|5.0|2|0|5.7
-PLAYER_STAT|Tari Eason|HOU|12|7|1|1|2|28.0|7|3|7.0
-PLAYER_STAT|Isaiah Crawford|HOU|0|2|0|0|1|5.0|2|0|5.1
-PLAYER_STAT|Clint Capela|HOU|4|9|0|1|0|10.0|0|0|6.0
-PLAYER_STAT|Marcus Smart|HOU|16|5|3|0|0|29.0|4|4|7.8
-PLAYER_STAT|Reed Sheppard|HOU|3|2|3|0|0|17.0|3|1|5.2
-PLAYER_STAT|Kris Murray|MEM|6|1|2|1|1|22.0|5|2|5.9
-PLAYER_STAT|Cedric Coward|MEM|24|3|2|0|1|25.0|10|5|8.6
-PLAYER_STAT|Jaylen Wells|MEM|14|2|2|0|2|27.0|6|1|7.2
-PLAYER_STAT|Zach Edey|MEM|9|5|2|1|0|22.0|4|0|6.1
-PLAYER_STAT|Cam Spencer|MEM|21|2|11|0|3|32.0|13|4|8.9
-PLAYER_STAT|Jerami Grant|MEM|19|4|1|0|0|20.0|8|5|8.2
-PLAYER_STAT|Olivier-Maxence Prosper|MEM|0|0|0|0|0|5.0|0|0|4.9
-PLAYER_STAT|Taylor Hendricks|MEM|10|4|0|1|0|15.0|3|2|6.5
-PLAYER_STAT|Isaiah Stewart|MEM|9|5|0|2|0|12.0|4|1|6.2
-PLAYER_STAT|Scotty Pippen Jr.|MEM|20|3|4|0|4|22.0|10|2|8.6
-PLAYER_STAT|Jahmai Mashack|MEM|0|1|2|0|0|11.0|0|0|5.2
-PLAYER_STAT|Javon Small|MEM|0|2|3|0|0|16.0|2|0|4.8
-PLAYER_STAT|Jarrett Allen|CLE|19|11|2|1|0|26.0|8|0|8.7
-PLAYER_STAT|Evan Mobley|CLE|14|10|4|0|1|33.0|6|0|7.5
-PLAYER_STAT|James Harden|CLE|26|2|11|1|1|36.0|14|5|8.7
-PLAYER_STAT|Donovan Mitchell|CLE|21|2|6|0|4|34.0|10|2|7.8
-PLAYER_STAT|Sam Merrill|CLE|8|1|3|0|1|30.0|4|2|6.0
-PLAYER_STAT|Thomas Bryant|CLE|11|6|0|0|0|15.0|3|2|6.5
-PLAYER_STAT|Peyton Watson|CLE|13|5|2|2|2|25.0|8|1|7.5
-PLAYER_STAT|Craig Porter Jr.|CLE|8|3|3|0|0|20.0|3|2|6.2
-PLAYER_STAT|Meleek Thomas|CLE|5|3|1|0|0|20.0|3|1|5.4
-PLAYER_STAT|Duncan Robinson|DET|8|1|5|0|0|22.0|14|2|5.8
-PLAYER_STAT|John Collins|DET|11|1|2|2|0|21.0|11|2|6.4
-PLAYER_STAT|Isaiah Joe|DET|17|1|2|0|0|24.0|8|2|6.3
-PLAYER_STAT|Ausar Thompson|DET|7|8|2|0|3|23.0|18|1|6.6
-PLAYER_STAT|Daniss Jenkins|DET|10|4|4|0|0|21.0|13|2|6.4
-PLAYER_STAT|Tolu Smith|DET|2|3|1|0|0|11.0|3|0|5.5
-PLAYER_STAT|Ronald Holland II|DET|7|1|0|1|0|15.0|8|0|5.4
-PLAYER_STAT|Kevin Huerter|DET|12|5|7|0|0|25.0|9|2|6.9
-PLAYER_STAT|Chaz Lanier|DET|0|0|0|0|0|8.0|0|0|4.5
-PLAYER_STAT|Ebuka Okorie|DET|14|4|1|0|0|20.0|7|0|6.7
-PLAYER_STAT|Brandon Ingram|LAC|11|3|6|0|0|36.0|5|1|5.6
-PLAYER_STAT|Isaiah Jackson|LAC|0|3|0|1|2|8.0|0|0|5.6
-PLAYER_STAT|Brook Lopez|LAC|18|7|3|1|0|22.0|9|5|8.4
-PLAYER_STAT|Darius Garland|LAC|2|0|2|0|2|8.0|4|0|5.7
-PLAYER_STAT|Kobe Sanders|LAC|16|4|0|0|1|26.0|4|4|6.6
-PLAYER_STAT|Baba Miller|LAC|11|6|3|2|1|27.0|7|1|6.9
-PLAYER_STAT|Nick Martinelli|LAC|6|1|0|0|0|9.0|0|0|5.7
-PLAYER_STAT|Yanic Konan Niederhauser|LAC|8|5|0|1|0|15.0|3|0|6.4
-PLAYER_STAT|Max Strus|LAC|18|12|4|0|2|37.0|7|4|7.9
-PLAYER_STAT|Jalen Pickett|LAC|6|0|5|0|1|17.0|4|0|5.8
-PLAYER_STAT|Cam Christie|LAC|0|0|1|0|0|6.0|1|0|4.8
-PLAYER_STAT|Gradey Dick|LAC|5|3|3|0|2|13.0|5|1|6.1
-PLAYER_STAT|Keaton Wagler|LAC|7|5|2|0|0|31.0|0|0|4.1
-PLAYER_STAT|Giannis Antetokounmpo|MIA|28|9|3|1|2|25.0|10|2|9.3
-PLAYER_STAT|Bam Adebayo|MIA|4|6|7|0|2|28.0|6|0|5.8
-PLAYER_STAT|Klay Thompson|MIA|14|3|1|3|0|23.0|7|3|6.4
-PLAYER_STAT|Dru Smith|MIA|0|0|2|0|0|7.0|1|0|4.7
-PLAYER_STAT|Pelle Larsson|MIA|11|0|4|0|0|24.0|3|2|6.8
-PLAYER_STAT|Bobby Portis|MIA|2|4|1|3|1|16.0|7|0|5.5
-PLAYER_STAT|Simone Fontecchio|MIA|0|2|0|0|0|7.0|1|0|4.9
-PLAYER_STAT|Myron Gardner|MIA|5|2|1|0|1|16.0|4|1|5.6
-PLAYER_STAT|Nikola Jovic|MIA|4|2|0|1|0|17.0|3|1|5.1
-PLAYER_STAT|Nick Richards|MIA|2|2|0|1|0|7.0|3|0|5.2
-PLAYER_STAT|Tim Hardaway Jr.|MIA|13|2|1|0|0|10.0|4|3|6.7
-PLAYER_STAT|Tre Donaldson|MIA|0|0|0|0|0|2.0|0|0|5.0
-PLAYER_STAT|Ryan Conwell|MIA|8|1|0|0|0|13.0|2|2|5.5
 PLAYER_STAT|Gui Santos|GSW|2|1|2|2|1|23.0|11|0|5.6
 PLAYER_STAT|Yaxel Lendeborg|GSW|9|10|8|0|0|34.0|12|1|6.6
 PLAYER_STAT|Charles Bassey|GSW|12|5|0|1|0|16.0|10|0|6.8
@@ -683,26 +703,57 @@ PLAYER_STAT|Collin Murray-Boyles|TOR|14|6|4|0|3|25.0|21|1|7.3
 PLAYER_STAT|Malachi Smith|TOR|3|2|4|0|2|15.0|5|1|5.9
 PLAYER_STAT|Ja'Kobe Walter|TOR|5|0|0|0|0|21.0|4|1|4.7
 PLAYER_STAT|Alijah Martin|TOR|11|3|1|0|0|22.0|7|2|6.5
-PLAYER_STAT|OG Anunoby|NYK|12|4|3|0|0|31.0|4|2|6.0
-PLAYER_STAT|Karl-Anthony Towns|NYK|22|15|3|2|2|38.0|13|0|9.1
-PLAYER_STAT|Josh Hart|NYK|11|7|9|0|1|41.0|6|1|6.9
-PLAYER_STAT|Mikal Bridges|NYK|27|1|4|0|1|40.0|10|7|8.6
-PLAYER_STAT|Jalen Brunson|NYK|29|2|7|0|1|38.0|9|2|8.3
-PLAYER_STAT|Dalton Knecht|NYK|3|3|0|0|0|17.0|0|1|5.2
-PLAYER_STAT|Pacome Dadiet|NYK|2|1|1|1|1|17.0|5|0|5.1
-PLAYER_STAT|James Wiseman|NYK|5|2|0|0|0|8.0|2|0|5.6
-PLAYER_STAT|Jose Alvarado|NYK|6|1|0|0|0|16.0|2|2|5.2
-PLAYER_STAT|Tyler Kolek|NYK|0|2|2|0|0|10.0|2|0|5.1
-PLAYER_STAT|AJ Dybantsa|WAS|18|5|4|0|0|33.0|14|1|6.9
-PLAYER_STAT|Kyshawn George|WAS|26|2|5|0|1|35.0|16|3|8.0
-PLAYER_STAT|Alex Sarr|WAS|9|4|2|3|1|31.0|13|3|6.5
-PLAYER_STAT|Trae Young|WAS|19|3|6|0|1|33.0|14|2|7.1
-PLAYER_STAT|Will Riley|WAS|6|1|3|0|4|26.0|12|1|6.5
-PLAYER_STAT|Khris Middleton|WAS|0|1|0|0|0|9.0|2|0|4.4
-PLAYER_STAT|Deandre Ayton|WAS|4|5|1|0|0|17.0|3|0|5.5
-PLAYER_STAT|Bub Carrington|WAS|0|1|0|0|0|6.0|2|0|4.8
-PLAYER_STAT|Bilal Coulibaly|WAS|15|6|2|3|1|25.0|12|3|8.1
-PLAYER_STAT|Tre Johnson|WAS|15|3|3|0|0|24.0|6|3|7.0
+PLAYER_STAT|Dillon Brooks|PHX|6|0|2|0|2|8.0|0|0|6.4
+PLAYER_STAT|Miles Bridges|PHX|8|4|0|0|1|27.0|3|0|5.5
+PLAYER_STAT|Khaman Maluach|PHX|4|4|0|3|0|17.0|5|0|6.1
+PLAYER_STAT|Devin Booker|PHX|26|2|1|0|1|28.0|6|2|7.1
+PLAYER_STAT|Dejounte Murray|PHX|3|2|3|0|0|17.0|3|1|4.1
+PLAYER_STAT|Oso Ighodaro|PHX|4|4|3|0|0|27.0|3|0|5.7
+PLAYER_STAT|Ryan Dunn|PHX|6|5|0|0|2|21.0|4|0|5.9
+PLAYER_STAT|Rasheer Fleming|PHX|7|5|1|0|1|22.0|4|1|6.0
+PLAYER_STAT|Jordan Goodwin|PHX|6|3|2|0|1|24.0|4|2|5.8
+PLAYER_STAT|Jamaree Bouyea|PHX|11|4|2|0|1|31.0|5|1|6.3
+PLAYER_STAT|Kyle Kuzma|MIL|23|6|4|0|2|31.0|7|1|7.7
+PLAYER_STAT|Ousmane Dieng|MIL|0|1|4|0|0|23.0|2|0|5.0
+PLAYER_STAT|Kel'el Ware|MIL|19|19|2|2|2|33.0|12|1|8.9
+PLAYER_STAT|Ryan Rollins|MIL|21|5|4|0|2|37.0|7|2|6.9
+PLAYER_STAT|Brayden Burries|MIL|15|7|2|1|3|36.0|8|1|6.4
+PLAYER_STAT|Pete Nance|MIL|4|3|1|0|1|26.0|4|1|4.9
+PLAYER_STAT|Gary Trent Jr.|MIL|9|1|1|0|1|19.0|0|1|5.6
+PLAYER_STAT|AJ Green|MIL|12|5|2|0|0|32.0|4|3|6.3
+PLAYER_STAT|Kasparas Jakucionis|MIL|1|4|1|0|0|14.0|0|0|4.5
+PLAYER_STAT|Domantas Sabonis|SAC|14|7|2|0|1|36.0|5|0|6.8
+PLAYER_STAT|De'Andre Hunter|SAC|5|3|1|0|0|25.0|3|1|4.9
+PLAYER_STAT|Precious Achiuwa|SAC|18|7|1|0|2|42.0|6|0|6.6
+PLAYER_STAT|Zach LaVine|SAC|25|2|3|0|2|33.0|9|3|8.0
+PLAYER_STAT|Darius Acuff Jr.|SAC|28|3|11|1|0|42.0|13|6|8.3
+PLAYER_STAT|Leaky Black|SAC|2|1|0|0|1|15.0|0|0|5.3
+PLAYER_STAT|Maxime Raynaud|SAC|4|1|2|1|1|12.0|5|0|5.7
+PLAYER_STAT|Gabe Vincent|SAC|0|0|1|0|0|5.0|1|0|5.0
+PLAYER_STAT|Malik Monk|SAC|9|0|3|0|1|18.0|3|1|6.6
+PLAYER_STAT|Emanuel Sharp|SAC|5|1|0|0|3|14.0|5|0|6.0
+PLAYER_STAT|Michael Porter Jr.|NOP|11|9|1|0|0|28.0|4|1|6.3
+PLAYER_STAT|Zion Williamson|NOP|8|3|0|1|3|29.0|0|0|5.9
+PLAYER_STAT|Yves Missi|NOP|2|6|4|0|0|19.0|3|0|5.4
+PLAYER_STAT|Jalen Green|NOP|19|0|1|0|0|35.0|3|2|5.9
+PLAYER_STAT|Jeremiah Fears|NOP|24|5|6|0|1|39.0|9|2|8.9
+PLAYER_STAT|Herbert Jones|NOP|5|2|0|1|0|17.0|3|1|5.5
+PLAYER_STAT|Saddiq Bey|NOP|16|6|2|1|4|31.0|9|2|7.7
+PLAYER_STAT|Trendon Watford|NOP|5|6|3|0|0|22.0|3|0|5.6
+PLAYER_STAT|DeAndre Jordan|NOP|0|0|0|0|0|1.0|0|0|5.0
+PLAYER_STAT|Derik Queen|NOP|7|6|3|2|3|25.0|8|1|6.7
+PLAYER_STAT|Terance Mann|NOP|2|1|0|0|0|10.0|0|0|5.2
+PLAYER_STAT|Wendell Carter Jr.|ORL|10|3|2|0|0|35.0|3|1|5.7
+PLAYER_STAT|Onyeka Okongwu|ATL|21|5|2|1|1|26.0|9|3|8.2
+PLAYER_STAT|Nickeil Alexander-Walker|ATL|19|2|5|1|2|32.0|8|1|7.7
+PLAYER_STAT|Luguentz Dort|ATL|27|9|4|0|1|29.0|8|4|9.5
+PLAYER_STAT|Dyson Daniels|ATL|2|6|6|0|3|31.0|7|0|6.3
+PLAYER_STAT|Kingston Flemings|ATL|11|2|5|0|1|26.0|6|0|6.5
+PLAYER_STAT|Corey Kispert|ATL|16|5|0|0|0|29.0|3|4|7.0
+PLAYER_STAT|Jalen Wilson|ATL|0|0|0|0|0|4.0|0|0|4.6
+PLAYER_STAT|Zuby Ejiofor|ATL|13|9|0|2|0|21.0|5|2|7.5
+PLAYER_STAT|Jock Landale|ATL|11|6|2|0|0|21.0|4|0|6.9
+PLAYER_STAT|RayJ Dennis|ATL|9|4|5|0|0|22.0|4|0|6.3
 PLAYER_STAT|Jake LaRavia|LAL|4|3|0|0|0|18.0|2|1|5.2
 PLAYER_STAT|Walker Kessler|LAL|5|4|0|2|0|25.0|4|0|6.1
 PLAYER_STAT|Matisse Thybulle|LAL|0|4|0|1|1|16.0|3|0|5.1
@@ -744,46 +795,6 @@ PLAYER_STAT|Luke Kornet|SAS|0|1|0|0|0|4.0|1|0|4.5
 PLAYER_STAT|Tarris Reed Jr.|SAS|3|1|0|0|0|10.0|2|0|5.1
 PLAYER_STAT|Jordan McLaughlin|SAS|0|0|2|0|1|4.0|2|0|5.4
 PLAYER_STAT|Ja'Kobi Gillespie|SAS|2|0|2|0|0|13.0|2|0|5.3
-PLAYER_STAT|Domantas Sabonis|SAC|14|7|2|0|1|36.0|5|0|6.8
-PLAYER_STAT|De'Andre Hunter|SAC|5|3|1|0|0|25.0|3|1|4.9
-PLAYER_STAT|Precious Achiuwa|SAC|18|7|1|0|2|42.0|6|0|6.6
-PLAYER_STAT|Zach LaVine|SAC|25|2|3|0|2|33.0|9|3|8.0
-PLAYER_STAT|Darius Acuff Jr.|SAC|28|3|11|1|0|42.0|13|6|8.3
-PLAYER_STAT|Leaky Black|SAC|2|1|0|0|1|15.0|0|0|5.3
-PLAYER_STAT|Maxime Raynaud|SAC|4|1|2|1|1|12.0|5|0|5.7
-PLAYER_STAT|Gabe Vincent|SAC|0|0|1|0|0|5.0|1|0|5.0
-PLAYER_STAT|Malik Monk|SAC|9|0|3|0|1|18.0|3|1|6.6
-PLAYER_STAT|Emanuel Sharp|SAC|5|1|0|0|3|14.0|5|0|6.0
-PLAYER_STAT|Michael Porter Jr.|NOP|11|9|1|0|0|28.0|4|1|6.3
-PLAYER_STAT|Zion Williamson|NOP|8|3|0|1|3|29.0|0|0|5.9
-PLAYER_STAT|Yves Missi|NOP|2|6|4|0|0|19.0|3|0|5.4
-PLAYER_STAT|Jalen Green|NOP|19|0|1|0|0|35.0|3|2|5.9
-PLAYER_STAT|Jeremiah Fears|NOP|24|5|6|0|1|39.0|9|2|8.9
-PLAYER_STAT|Herbert Jones|NOP|5|2|0|1|0|17.0|3|1|5.5
-PLAYER_STAT|Saddiq Bey|NOP|16|6|2|1|4|31.0|9|2|7.7
-PLAYER_STAT|Trendon Watford|NOP|5|6|3|0|0|22.0|3|0|5.6
-PLAYER_STAT|DeAndre Jordan|NOP|0|0|0|0|0|1.0|0|0|5.0
-PLAYER_STAT|Derik Queen|NOP|7|6|3|2|3|25.0|8|1|6.7
-PLAYER_STAT|Terance Mann|NOP|2|1|0|0|0|10.0|0|0|5.2
-PLAYER_STAT|Dillon Brooks|PHX|6|0|2|0|2|8.0|0|0|6.4
-PLAYER_STAT|Miles Bridges|PHX|8|4|0|0|1|27.0|3|0|5.5
-PLAYER_STAT|Khaman Maluach|PHX|4|4|0|3|0|17.0|5|0|6.1
-PLAYER_STAT|Devin Booker|PHX|26|2|1|0|1|28.0|6|2|7.1
-PLAYER_STAT|Dejounte Murray|PHX|3|2|3|0|0|17.0|3|1|4.1
-PLAYER_STAT|Oso Ighodaro|PHX|4|4|3|0|0|27.0|3|0|5.7
-PLAYER_STAT|Ryan Dunn|PHX|6|5|0|0|2|21.0|4|0|5.9
-PLAYER_STAT|Rasheer Fleming|PHX|7|5|1|0|1|22.0|4|1|6.0
-PLAYER_STAT|Jordan Goodwin|PHX|6|3|2|0|1|24.0|4|2|5.8
-PLAYER_STAT|Jamaree Bouyea|PHX|11|4|2|0|1|31.0|5|1|6.3
-PLAYER_STAT|Kyle Kuzma|MIL|23|6|4|0|2|31.0|7|1|7.7
-PLAYER_STAT|Ousmane Dieng|MIL|0|1|4|0|0|23.0|2|0|5.0
-PLAYER_STAT|Kel'el Ware|MIL|19|19|2|2|2|33.0|12|1|8.9
-PLAYER_STAT|Ryan Rollins|MIL|21|5|4|0|2|37.0|7|2|6.9
-PLAYER_STAT|Brayden Burries|MIL|15|7|2|1|3|36.0|8|1|6.4
-PLAYER_STAT|Pete Nance|MIL|4|3|1|0|1|26.0|4|1|4.9
-PLAYER_STAT|Gary Trent Jr.|MIL|9|1|1|0|1|19.0|0|1|5.6
-PLAYER_STAT|AJ Green|MIL|12|5|2|0|0|32.0|4|3|6.3
-PLAYER_STAT|Kasparas Jakucionis|MIL|1|4|1|0|0|14.0|0|0|4.5
 PLAYER_STAT|Toumani Camara|POR|25|7|2|0|2|41.0|11|6|8.1
 PLAYER_STAT|Deni Avdija|POR|27|12|9|1|2|44.0|12|1|8.9
 PLAYER_STAT|Donovan Clingan|POR|9|6|1|3|2|31.0|8|1|6.5
@@ -794,10 +805,6 @@ PLAYER_STAT|Jrue Holiday|POR|15|2|5|0|1|36.0|6|2|6.0
 PLAYER_STAT|Scoot Henderson|POR|7|4|4|0|1|37.0|4|1|5.2
 PLAYER_STAT|Sidy Cissoko|POR|11|1|2|1|0|27.0|5|3|6.7
 PLAYER_STAT|Coby White|CHA|7|2|3|0|1|13.0|4|0|6.1
-PLAYER_STAT|Dylan Cardwell|SAC|10|9|0|1|0|15.0|0|0|6.6
-PLAYER_STAT|Daeqwon Plowden|SAC|3|2|1|0|0|13.0|3|1|5.6
-PLAYER_STAT|Davion Mitchell|MIA|12|2|9|0|1|32.0|6|1|6.9
-PLAYER_STAT|Luke Kennard|PHX|0|1|1|0|1|13.0|3|0|4.6
 PLAYER_STAT|Zach Collins|CHI|11|3|3|0|0|21.0|4|3|6.9
 PLAYER_STAT|Leonard Miller|CHI|14|7|0|0|0|20.0|3|1|7.0
 PLAYER_STAT|Dailyn Swain|CHI|2|0|2|0|0|8.0|2|0|5.3
@@ -812,17 +819,6 @@ PLAYER_STAT|Moussa Cisse|DAL|0|0|0|0|0|4.0|2|0|4.8
 PLAYER_STAT|Marcus Sasser|DAL|0|0|0|0|0|2.0|0|0|4.9
 PLAYER_STAT|Max Christie|DAL|9|2|0|0|0|23.0|9|3|6.1
 PLAYER_STAT|Walter Clayton Jr.|DAL|0|0|2|0|0|10.0|5|0|4.4
-PLAYER_STAT|Wendell Carter Jr.|ORL|10|3|2|0|0|35.0|3|1|5.7
-PLAYER_STAT|Onyeka Okongwu|ATL|21|5|2|1|1|26.0|9|3|8.2
-PLAYER_STAT|Nickeil Alexander-Walker|ATL|19|2|5|1|2|32.0|8|1|7.7
-PLAYER_STAT|Luguentz Dort|ATL|27|9|4|0|1|29.0|8|4|9.5
-PLAYER_STAT|Dyson Daniels|ATL|2|6|6|0|3|31.0|7|0|6.3
-PLAYER_STAT|Kingston Flemings|ATL|11|2|5|0|1|26.0|6|0|6.5
-PLAYER_STAT|Corey Kispert|ATL|16|5|0|0|0|29.0|3|4|7.0
-PLAYER_STAT|Jalen Wilson|ATL|0|0|0|0|0|4.0|0|0|4.6
-PLAYER_STAT|Zuby Ejiofor|ATL|13|9|0|2|0|21.0|5|2|7.5
-PLAYER_STAT|Jock Landale|ATL|11|6|2|0|0|21.0|4|0|6.9
-PLAYER_STAT|RayJ Dennis|ATL|9|4|5|0|0|22.0|4|0|6.3
 PLAYER_STAT|Jarred Vanderbilt|LAL|0|6|2|0|1|11.0|3|0|5.7
 PLAYER_STAT|Cameron Carr|LAL|11|2|1|0|0|12.0|4|3|6.0
 PLAYER_STAT|Cameron Johnson|DEN|11|5|4|0|1|20.0|5|1|7.4
@@ -843,14 +839,38 @@ PLAYER_STAT|Tre Mann|WAS|3|0|0|0|0|3.0|0|1|5.4
 PLAYER_STAT|Egor Demin|BKN|11|2|0|0|1|21.0|4|3|5.6
 PLAYER_STAT|Josh Dix|OKC|0|0|1|0|0|11.0|4|0|4.8
 PLAYER_STAT|Dorian Finney-Smith|ATL|2|1|0|0|1|4.0|0|0|5.4
+PLAYER_STAT|Harrison Barnes|SAS|0|1|0|0|0|3.0|1|0|4.7
+PLAYER_STAT|David Jones Garcia|SAS|2|4|3|1|0|10.0|0|0|5.8
+PLAYER_STAT|Bryce McGowens|NOP|9|1|1|0|0|23.0|3|0|5.7
+PLAYER_STAT|Paul Reed|DET|10|7|0|0|0|16.0|9|0|6.0
+PLAYER_STAT|Javonte Green|DET|0|1|0|2|1|21.0|6|0|4.6
+PLAYER_STAT|Baylor Scheierman|BOS|6|4|1|0|1|28.0|4|2|5.8
+PLAYER_STAT|Dylan Cardwell|SAC|10|9|0|1|0|15.0|0|0|6.6
+PLAYER_STAT|Daeqwon Plowden|SAC|3|2|1|0|0|13.0|3|1|5.6
+PLAYER_STAT|Davion Mitchell|MIA|12|2|9|0|1|32.0|6|1|6.9
+PLAYER_STAT|Luke Kennard|PHX|0|1|1|0|1|13.0|3|0|4.6
+PLAYER_STAT|Cormac Ryan|MIL|0|0|0|0|0|1.0|0|0|5.0
+PLAYER_STAT|LeBron James|PHI|21|5|9|0|1|34.0|0|5|8.4
+PLAYER_STAT|Adem Bona|PHI|8|5|0|1|1|19.0|4|0|6.3
+PLAYER_STAT|Jaylen Brown|PHI|20|5|6|1|2|31.0|8|2|7.4
+PLAYER_STAT|Tyrese Maxey|PHI|17|6|2|1|1|31.0|6|0|6.3
+PLAYER_STAT|VJ Edgecombe|PHI|7|1|3|0|2|29.0|5|1|4.5
+PLAYER_STAT|Dean Wade|PHI|6|5|2|1|0|23.0|4|2|6.2
+PLAYER_STAT|Jabari Walker|PHI|9|1|0|0|1|20.0|3|2|6.1
+PLAYER_STAT|Dominick Barlow|PHI|4|1|0|0|2|13.0|4|0|5.6
+PLAYER_STAT|Kentavious Caldwell-Pope|PHI|5|4|1|0|1|20.0|4|1|5.8
+PLAYER_STAT|Anfernee Simons|PHI|12|2|2|0|1|26.0|5|2|7.0
+PLAYER_STAT|Jaden Akins|NYK|0|0|0|0|0|6.0|0|0|4.7
+PLAYER_STAT|Norchad Omier|CLE|0|2|0|0|0|3.0|0|0|5.0
 PLAYER_STAT|Jamal Cain|ORL|0|1|0|0|0|1.0|1|0|4.9
 PLAYER_STAT|Colin Castleton|ORL|6|6|1|0|0|12.0|3|0|6.2
 PLAYER_STAT|Alex Morales|ORL|0|0|0|0|0|1.0|0|0|4.9
 PLAYER_STAT|Jase Richardson|ORL|3|0|3|0|2|12.0|0|1|5.7
-PLAYER_STAT|Paul Reed|DET|10|7|0|0|0|16.0|9|0|6.0
-PLAYER_STAT|Javonte Green|DET|0|1|0|2|1|21.0|6|0|4.6
-PLAYER_STAT|Baylor Scheierman|BOS|6|4|1|0|1|28.0|4|2|5.8
-PLAYER_STAT|Cormac Ryan|MIL|0|0|0|0|0|1.0|0|0|5.0
+PLAYER_STAT|Micah Potter|POR|7|3|0|1|0|15.0|3|2|5.6
+PLAYER_STAT|Branden Carlson|POR|4|2|1|0|0|11.0|0|0|5.8
+PLAYER_STAT|Yang Hansen|POR|4|2|2|0|0|6.0|0|0|5.7
+PLAYER_STAT|Joshua Jefferson|BKN|3|1|1|0|2|8.0|5|1|5.8
+PLAYER_STAT|Tyler Bilodeau|BKN|6|3|0|0|0|17.0|2|2|5.4
 PLAYER_STAT|Pascal Siakam|IND|20|8|1|1|1|25.0|6|1|7.3
 PLAYER_STAT|Jalen Slawson|IND|0|1|0|0|0|8.0|1|0|4.9
 PLAYER_STAT|Ivica Zubac|IND|13|8|1|1|0|27.0|5|0|7.1
@@ -862,51 +882,27 @@ PLAYER_STAT|T.J. McConnell|IND|6|4|8|0|2|21.0|6|0|6.0
 PLAYER_STAT|Kelly Oubre Jr.|IND|6|7|0|1|1|26.0|4|1|5.6
 PLAYER_STAT|Blake Wesley|IND|2|5|6|0|0|27.0|4|0|5.4
 PLAYER_STAT|Johnny Furphy|IND|2|1|0|0|0|10.0|2|0|5.0
-PLAYER_STAT|Harrison Barnes|SAS|0|1|0|0|0|3.0|1|0|4.7
-PLAYER_STAT|David Jones Garcia|SAS|2|4|3|1|0|10.0|0|0|5.8
-PLAYER_STAT|Bryce McGowens|NOP|9|1|1|0|0|23.0|3|0|5.7
-PLAYER_STAT|Jaden Akins|NYK|0|0|0|0|0|6.0|0|0|4.7
-PLAYER_STAT|Norchad Omier|CLE|0|2|0|0|0|3.0|0|0|5.0
-PLAYER_STAT|Micah Potter|POR|7|3|0|1|0|15.0|3|2|5.6
-PLAYER_STAT|Branden Carlson|POR|4|2|1|0|0|11.0|0|0|5.8
-PLAYER_STAT|Yang Hansen|POR|4|2|2|0|0|6.0|0|0|5.7
-PLAYER_STAT|Joshua Jefferson|BKN|3|1|1|0|2|8.0|5|1|5.8
-PLAYER_STAT|Tyler Bilodeau|BKN|6|3|0|0|0|17.0|2|2|5.4
-PLAYER_STAT|LeBron James|PHI|21|5|9|0|1|34.0|0|5|8.4
-PLAYER_STAT|Adem Bona|PHI|8|5|0|1|1|19.0|4|0|6.3
-PLAYER_STAT|Jaylen Brown|PHI|20|5|6|1|2|31.0|8|2|7.4
-PLAYER_STAT|Tyrese Maxey|PHI|17|6|2|1|1|31.0|6|0|6.3
-PLAYER_STAT|VJ Edgecombe|PHI|7|1|3|0|2|29.0|5|1|4.5
-PLAYER_STAT|Dean Wade|PHI|6|5|2|1|0|23.0|4|2|6.2
-PLAYER_STAT|Jabari Walker|PHI|9|1|0|0|1|20.0|3|2|6.1
-PLAYER_STAT|Dominick Barlow|PHI|4|1|0|0|2|13.0|4|0|5.6
-PLAYER_STAT|Kentavious Caldwell-Pope|PHI|5|4|1|0|1|20.0|4|1|5.8
-PLAYER_STAT|Anfernee Simons|PHI|12|2|2|0|1|26.0|5|2|7.0
+PLAYER_STAT|Noa Essengue|CHI|9|5|0|1|1|14.0|0|1|6.3
+PLAYER_STAT|Andrew Wiggins|MIA|7|1|1|0|0|14.0|3|1|6.1
+PLAYER_STAT|Terrence Shannon Jr.|MIN|16|1|2|0|0|24.0|0|1|6.5
+PLAYER_STAT|Cameron Boozer|MEM|9|5|6|0|0|21.0|4|0|6.1
 PLAYER_STAT|Nate Ament|MIL|4|1|4|0|0|19.0|0|0|5.7
 PLAYER_STAT|Bogoljub Markovic|MIL|0|1|0|0|0|7.0|1|0|5.1
 PLAYER_STAT|Jericho Sims|MIL|2|1|2|0|0|14.0|3|0|5.3
 PLAYER_STAT|Kam Jones|MIL|2|0|1|0|0|1.0|0|0|5.4
-PLAYER_STAT|Terrence Shannon Jr.|MIN|16|1|2|0|0|24.0|0|1|6.5
-PLAYER_STAT|Cameron Boozer|MEM|9|5|6|0|0|21.0|4|0|6.1
-PLAYER_STAT|Alpha Diallo|DEN|3|1|1|1|0|5.0|4|1|5.5
-PLAYER_STAT|Spencer Jones|DEN|0|1|1|0|0|12.0|2|0|4.8
-PLAYER_STAT|Tyus Jones|DEN|1|0|0|0|0|3.0|1|0|5.1
-PLAYER_STAT|Ryan Nembhard|DEN|1|1|0|0|0|5.0|2|0|4.8
-PLAYER_STAT|Aaron Gordon|LAC|19|4|5|0|0|32.0|5|2|7.0
-PLAYER_STAT|Noa Essengue|CHI|9|5|0|1|1|14.0|0|1|6.3
-PLAYER_STAT|Andrew Wiggins|MIA|7|1|1|0|0|14.0|3|1|6.1
 PLAYER_STAT|Malevy Leons|GSW|2|3|0|2|0|14.0|4|0|5.6
 PLAYER_STAT|Graham Ike|GSW|4|2|4|0|2|18.0|5|0|6.2
 PLAYER_STAT|LJ Cryer|GSW|5|2|1|0|0|15.0|3|1|5.3
 PLAYER_STAT|Elijah Harkless|DET|4|0|2|1|1|13.0|4|0|5.9
 PLAYER_STAT|Jay Huff|IND|2|1|0|0|0|5.0|2|0|5.2
+PLAYER_STAT|Alpha Diallo|DEN|3|1|1|1|0|5.0|4|1|5.5
+PLAYER_STAT|Spencer Jones|DEN|0|1|1|0|0|12.0|2|0|4.8
+PLAYER_STAT|Tyus Jones|DEN|1|0|0|0|0|3.0|1|0|5.1
+PLAYER_STAT|Ryan Nembhard|DEN|1|1|0|0|0|5.0|2|0|4.8
+PLAYER_STAT|Aaron Gordon|LAC|19|4|5|0|0|32.0|5|2|7.0
 PLAYER_STAT|Hannes Steinbach|CHA|6|4|1|0|0|14.0|3|0|6.2
 PLAYER_STAT|Liam McNeeley|CHA|0|0|0|0|0|1.0|0|0|5.0
 PLAYER_STAT|Andre Drummond|NYK|0|0|0|0|0|2.0|0|0|5.0
-PLAYER_STAT|Drew Peterson|CHI|2|3|3|0|2|7.0|5|0|5.7
-PLAYER_STAT|Tobe Awaka|CHI|6|2|0|1|0|7.0|3|0|6.0
-PLAYER_STAT|Jaylin Sellers|CHI|11|2|3|0|4|21.0|8|2|6.9
-PLAYER_STAT|Tyreke Key|TOR|3|2|1|0|2|18.0|5|0|5.4
 PLAYER_STAT|Julian Phillips|HOU|3|0|0|0|0|3.0|1|1|5.4
 PLAYER_STAT|Steven Adams|HOU|2|4|0|0|0|13.0|2|0|4.9
 PLAYER_STAT|Quadir Copeland|HOU|3|0|1|0|0|5.0|2|0|5.2
@@ -915,84 +911,87 @@ PLAYER_STAT|Justin Edwards|PHI|5|2|1|0|0|7.0|3|1|5.8
 PLAYER_STAT|Tacko Fall|PHI|2|0|0|0|0|8.0|1|0|5.1
 PLAYER_STAT|Labaron Philon Jr.|PHI|0|0|2|1|0|7.0|2|0|5.0
 PLAYER_STAT|Rayan Rupert|PHI|2|1|1|0|1|5.0|4|0|5.6
-PLAYER_STAT|Sergio de Larrea|DAL|1|3|1|0|0|9.0|3|0|5.3
-PLAYER_STAT|Micah Peavy|OKC|0|1|0|0|0|4.0|1|0|4.9
 PLAYER_STAT|Rocco Zikarsky|MIN|0|0|0|0|0|3.0|0|0|5.0
-PLAYER_STAT|Draymond Green|GSW|4|5|8|0|0|31.0|4|0|5.6
+PLAYER_STAT|Micah Peavy|OKC|0|1|0|0|0|4.0|1|0|4.9
+PLAYER_STAT|Drew Peterson|CHI|2|3|3|0|2|7.0|5|0|5.7
+PLAYER_STAT|Tobe Awaka|CHI|6|2|0|1|0|7.0|3|0|6.0
+PLAYER_STAT|Jaylin Sellers|CHI|11|2|3|0|4|21.0|8|2|6.9
+PLAYER_STAT|Jarace Walker|IND|3|1|0|0|0|4.0|2|1|5.5
+PLAYER_STAT|Duop Reath|PHX|0|0|0|0|0|4.0|0|0|4.3
+PLAYER_STAT|Pat Spencer|PHX|7|1|1|0|1|9.0|4|0|6.0
 PLAYER_STAT|DaRon Holmes II|DEN|2|2|0|0|0|4.0|2|0|5.1
 PLAYER_STAT|Kevon Looney|LAL|2|3|0|0|0|7.0|2|0|5.4
 PLAYER_STAT|Bronny James|LAL|0|0|0|0|0|9.0|0|0|4.8
 PLAYER_STAT|Jaden Hardy|LAL|6|0|2|0|0|6.0|2|2|5.8
-PLAYER_STAT|Jarace Walker|IND|3|1|0|0|0|4.0|2|1|5.5
-PLAYER_STAT|Duop Reath|PHX|0|0|0|0|0|4.0|0|0|4.3
-PLAYER_STAT|Pat Spencer|PHX|7|1|1|0|1|9.0|4|0|6.0
-INJURY|CJ McCollum|ATL|Injured|The Hawks announced Tuesday that McCollum (عضلة الساق) has progressed to basketball activities and will be re-evaluated in approximately 10-to-14 days.|29 ديسمبر 2026|15 ديسمبر 2026
-INJURY|Mouhamed Gueye|ATL|Injured|Atlanta recalled Gueye (القدم) from the G League's College Park Skyhawks on Tuesday.|7 يناير 2027|16 ديسمبر 2026
-INJURY|Henri Veesaar|ATL|Injured|Veesaar was diagnosed with a torn right ACL and is expected to miss the 2026-27 season, the Hawks announced Monday.|1 يوليو 2027|21 سبتمبر 2026
-INJURY|Aaron Wiggins|ATL|Injured|Wiggins has been diagnosed with left Achilles tendinitis and will be re-evaluated in 10-14 days, Brad Rowland of the Locked On Podcast Network reports.|10 يناير 2027|20 ديسمبر 2026
-INJURY|Grayson Allen|CHA|Doubtful|Allen won't return to Wednesday's game against the Magic due to a right الركبة إصابة. He'll finish with zero points (0-4 FG, 0-1 3Pt), one rebound, one assist and one steal in eight minutes.|26 ديسمبر 2026|24 ديسمبر 2026
-INJURY|Moussa Diabate|CHA|Injured|Diabate (concussion) is خارج التشكيلة لمباراة Wednesday's game against the Magic.|26 ديسمبر 2026|23 ديسمبر 2026
-INJURY|Kon Knueppel|CHA|Injured|Knueppel (العضلة الخلفية) is listed as خارج التشكيلة لمباراة Monday's game against the 76ers.|29 ديسمبر 2026|21 ديسمبر 2026
-INJURY|Patrick Williams|CHI|Injured|Williams (العضلة الخلفية) has been ruled خارج التشكيلة لمباراة Wednesday's game at Miami.|26 ديسمبر 2026|24 ديسمبر 2026
-INJURY|Noa Essengue|CHI|Injured|Essengue (الورك) has been ruled خارج التشكيلة لمباراة Wednesday's game at Miami.|26 ديسمبر 2026|24 ديسمبر 2026
-INJURY|Caleb Wilson|CHI|Injured|Wilson (اليد) has been ruled خارج التشكيلة لمباراة Wednesday's game against Miami.|26 ديسمبر 2026|23 ديسمبر 2026
-INJURY|Jalen Smith|CHI|Injured|Smith (left عضلة الساق strain) is خارج التشكيلة لمباراة Wednesday's game against the Heat.|26 ديسمبر 2026|22 ديسمبر 2026
-INJURY|Jaylon Tyson|CLE|Injured|Tyson is expected to miss at least the next 7-10 days while continuing treatment and rehabilitation of his right الكاحل.|31 ديسمبر 2026|23 ديسمبر 2026
-INJURY|Nae'Qwan Tomlin|CLE|Injured|Tomlin (الظهر) has been ruled خارج التشكيلة لمباراة Tuesday's game against the Spurs.|6 يناير 2027|15 ديسمبر 2026
-INJURY|Tarik Biberovic|DAL|Injured|Biberovic (heel) has been ruled خارج التشكيلة لمباراة Wednesday's game against the Kings.|26 ديسمبر 2026|24 ديسمبر 2026
-INJURY|Naji Marshall|DAL|Injured|Marshall (الكتف) has been ruled خارج التشكيلة لمباراة Wednesday's game against the Kings.|26 ديسمبر 2026|24 ديسمبر 2026
-INJURY|Tobi Lawal|DAL|Injured|Lawal (الكاحل) has been ruled خارج التشكيلة لمباراة Wednesday's game against the Kings.|26 ديسمبر 2026|24 ديسمبر 2026
-INJURY|Jett Howard|DAL|Injured|Howard (الركبة) has been ruled خارج التشكيلة لمباراة Wednesday's game against the Kings.|29 ديسمبر 2026|24 ديسمبر 2026
-INJURY|Kyrie Irving|DAL|Injured|Head coach Dusty May said Monday that Irving (الركبة) won't play in either leg of Dallas' upcoming الظهر-to-الظهر set Tuesday and Wednesday, Christian Clark of The Athletic reports.|26 ديسمبر 2026|21 ديسمبر 2026
-INJURY|Dereck Lively II|DAL|Injured|Lively (القدم) has been cleared for full-contact practices and scrimmages.|29 ديسمبر 2026|21 ديسمبر 2026
-INJURY|P.J. Washington|DAL|Injured|Washington (finger) will miss at least one week, Mike Curtis of The Dallas Morning News reports.|29 ديسمبر 2026|17 ديسمبر 2026
-INJURY|Trevon Brazile|DEN|Injured|Brazile (thumb) will remain on the inactive list for Wednesday's game against the Lakers.|25 ديسمبر 2026|23 ديسمبر 2026
-INJURY|Jalen Duren|DET|Injured|Duren (right العضلة الخلفية إصابة management) is خارج التشكيلة لمباراة Wednesday's game against the Hawks.|26 ديسمبر 2026|23 ديسمبر 2026
-INJURY|Cade Cunningham|DET|Injured|Cunningham (الركبة) will miss at least two more weeks, per Shams Charania of ESPN.|27 ديسمبر 2026|10 ديسمبر 2026
-INJURY|Taurean Prince|DET|Injured|Prince underwent arthroscopic right الركبة عملية جراحية Nov. 18 and will be re-evaluated in four weeks, Eric Vincent of ClutchPoints.com reports.|27 ديسمبر 2026|24 نوفمبر 2026
-INJURY|De'Anthony Melton|GSW|Injured|Melton (left الركبة إصابة management) is خارج التشكيلة لمباراة Wednesday's game against the Clippers.|25 ديسمبر 2026|23 ديسمبر 2026
-INJURY|Moses Moody|GSW|Injured|Moody (الركبة) participated in parts of Wednesday's practice and will continue to increase his on-court workload during practice in the coming weeks.|15 يناير 2027|11 ديسمبر 2026
-INJURY|Jimmy Butler III|GSW|Injured|Butler (الركبة) has been gradually increasing the intensity of his on-court workouts and could be cleared for certain periods of team practice within the next few weeks.|15 يناير 2027|11 ديسمبر 2026
-INJURY|Kristaps Porzingis|GSW|Injured|Porzingis announced on his social media that he's stepping away from basketball.|2 يناير 2027|7 نوفمبر 2026
-INJURY|Jabari Smith Jr.|HOU|Injured|Smith (الكاحل) has been ruled خارج التشكيلة لمباراة Wednesday's game against the 76ers, Varun Shankar of the Houston Chronicle reports.|27 ديسمبر 2026|22 ديسمبر 2026
-INJURY|Braden Smith|IND|Injured|Smith (وعكة صحية) is listed as مشكوك في مشاركته for Wednesday's game against the Suns.|26 ديسمبر 2026|24 ديسمبر 2026
-INJURY|Tyrese Haliburton|IND|Injured|Haliburton (العضلة الخلفية) will be re-evaluated in approximately three weeks, Tony East of Forbes.com reports.|9 يناير 2027|19 ديسمبر 2026
-INJURY|Quenton Jackson|IND|Injured|Jackson (القدم) is expected to miss 10-to-12 weeks, per Dustin Dopirak of The Indianapolis Star.|2 مارس 2027|4 ديسمبر 2026
-INJURY|Ben Sheppard|IND|Injured|Head coach Rick Carlise confirmed Sheppard will miss "months" after undergoing عملية جراحية to repair a torn meniscus in his left الركبة, Tony East of Forbes.com reports.|2 يناير 2027|29 أكتوبر 2026
-INJURY|Darius Garland|LAC|Doubtful|Garland (الكاحل) appeared to tweak his الكاحل during Wednesday's 114-109 win over the Warriors, Farbod Esnaashari of SI.com reports.|26 ديسمبر 2026|24 ديسمبر 2026
-INJURY|Keaton Wagler|LAC|Injured|Head coach Tyronn Lue said that Wagler is تقييم يومي due to groin soreness, Tomer Azarly of ClutchPoints.com reports.|26 ديسمبر 2026|24 ديسمبر 2026
-INJURY|Isaiah Jackson|LAC|Injured|Jackson (وعكة صحية) has been ruled خارج التشكيلة لمباراة Wednesday's game against the Warriors, NBA writer Justin Russo reports.|26 ديسمبر 2026|23 ديسمبر 2026
-INJURY|Bradley Beal|LAC|Injured|Beal (الركبة) will not be ready for the start of the regular season, NBA writer Justin Russo reports.|31 ديسمبر 2026|15 أكتوبر 2026
-INJURY|Jordan Miller|LAC|Injured|Miller underwent عملية جراحية Wednesday to repair a torn left rotator cuff and will be re-evaluated in six months, per Law Murray of The Athletic.|2 مارس 2027|26 أغسطس 2026
-INJURY|Luka Doncic|LAL|Doubtful|Dave McMenamin of ESPN.com reports that no medical imaging is expected to be necessary for Doncic after he left Wednesday's game with a right quad contusion, per a source familiar with the إصابة.|25 ديسمبر 2026|24 ديسمبر 2026
-INJURY|Quinten Post|MEM|Injured|Post (الكاحل) has been ruled خارج التشكيلة لمباراة Wednesday's game against the Raptors.|26 ديسمبر 2026|23 ديسمبر 2026
-INJURY|Karim Lopez|MEM|Injured|Lopez (العضلة الخلفية) has been ruled خارج التشكيلة لمباراة Monday's game at New Orleans.|29 ديسمبر 2026|21 ديسمبر 2026
-INJURY|Lawson Lovering|MEM|Doubtful|Lovering will come off the bench in Tuesday's tilt with the 76ers.|27 ديسمبر 2026|15 ديسمبر 2026
-INJURY|Ty Jerome|MEM|Injured|Jerome will miss at least three weeks due to a moderate right العضلة الخلفية strain, NBA reporter Marc Stein reports.|3 يناير 2027|10 ديسمبر 2026
-INJURY|GG Jackson|MEM|Injured|Jackson underwent a procedure Wednesday to repair a broken fifth metatarsal in his left القدم. He is expected to recover fully and will be re-evaluated in approximately three months.|18 يناير 2027|18 نوفمبر 2026
-INJURY|Richie Saunders|MEM|Injured|Saunders signed a two-way contract with the Grizzlies on Saturday, Shams Charania of ESPN reports.|18 يناير 2027|7 نوفمبر 2026
-INJURY|Nate Ament|MIL|Injured|Ament (الظهر) has been ruled خارج التشكيلة لمباراة Wednesday's meeting with Minnesota, Cameron Ezeir of CBS 58 News reports.|27 ديسمبر 2026|24 ديسمبر 2026
-INJURY|Tyler Herro|MIL|Injured|Herro (lumbar spine spasm) is خارج التشكيلة لمباراة Wednesday's game against the Timberwolves.|27 ديسمبر 2026|23 ديسمبر 2026
-INJURY|Caris LeVert|MIL|Injured|LeVert (الركبة) has been ruled خارج التشكيلة لمباراة Wednesday's game against Minnesota.|27 ديسمبر 2026|23 ديسمبر 2026
-INJURY|Jaime Jaquez Jr.|MIL|Injured|Jaquez (الكاحل) is خارج التشكيلة لمباراة Wednesday's game against Minnesota.|27 ديسمبر 2026|23 ديسمبر 2026
-INJURY|Myles Turner|MIL|Injured|The Bucks announced Monday that Turner sustained a sprained right MCL sprain according to Marc J. Spears of ESPN.com during Saturday's 119-111 win over Oklahoma City. An MRI confirmed the إصابة, and Turner will undergo treatment before being re-evaluated in six weeks.|12 يناير 2027|30 نوفمبر 2026
-INJURY|Terrence Shannon Jr.|MIN|Injured|Shannon (المعصم) has been ruled خارج التشكيلة لمباراة Wednesday's game against Milwaukee, according to the Timberwolves' official إصابة report.|25 ديسمبر 2026|23 ديسمبر 2026
-INJURY|Anthony Edwards|MIN|Injured|Edwards (الركبة) has been ruled خارج التشكيلة لمباراة Monday's game against the Suns.|28 ديسمبر 2026|21 ديسمبر 2026
-INJURY|Joan Beringer|MIN|Injured|Beringer has been diagnosed with a left الركبة posterior capsule sprain and will be re-evaluated in 7-10 days.|27 ديسمبر 2026|16 ديسمبر 2026
-INJURY|Zion Williamson|NOP|Injured|Williamson (personal) has been ruled خارج التشكيلة لمباراة Wednesday's game against Oklahoma City, according to the Pelicans.|26 ديسمبر 2026|23 ديسمبر 2026
-INJURY|Karlo Matkovic|NOP|Injured|Matkovic (Achilles) has been ruled خارج التشكيلة لمباراة Wednesday's game against the Thunder.|26 ديسمبر 2026|23 ديسمبر 2026
-INJURY|Asa Newell|ATL|Injured|Newell underwent عملية جراحية Tuesday for a plantar plate tear in his left great toe, and he will be re-evaluated in approximately four months, Brad Rowland of the Locked On Podcast Network reports.|17 مارس 2027|18 نوفمبر 2026
-INJURY|Jalen Johnson|ATL|Injured|Johnson will be re-evaluated in approximately 10-14 days due to a sprained left الكاحل, Kevin Chouinard of the Hawks' official site reports.|29 ديسمبر 2026|15 ديسمبر 2026
-INJURY|Amari Williams|BOS|Injured|Williams (teeth) will not play Wednesday against Portland following wisdom teeth extraction, John Karalis of Boston Sports Journal reports.|25 ديسمبر 2026|23 ديسمبر 2026
-INJURY|Nolan Traore|BKN|Injured|Traore will be re-evaluated in approximately 8-10 weeks due to a right العضلة الخلفية strain, Michael Scotto of HoopsHype.com reports.|27 يناير 2027|23 نوفمبر 2026
-INJURY|Coby White|CHA|Doubtful|White won't return to Wednesday's game against the Magic due to a left groin إصابة.|26 ديسمبر 2026|24 ديسمبر 2026
+PLAYER_STAT|Tyreke Key|TOR|3|2|1|0|2|18.0|5|0|5.4
+PLAYER_STAT|Draymond Green|GSW|4|5|8|0|0|31.0|4|0|5.6
+PLAYER_STAT|Sergio de Larrea|DAL|1|3|1|0|0|9.0|3|0|5.3
+INJURY|Jalen Johnson|ATL|Injured|سيتم إعادة تقييم جونسون في غضون 10 إلى 14 يومًا تقريبًا بسبب التواء في الكاحل الأيسر، حسبما أفاد كيفن شوينارد من الموقع الرسمي لفريق هوكس.|29 ديسمبر 2026|15 ديسمبر 2026
+INJURY|Henri Veesaar|ATL|Injured|أعلن هوكس يوم الاثنين أنه تم تشخيص إصابة فيزار بتمزق في الرباط الصليبي الأمامي الأيمن ومن المتوقع أن يغيب عن موسم 2026-27.|1 يوليو 2027|21 سبتمبر 2026
+INJURY|Asa Newell|ATL|Injured|خضع نيويل لعملية جراحية يوم الثلاثاء بسبب تمزق في الصفيحة الأخمصية في إصبع قدمه الكبير الأيسر، وسيتم إعادة تقييم حالته خلال أربعة أشهر تقريبًا، حسبما أفاد براد رولاند من شبكة Locked On Podcast Network.|17 مارس 2027|18 نوفمبر 2026
+INJURY|CJ McCollum|ATL|Injured|أعلن فريق هوكس يوم الثلاثاء أن ماكولوم (ربلة الساق) قد تقدم إلى أنشطة كرة السلة وسيتم إعادة تقييمه خلال ما يقرب من 10 إلى 14 يومًا.|29 ديسمبر 2026|15 ديسمبر 2026
+INJURY|Mouhamed Gueye|ATL|Injured|استدعى أتلانتا Gueye (بالقدم) من فريق College Park Skyhawks التابع لدوري G League يوم الثلاثاء.|7 يناير 2027|16 ديسمبر 2026
+INJURY|Aaron Wiggins|ATL|Injured|تم تشخيص إصابة ويجينز بالتهاب وتر العرقوب الأيسر وسيتم إعادة تقييم حالته خلال 10 إلى 14 يومًا، حسبما أفاد براد رولاند من شبكة Locked On Podcast Network.|10 يناير 2027|20 ديسمبر 2026
+INJURY|Nolan Traore|BKN|Injured|ستتم إعادة تقييم تراوري في غضون 8 إلى 10 أسابيع تقريبًا بسبب إجهاد في أوتار الركبة اليمنى، وفقًا لما ذكره مايكل سكوتو من موقع HoopsHype.com.|27 يناير 2027|23 نوفمبر 2026
+INJURY|Amari Williams|BOS|Injured|ويليامز (أسنان) سيغيب عن مباراة الجمعة ضد هيت، حسبما أفاد بوبي كريفيتسكي من موقع Forbes.com.|28 ديسمبر 2026|24 ديسمبر 2026
+INJURY|Kon Knueppel|CHA|Injured|تم إدراج Knueppel (أوتار الركبة) في قائمة المستبعدين من مباراة الاثنين ضد 76ers.|29 ديسمبر 2026|21 ديسمبر 2026
+INJURY|Grayson Allen|CHA|Doubtful|ولن يعود ألين إلى مباراة الأربعاء ضد ماجيك بسبب إصابة في الركبة اليمنى. سينتهي برصيد صفر نقاط (0-4 إف جي، 0-1 3 نقاط)، كرة مرتدة واحدة، تمريرة حاسمة واحدة وسرقة واحدة في ثماني دقائق.|26 ديسمبر 2026|24 ديسمبر 2026
+INJURY|Coby White|CHA|Doubtful|ولن يعود وايت إلى مباراة الأربعاء ضد ماجيك بسبب إصابة في الفخذ الأيسر.|26 ديسمبر 2026|24 ديسمبر 2026
+INJURY|Noa Essengue|CHI|Injured|تم استبعاد Essengue (الورك) من مباراة الأربعاء في ميامي.|26 ديسمبر 2026|24 ديسمبر 2026
+INJURY|Patrick Williams|CHI|Injured|تم استبعاد ويليامز (أوتار الركبة) من مباراة الأربعاء في ميامي.|26 ديسمبر 2026|24 ديسمبر 2026
+INJURY|Caleb Wilson|CHI|Injured|تم استبعاد ويلسون (اليد) من مباراة الأربعاء ضد ميامي.|26 ديسمبر 2026|23 ديسمبر 2026
+INJURY|Jaylon Tyson|CLE|Injured|ومن المتوقع أن يغيب تايسون عن الملاعب لمدة 7 إلى 10 أيام على الأقل أثناء مواصلة العلاج وإعادة تأهيل كاحله الأيمن.|31 ديسمبر 2026|23 ديسمبر 2026
+INJURY|Jalen Smith|CHI|Injured|سميث (إجهاد في ربلة الساق اليسرى) سيغيب عن مباراة الأربعاء ضد هيت.|26 ديسمبر 2026|22 ديسمبر 2026
+INJURY|Tarik Biberovic|DAL|Injured|تم استبعاد بيبروفيتش (الكعب) من مباراة الأربعاء ضد الملوك.|26 ديسمبر 2026|24 ديسمبر 2026
+INJURY|Nae'Qwan Tomlin|CLE|Injured|تم استبعاد توملين (الظهير) من مباراة الثلاثاء ضد توتنهام.|6 يناير 2027|15 ديسمبر 2026
+INJURY|Naji Marshall|DAL|Injured|تم استبعاد مارشال (الكتف) من مباراة الأربعاء ضد الملوك.|26 ديسمبر 2026|24 ديسمبر 2026
+INJURY|Tobi Lawal|DAL|Injured|تم استبعاد لاوال (الكاحل) من مباراة الأربعاء ضد الملوك.|26 ديسمبر 2026|24 ديسمبر 2026
+INJURY|Jett Howard|DAL|Injured|تم استبعاد هوارد (الركبة) من مباراة الأربعاء ضد الملوك.|29 ديسمبر 2026|24 ديسمبر 2026
+INJURY|Moussa Diabate|CHA|Injured|دياباتي (ارتجاج في المخ) سيغيب عن مباراة الأربعاء ضد ماجيك.|26 ديسمبر 2026|23 ديسمبر 2026
+INJURY|Kyrie Irving|DAL|Injured|قال المدرب داستي ماي يوم الاثنين إن إيرفينغ (الركبة) لن يلعب في أي من مباراتي دالاس المتتاليتين يومي الثلاثاء والأربعاء، حسبما أفاد كريستيان كلارك من صحيفة ذا أثليتيك.|26 ديسمبر 2026|21 ديسمبر 2026
+INJURY|Dereck Lively II|DAL|Injured|تم تطهير (القدم) الحية لممارسات الاتصال الكامل والمشاجرات.|29 ديسمبر 2026|21 ديسمبر 2026
+INJURY|Trevon Brazile|DEN|Injured|سيبقى البرازيلي (الإبهام) ضمن القائمة غير النشطة لمباراة الأربعاء ضد ليكرز.|25 ديسمبر 2026|23 ديسمبر 2026
+INJURY|P.J. Washington|DAL|Injured|واشنطن (الإصبع) سوف يغيب لمدة أسبوع واحد على الأقل، مايك كيرتس من دالاس مورنينج نيوز التقارير.|29 ديسمبر 2026|17 ديسمبر 2026
+INJURY|Cade Cunningham|DET|Injured|سيغيب كننغهام (الركبة) لمدة أسبوعين آخرين على الأقل، بحسب شمس شارانيا من ESPN.|27 ديسمبر 2026|10 ديسمبر 2026
+INJURY|Jalen Duren|DET|Injured|دورين (إدارة إصابة في أوتار الركبة اليمنى) سيغيب عن مباراة الأربعاء ضد هوكس.|26 ديسمبر 2026|23 ديسمبر 2026
+INJURY|Taurean Prince|DET|Injured|خضع برنس لعملية جراحية في الركبة اليمنى بالمنظار في 18 تشرين الثاني (نوفمبر) وسيتم إعادة تقييم حالته خلال أربعة أسابيع، حسبما أفاد إريك فنسنت من موقع ClutchPoints.com.|27 ديسمبر 2026|24 نوفمبر 2026
+INJURY|De'Anthony Melton|GSW|Injured|ميلتون (إدارة إصابة الركبة اليسرى) سيغيب عن مباراة الأربعاء ضد كليبرز.|25 ديسمبر 2026|23 ديسمبر 2026
+INJURY|Moses Moody|GSW|Injured|شارك مودي (الركبة) في أجزاء من تدريبات يوم الأربعاء وسيواصل زيادة عبء العمل في الملعب أثناء التدريب في الأسابيع المقبلة.|15 يناير 2027|11 ديسمبر 2026
+INJURY|Jimmy Butler III|GSW|Injured|قام باتلر (الركبة) بزيادة شدة تدريباته في الملعب تدريجيًا ويمكن أن يتم السماح له بالخروج لفترات معينة من تدريب الفريق خلال الأسابيع القليلة المقبلة.|15 يناير 2027|11 ديسمبر 2026
+INJURY|Kristaps Porzingis|GSW|Injured|أعلن بورزينجيس على وسائل التواصل الاجتماعي الخاصة به أنه سيبتعد عن كرة السلة.|2 يناير 2027|7 نوفمبر 2026
+INJURY|Jabari Smith Jr.|HOU|Injured|تم استبعاد سميث (الكاحل) من مباراة الأربعاء ضد 76ers، حسبما أفاد فارون شانكار من هيوستن كرونيكل.|27 ديسمبر 2026|22 ديسمبر 2026
+INJURY|Braden Smith|IND|Injured|تم إدراج سميث (المرض) على أنه مشكوك فيه في مباراة الأربعاء ضد صنز.|26 ديسمبر 2026|24 ديسمبر 2026
+INJURY|Quenton Jackson|IND|Injured|ومن المتوقع أن يغيب جاكسون (بالقدم) لمدة تتراوح بين 10 إلى 12 أسبوعًا، وفقًا لداستن دوبيراك من صحيفة إنديانابوليس ستار.|2 مارس 2027|4 ديسمبر 2026
+INJURY|Tyrese Haliburton|IND|Injured|ستتم إعادة تقييم حالة هاليبرتون (أوتار الركبة) في غضون ثلاثة أسابيع تقريبًا، وفقًا لما ذكره توني إيست من موقع Forbes.com.|9 يناير 2027|19 ديسمبر 2026
+INJURY|Ben Sheppard|IND|Injured|أكد المدرب الرئيسي ريك كارليز أن شيبارد سيغيب "لأشهر" بعد خضوعه لعملية جراحية لإصلاح الغضروف المفصلي الممزق في ركبته اليسرى، حسبما أفاد توني إيست من موقع Forbes.com.|2 يناير 2027|29 أكتوبر 2026
+INJURY|Darius Garland|LAC|Doubtful|بدا أن جارلاند (الكاحل) أصيب بكسر في كاحله خلال الفوز يوم الأربعاء 114-109 على ووريورز، حسبما أفاد فاربود إسناشاري من موقع SI.com.|26 ديسمبر 2026|24 ديسمبر 2026
+INJURY|Keaton Wagler|LAC|Injured|وقال تيرون لو، المدير الفني للمنتخب، إن فاجلر يعاني من آلام في الفخذ بشكل يومي، حسبما أفاد تومر أزارلي من موقع ClutchPoints.com.|26 ديسمبر 2026|24 ديسمبر 2026
+INJURY|Isaiah Jackson|LAC|Injured|تم استبعاد جاكسون (المرض) من مباراة الأربعاء ضد ووريورز، حسبما أفاد كاتب الدوري الاميركي للمحترفين جاستن روسو.|26 ديسمبر 2026|23 ديسمبر 2026
+INJURY|Bradley Beal|LAC|Injured|أفاد جاستن روسو كاتب الدوري الاميركي للمحترفين أن بيل (الركبة) لن يكون جاهزًا لبداية الموسم العادي.|31 ديسمبر 2026|15 أكتوبر 2026
+INJURY|Luka Doncic|LAL|Doubtful|أفاد ديف ماكمينامين من موقع ESPN.com أنه من غير المتوقع أن يكون هناك حاجة إلى تصوير طبي لدونسيتش بعد أن غادر مباراة الأربعاء مصابًا بكدمة في الرباعي الأيمن، وفقًا لمصدر مطلع على الإصابة.|25 ديسمبر 2026|24 ديسمبر 2026
+INJURY|Quinten Post|MEM|Injured|تم استبعاد بوست (الكاحل) من مباراة الأربعاء ضد رابتورز.|26 ديسمبر 2026|23 ديسمبر 2026
+INJURY|Jordan Miller|LAC|Injured|خضع ميلر لعملية جراحية يوم الأربعاء لإصلاح الكفة المدورة اليسرى الممزقة وسيتم إعادة تقييمه خلال ستة أشهر، وفقًا لقانون موراي من The Athletic.|2 مارس 2027|26 أغسطس 2026
+INJURY|Karim Lopez|MEM|Injured|تم استبعاد لوبيز (أوتار الركبة) من مباراة الاثنين في نيو أورليانز.|29 ديسمبر 2026|21 ديسمبر 2026
+INJURY|Lawson Lovering|MEM|Doubtful|سوف يخرج Lovering من مقاعد البدلاء في فريق 76ers يوم الثلاثاء.|27 ديسمبر 2026|15 ديسمبر 2026
+INJURY|Ty Jerome|MEM|Injured|سيغيب جيروم لمدة ثلاثة أسابيع على الأقل بسبب إجهاد معتدل في أوتار الركبة اليمنى، حسبما أفاد مراسل الدوري الاميركي للمحترفين مارك شتاين.|3 يناير 2027|10 ديسمبر 2026
+INJURY|GG Jackson|MEM|Injured|وخضع جاكسون لعملية جراحية يوم الأربعاء لإصلاح كسر في مشط القدم الخامس في قدمه اليسرى. ومن المتوقع أن يتعافى تمامًا وسيتم إعادة تقييم حالته خلال ثلاثة أشهر تقريبًا.|18 يناير 2027|18 نوفمبر 2026
+INJURY|Richie Saunders|MEM|Injured|وقع سوندرز عقدًا ثنائي الاتجاه مع غريزليز يوم السبت، حسبما أفاد شمس شارانيا من ESPN.|18 يناير 2027|7 نوفمبر 2026
+INJURY|Tyler Herro|MIL|Injured|هيرو (تشنج العمود الفقري القطني) سيغيب عن مباراة الأربعاء ضد تيمبروولفز.|27 ديسمبر 2026|23 ديسمبر 2026
+INJURY|Nate Ament|MIL|Injured|تم استبعاد Ament (العودة) من لقاء الأربعاء مع مينيسوتا، حسبما ذكر كاميرون إزير من تقارير CBS 58 News.|27 ديسمبر 2026|24 ديسمبر 2026
+INJURY|Jaime Jaquez Jr.|MIL|Injured|جاكيز (الكاحل) سيغيب عن مباراة الأربعاء ضد مينيسوتا.|27 ديسمبر 2026|23 ديسمبر 2026
+INJURY|Caris LeVert|MIL|Injured|تم استبعاد ليفيرت (الركبة) من مباراة الأربعاء ضد مينيسوتا.|27 ديسمبر 2026|23 ديسمبر 2026
+INJURY|Myles Turner|MIL|Injured|أعلن باكس يوم الاثنين أن تورنر أصيب بالتواء في خط MCL الأيمن وفقًا لمارك جيه سبيرز من موقع ESPN.com خلال فوز السبت 119-111 على أوكلاهوما سيتي. أكد التصوير بالرنين المغناطيسي الإصابة، وسيخضع تيرنر للعلاج قبل إعادة تقييمه خلال ستة أسابيع.|12 يناير 2027|30 نوفمبر 2026
+INJURY|Terrence Shannon Jr.|MIN|Doubtful|تم استبعاد شانون (معصمه) من مباراة الأربعاء ضد ميلووكي، وفقًا لتقرير الإصابة الرسمي لفريق تيمبروولفز.|25 ديسمبر 2026|24 ديسمبر 2026
+INJURY|Anthony Edwards|MIN|Injured|يهدف إدواردز (الركبة) إلى العودة من منتصف إلى أواخر يناير، حسبما أفاد شمس شارانيا من ESPN.|18 يناير 2027|24 ديسمبر 2026
+INJURY|Joan Beringer|MIN|Injured|تم تشخيص إصابة بيرينجر بالتواء المحفظة الخلفية للركبة اليسرى وسيتم إعادة تقييم حالته خلال 7-10 أيام.|27 ديسمبر 2026|16 ديسمبر 2026
+INJURY|Zion Williamson|NOP|Injured|تم استبعاد ويليامسون (شخصيًا) من مباراة الأربعاء ضد أوكلاهوما سيتي، وفقًا لما ذكره البيليكانز.|26 ديسمبر 2026|23 ديسمبر 2026
+INJURY|Karlo Matkovic|NOP|Injured|تم استبعاد ماتكوفيتش (أخيل) من مباراة الأربعاء ضد الرعد.|26 ديسمبر 2026|23 ديسمبر 2026
 INJURY|Bennedict Mathurin|NOP|Injured|Mathurin (القدم) won't play in Sunday's game versus San Antonio.|28 ديسمبر 2026|20 ديسمبر 2026
-INJURY|Miles McBride|NYK|Injured|McBride (groin) won't play in Wednesday's game against the Jazz.|25 ديسمبر 2026|23 ديسمبر 2026
-INJURY|Landry Shamet|NYK|Injured|Shamet (عضلة الساق) has been ruled خارج التشكيلة لمباراة Wednesday's game against the Jazz.|25 ديسمبر 2026|23 ديسمبر 2026
+INJURY|Miles McBride|NYK|Injured|McBride (groin) won't play in Friday's game against the Spurs.|27 ديسمبر 2026|25 ديسمبر 2026
+INJURY|Landry Shamet|NYK|Injured|Shamet (عضلة الساق) won't play Friday against the Spurs.|27 ديسمبر 2026|25 ديسمبر 2026
+INJURY|Jordan Clarkson|NYK|Injured|Clarkson (right plantar fasciitis) is مشكوك في مشاركته for Friday's game against the Spurs.|25 ديسمبر 2026|25 ديسمبر 2026
 INJURY|Mohamed Diawara|NYK|Injured|Diawara (عضلة الساق) will miss at least one week, Kristian Winfield of the New York Daily News reports.|27 ديسمبر 2026|19 ديسمبر 2026
-INJURY|Jordan Clarkson|NYK|Injured|Clarkson (القدم) will be re-evaluated in one week, Stefan Bondy of The New York Post reports.|25 ديسمبر 2026|17 ديسمبر 2026
-INJURY|Jaylin Williams|OKC|Injured|Williams (وعكة صحية) is خارج التشكيلة لمباراة Wednesday's game against the Pelicans, per Rylan Stiles of SI.com.|25 ديسمبر 2026|23 ديسمبر 2026
-INJURY|Alex Caruso|OKC|Injured|Caruso (الكاحل) is خارج التشكيلة لمباراة Wednesday's game against the Pelicans, per Clemente Almanza of USA Today.|25 ديسمبر 2026|23 ديسمبر 2026
+INJURY|Jaylin Williams|OKC|Injured|Williams (وعكة صحية) is خارج التشكيلة لمباراة Friday's game against the Timberwolves, per Clemente Almanza of USA Today.|27 ديسمبر 2026|25 ديسمبر 2026
 INJURY|Ajay Mitchell|OKC|Injured|The Thunder announced that Mitchell suffered a torn ACL and MCL in his left الركبة and will miss the remainder of the season, Shams Charania of ESPN reports.|1 أكتوبر 2027|19 ديسمبر 2026
 INJURY|Jalen Williams|OKC|Injured|Williams (الكاحل) has been ruled خارج التشكيلة لمباراة Monday's game against the Pacers, according to the NBA's official إصابة report.|2 مارس 2027|23 نوفمبر 2026
 INJURY|Thomas Sorber|OKC|Injured|Sorber underwent an arthroscopic الركبة procedure Tuesday to address inflammation at the patellofemoral joint in his right الركبة, and he's expected to return to on-court activities in 6-8 weeks, Steve McGehee of News 9 Oklahoma City reports.|31 يناير 2027|18 نوفمبر 2026
@@ -1005,7 +1004,7 @@ INJURY|Goga Bitadze|ORL|Injured|Bitadze was diagnosed with a ruptured left pecto
 INJURY|Noah Penda|ORL|Injured|Penda (العضلة الخلفية) has been ruled خارج التشكيلة لمباراة Wednesday's game against Cleveland.|6 يناير 2027|16 ديسمبر 2026
 INJURY|Jonathan Isaac|ORL|Injured|Isaac (الركبة) won't play Wednesday versus the Cavs.|29 ديسمبر 2026|16 ديسمبر 2026
 INJURY|Izaiyah Nelson|ORL|Injured|Nelson recently underwent a second عملية جراحية on his left الكاحل and is without a timetable for a return, Jason Beede of the Orlando Sentinel reports.|1 يناير 2027|11 ديسمبر 2026
-INJURY|LeBron James|PHI|Injured|James (الظهر) won't play in Wednesday's game against the Rockets.|25 ديسمبر 2026|23 ديسمبر 2026
+INJURY|LeBron James|PHI|Doubtful|James (الظهر) won't play in Wednesday's game against the Rockets.|25 ديسمبر 2026|24 ديسمبر 2026
 INJURY|Joel Embiid|PHI|Injured|Embiid will be re-evaluated in one week due to a left الكاحل sprain/bone bruise, Kris Rhim of ESPN reports.|29 ديسمبر 2026|21 ديسمبر 2026
 INJURY|Ariel Hukporti|PHI|Injured|Hukporti has sustained a season-ending ruptured right Achilles tendon, per Shams Charania of ESPN.|1 أكتوبر 2027|6 أكتوبر 2026
 INJURY|Dillon Brooks|PHX|Injured|Brooks remains week-to-week in his recovery from a left الركبة strain, Hayden Cilley of ClutchPoints.com reports.|30 ديسمبر 2026|24 ديسمبر 2026
@@ -1078,27 +1077,27 @@ MATCH|espn_401910207|الجولة 32|Dec 29, 2026|3:30 AM KSA|TOR|NOP|Upcoming|v
 MATCH|espn_401910208|الجولة 32|Dec 29, 2026|4:00 AM KSA|BOS|CLE|Upcoming|vs|12/28 - 8:00 PM EST
 MATCH|espn_401910209|الجولة 32|Dec 29, 2026|5:00 AM KSA|PHX|GSW|Upcoming|vs|12/28 - 9:00 PM EST
 MATCH|espn_401910210|الجولة 32|Dec 29, 2026|6:30 AM KSA|DEN|MIN|Upcoming|vs|12/28 - 10:30 PM EST
-NEWS|24 ديسمبر 2026 • 4:43 PM KSA|ESPN NBA|Sources: Timberwolves' Donte DiVincenzo to return on Christmas from torn Achilles|Donte DiVincenzo will return to the Timberwolves' lineup against the Thunder on Christmas Day, eight months after suffering a torn Achilles, sources told ESPN.
-NEWS|24 ديسمبر 2026 • 4:15 PM KSA|ESPN NBA|NBA on Christmas Day: 2026 schedule, where to watch|Marquee NBA games are taking place on Christmas Day.
-NEWS|24 ديسمبر 2026 • 2:52 PM KSA|ESPN NBA|NBA on Christmas day: Key storylines, bold predictions, fantasy stats and more|Here's everything you need to know about the five key NBA matchups on Christmas day, starting with Spurs-Knicks and ending with Nuggets-Warriors.
-NEWS|24 ديسمبر 2026 • 10:03 AM KSA|ESPN NBA|Timberwolves host the Thunder for Christmas day matchup|Oklahoma City Thunder (16-14, ninth in the Western Conference) vs. Minnesota Timberwolves (21-10, fourth in the Western Conference)
-NEWS|24 ديسمبر 2026 • 9:24 PM KSA|ESPN NBA|David Dennis Jr.: 'Joel Embiid looks like a shell of himself'|تغطية رياضية عاجلة من شبكة ESPN لأحدث مجريات فرق ولاعبي دوري NBA اليوم.
-NEWS|24 ديسمبر 2026 • 4:02 PM KSA|ESPN NBA|Stephen Curry plays through elbow إصابة as Warriors lose to Clippers|Stephen Curry returned with 32 points but was clearly hampered by a "mysterious" إصابة to his shooting elbow in the Warriors' loss to the Clippers.
-NEWS|24 ديسمبر 2026 • 7:24 PM KSA|ESPN NBA|Josh Hart calls for Knicks to reflect as New York falls to .500|The Knicks are 15-15 and at square one in myriad ways ahead of a rematch with the league-leading Spurs on Christmas Day.
-NEWS|24 ديسمبر 2026 • 5:25 PM KSA|ESPN NBA|Kevin Durant: 'My heart is with Nike at all times'|تغطية رياضية عاجلة من شبكة ESPN لأحدث مجريات فرق ولاعبي دوري NBA اليوم.
-NEWS|24 ديسمبر 2026 • 4:44 PM KSA|ESPN NBA|Donte DiVincenzo and one of the fastest Achilles recoveries in NBA history|Wolves guard Donte DiVincenzo is set to return only eight months after crumbling to the court because of a torn Achilles. This is the story of how he fast-tracked his recovery -- and just in time.
-NEWS|Thu, 24 Dec 2026 14:43|CBS Sports NBA|Use BetMGM bonus code CBSSPORTS to get $1,500 bonus bets for Eagles vs. Texans on Thursday Night Football|Use the latest MGM promo code CBSSPORTS to get $1,500 in bonus bets if your first bet loses for Texans vs. Eagles betting on Thursday Night Football on Christmas Eve
-NEWS|24 ديسمبر 2026 • 7:37 PM KSA|ESPN NBA|Monica McNutt: Kevin Durant 'deserved a lot better' from Nike|تغطية رياضية عاجلة من شبكة ESPN لأحدث مجريات فرق ولاعبي دوري NBA اليوم.
-NEWS|24 ديسمبر 2026 • 7:25 PM KSA|ESPN NBA|Vincent Goodwill: 'The vibes have been bad' for Knicks|تغطية رياضية عاجلة من شبكة ESPN لأحدث مجريات فرق ولاعبي دوري NBA اليوم.
-NEWS|24 ديسمبر 2026 • 9:00 PM KSA|ESPN NBA|Sources: 76ers' Jaylen Brown partners with ANTA to power 741|Sixers star Jaylen Brown partnered with Chinese company ANTA to power his independently owned brand, 741 Performance, globally, sources told ESPN.
-NEWS|Thu, 24 Dec 2026 14:13|CBS Sports NBA|NFL expert picks for 49ers-Chiefs, loaded Week 16; Christmas wish lists for NBA, MLB teams|Plus, Tom Fornelli knows who's been naughty or nice in the sports world
-NEWS|Thu, 24 Dec 2026 13:42|CBS Sports NBA|LeBron James backs away from youth basketball league after Kevin Durant Nike drama|Paolo Banchero will reportedly also end his involvement with the Futures Basketball League, a direct competitor to Nike's Elite Youth Basketball League
-NEWS|Thu, 24 Dec 2026 13:30|CBS Sports NBA|A holiday gift idea for every NBA team: Blockbuster trades, better health, a little luck and more|With Christmas on the horizon, here's what all 30 teams should be asking for from Santa this year
-NEWS|Wed, 23 Dec 2026 21:00|CBS Sports NBA|NBA Power Rankings: Lakers continue to cement contender status behind league's most dynamic duo|Luka Dončić and Austin Reaves are combining for more than 62 points per game as the Lakers continue to walk a tightrope
-NEWS|Wed, 23 Dec 2026 20:30|CBS Sports NBA|Today's top games to watch, best bets, odds: Nuggets vs. Lakers, Poinsettia Bowl and more|Find best bets and props for the biggest games in sports on Wednesday from the SportsLine Projection Model and top CBS Sports experts
-NEWS|Thu, 24 Dec 2026 18:03|Yahoo Sports NBA|What’s a $3 Billion TV Sports Deal Worth if Nobody Has to Pay?|The lawsuit filed late Wednesday by Charter Communications and three affiliated companies against the Los Angeles Lakers is, at its core, a dispute about whether a company can walk away from a lucrative, long-term spo...
-NEWS|Thu, 24 Dec 2026 17:42|Yahoo Sports NBA|Report: DeMar DeRozan&#39;s future with Nuggets in doubt after he removes himself from game|DeRozan&#39;s role with the Nuggets has been shrinking, particularly after the trade with the Clippers.
-NEWS|Thu, 24 Dec 2026 17:05|Yahoo Sports NBA|NBA fan pleads with Steph Curry, Warriors stars to impregnate sister: ‘Tryin to make it out the hood’|Golden State Warriors guard Stephen Curry interacts with a fan.When Steph Curry to town, everyone wants to meet him and get a moment with legendary basketball star. But sometimes, he’ll...
-NEWS|Thu, 24 Dec 2026 16:13|Yahoo Sports NBA|Draymond Green’s profanity-laced tirade at Clippers fan caught on hot mic|Draymond Green has never been shy to engage in trash talk with opposing players and their fans, and during the Warriors’ 114-109 loss on Wednesday night, he did just that....
-NEWS|Thu, 24 Dec 2026 16:09|Yahoo Sports NBA|DeMar DeRozan reportedly removed himself from blowout win over Lakers, future with team now in doubt|The longtime NBA veteran has been limited to a bench role with the Nuggets this season for the first time in his career.
-NEWS|Thu, 24 Dec 2026 15:54|Yahoo Sports NBA|Highlights: Spurs slug out victory over Nets behind 46 combined points from Harper and Wemby|The Spurs overcome their worst first quarter in four years and improve to 14-2 on the road and 26-6 overall.
+NEWS|24 ديسمبر 2026 • 10:11 PM KSA|ESPN NBA|شمس: سيعود Donte DiVincenzo في يوم عيد الميلاد|تغطية رياضية عاجلة من شبكة ESPN لأحدث مجريات فرق ولاعبي دوري NBA اليوم.
+NEWS|24 ديسمبر 2026 • 7:37 PM KSA|ESPN NBA|مونيكا ماكنوت: كيفن دورانت "يستحق الأفضل" من نايكي|تغطية رياضية عاجلة من شبكة ESPN لأحدث مجريات فرق ولاعبي دوري NBA اليوم.
+NEWS|24 ديسمبر 2026 • 11:38 PM KSA|ESPN NBA|شمس: يهدف أنتوني إدواردز إلى العودة بحلول منتصف وأواخر يناير|تغطية رياضية عاجلة من شبكة ESPN لأحدث مجريات فرق ولاعبي دوري NBA اليوم.
+NEWS|24 ديسمبر 2026 • 9:24 PM KSA|ESPN NBA|ديفيد دينيس جونيور: "جويل إمبييد يبدو وكأنه قوقعة من نفسه"|تغطية رياضية عاجلة من شبكة ESPN لأحدث مجريات فرق ولاعبي دوري NBA اليوم.
+NEWS|24 ديسمبر 2026 • 5:25 PM KSA|ESPN NBA|كيفن دورانت: "قلبي مع نايكي في كل الأوقات"|تغطية رياضية عاجلة من شبكة ESPN لأحدث مجريات فرق ولاعبي دوري NBA اليوم.
+NEWS|24 ديسمبر 2026 • 7:25 PM KSA|ESPN NBA|فنسنت جودويل: "المشاعر كانت سيئة" لنيكس|تغطية رياضية عاجلة من شبكة ESPN لأحدث مجريات فرق ولاعبي دوري NBA اليوم.
+NEWS|24 ديسمبر 2026 • 9:00 PM KSA|ESPN NBA|المصادر: شراكة Jaylen Brown من 76ers مع ANTA لتشغيل 741|قالت مصادر لـ ESPN إن نجم Sixers، Jaylen Brown، دخل في شراكة مع شركة ANTA الصينية لتشغيل علامته التجارية المملوكة بشكل مستقل، 741 Performance، على مستوى العالم.
+NEWS|24 ديسمبر 2026 • 11:21 PM KSA|ESPN NBA|يبدأ أنتوني إدواردز لاعب فريق تمبروولفز التدريبات في الملعب، مستهدفًا العودة في شهر يناير|بدأ أنتوني إدواردز، حارس نجم تيمبروولفز، التدريبات في الملعب ويستهدف العودة في الفترة من منتصف إلى أواخر يناير، وفقًا لشمس شارانيا من ESPN.
+NEWS|24 ديسمبر 2026 • 4:15 PM KSA|ESPN NBA|الدوري الاميركي للمحترفين في يوم عيد الميلاد: جدول 2026، حيث يمكن مشاهدته|تقام مباريات Marquee NBA في يوم عيد الميلاد.
+NEWS|24 ديسمبر 2026 • 4:02 PM KSA|ESPN NBA|يلعب ستيفن كاري بسبب إصابة في المرفق بينما يخسر واريورز أمام كليبرز|وعاد ستيفن كاري مسجلا 32 نقطة لكن من الواضح أنه تعرض لإصابة "غامضة" في مرفقه خلال خسارة واريورز أمام كليبرز.
+NEWS|24 ديسمبر 2026 • 10:18 PM KSA|ESPN NBA|الدوري الاميركي للمحترفين في يوم عيد الميلاد: الوقائع المنظورة الرئيسية، والتنبؤات الجريئة، والإحصائيات الخيالية وأكثر من ذلك|تحديث عاجل من ESPN NBA حول آخر أخبار ومستجدات فرق ولاعبي دوري NBA اليوم.
+NEWS|Thu, 24 Dec 2026 20:30|CBS Sports NBA|أفضل مباريات اليوم التي يجب مشاهدتها، وأفضل الرهانات، والاحتمالات: Texans at Eagles NFL Week 16 TNF، وHawaii Bowl والمزيد|احصل على أفضل الرهانات والدعائم لأكبر الألعاب الرياضية في ليلة عيد الميلاد من نموذج عرض SportsLine وأفضل خبراء CBS Sports
+NEWS|24 ديسمبر 2026 • 4:44 PM KSA|ESPN NBA|Donte DiVincenzo وأحد أسرع عمليات تعافي وتر العرقوب في تاريخ الدوري الاميركي للمحترفين|من المقرر أن يعود حارس الذئاب دونتي ديفينسينزو بعد ثمانية أشهر فقط من سقوطه أمام الملعب بسبب تمزق في وتر العرقوب. هذه هي قصة كيفية تعافيه بسرعة - وفي الوقت المناسب.
+NEWS|Thu, 24 Dec 2026 14:13|CBS Sports NBA|يختار خبراء NFL لـ 49ers-Chiefs، الأسبوع المحمل 16؛ قوائم أمنيات عيد الميلاد لفرق الدوري الاميركي للمحترفين، MLB|بالإضافة إلى ذلك، يعرف توم فورنيللي من كان شقيًا أو لطيفًا في عالم الرياضة
+NEWS|Thu, 24 Dec 2026 13:42|CBS Sports NBA|ليبرون جيمس يتراجع عن دوري كرة السلة للشباب بعد دراما كيفين دورانت نايكي|تحديث عاجل من CBS Sports NBA حول آخر أخبار ومستجدات فرق ولاعبي دوري NBA اليوم.
+NEWS|Thu, 24 Dec 2026 13:30|CBS Sports NBA|فكرة هدية العيد لكل فريق من فرق الرابطة الوطنية لكرة السلة: صفقات ناجحة وصحة أفضل وقليل من الحظ والمزيد|تحديث عاجل من CBS Sports NBA حول آخر أخبار ومستجدات فرق ولاعبي دوري NBA اليوم.
+NEWS|Wed, 23 Dec 2026 21:00|CBS Sports NBA|تصنيفات الدوري الاميركي للمحترفين: يواصل فريق ليكرز تعزيز مكانته كمنافس خلف الثنائي الأكثر ديناميكية في الدوري|يجتمع لوكا دونتشيتش وأوستن ريفز معًا لأكثر من 62 نقطة في المباراة الواحدة حيث يواصل ليكرز السير على حبل مشدود
+NEWS|Wed, 23 Dec 2026 20:30|CBS Sports NBA|أفضل مباريات اليوم التي يمكنك مشاهدتها، وأفضل الرهانات، والاحتمالات: Nuggets vs. Lakers، Poinsettia Bowl والمزيد|احصل على أفضل الرهانات والدعائم لأكبر الألعاب الرياضية يوم الأربعاء من SportsLine Projection Model وأفضل خبراء CBS Sports
+NEWS|Thu, 24 Dec 2026 21:26|Yahoo Sports NBA|وضع لوكا دونسيتش لاعب ليكرز غير واضح في مباراة 76ers بعد إصابة رباعية|قال مصدر لـ...
+NEWS|Thu, 24 Dec 2026 20:35|Yahoo Sports NBA|رد فريق ليكرز بعد أن رفعت شركة Spectrum SportsNet دعوى قضائية مذهلة|أصدر فريق ليكرز بيانًا يوم الخميس بعد أن رفعت شركتا Spectrum SportsNet وCharter Communications دعوى قضائية ضد الامتياز في المحكمة الفيدرالية يوم الأربعاء. طلبت الشركات من قاضٍ فيدرالي أن يقول إن ليكرز...
+NEWS|Thu, 24 Dec 2026 20:29|Yahoo Sports NBA|تم إصدار مقطع فيديو لكاميرا الجسم Lamar Odom Las Vegas DUI: "هل تعرف من أنا؟"|ناقش لامار أودوم مكانته كشخص مشهور عدة مرات أثناء اعتقاله تحت تأثير الكحول في وقت سابق من هذا العام، حسبما أظهرت لقطات كاميرا الجسم التي حصلت عليها صحيفة The Post حصريًا.
+NEWS|Thu, 24 Dec 2026 19:57|Yahoo Sports NBA|يقول كيفن دورانت إن مهمته في الحياة كانت "التبول على موكب (كافز)"|تحديث عاجل من Yahoo Sports NBA حول آخر أخبار ومستجدات فرق ولاعبي دوري NBA اليوم.
+NEWS|Thu, 24 Dec 2026 19:28|Yahoo Sports NBA|سحب DeMar DeRozan نفسه في منتصف المباراة وأصبح مستقبل Nuggets الآن علامة استفهام كبيرة|وبحسب ما ورد خرج اللاعب المخضرم في الدوري الاميركي للمحترفين من مباراة ناجتس ليلة الأربعاء.
+NEWS|Thu, 24 Dec 2026 20:22|Yahoo Sports NBA|كيفن دورانت، لاعب فريق كل النجوم السابق في الدوري الاميركي للمحترفين، يتبادل انتقادات لاذعة في حرب تويتر الفيروسية بعد جدل نايكي|ينتقد كيفن ديورانت فريق كليفلاند كافالييرز 2016. لقد أمضى كيفن ديورانت أسبوعًا حافلًا بالأحداث حيث حصل على نصيبه العادل من الأعداء. ولكن حتى ذلك الحين، كان لا يزال متأكدا من معالجة ...
