@@ -726,5 +726,54 @@
     "arenaPhotoUrl": "https://r2.thesportsdb.com/images/media/player/thumb/8s7xdm1767797394.jpg",
     "fanartUrl": "",
     "thumbUrl": "https://r2.thesportsdb.com/images/media/player/thumb/8s7xdm1767797394.jpg"
+  },
+  "jalensmith": {
+    "renderUrl": "https://r2.thesportsdb.com/images/media/player/cutout/mqh0z91760780056.png",
+    "renderType": "cutout",
+    "arenaPhotoUrl": "https://r2.thesportsdb.com/images/media/player/thumb/bmpjht1760780164.jpg",
+    "fanartUrl": "",
+    "thumbUrl": "https://r2.thesportsdb.com/images/media/player/thumb/bmpjht1760780164.jpg"
+  },
+  "deaaronfox": {
+    "renderUrl": "https://r2.thesportsdb.com/images/media/player/cutout/gzqzfi1781459052.png",
+    "renderType": "cutout",
+    "arenaPhotoUrl": "https://r2.thesportsdb.com/images/media/player/thumb/xniz9s1702380671.jpg",
+    "fanartUrl": "",
+    "thumbUrl": "https://r2.thesportsdb.com/images/media/player/thumb/xniz9s1702380671.jpg"
+  },
+  "fredvanvleet": {
+    "renderUrl": "https://r2.thesportsdb.com/images/media/player/cutout/3uqg4q1700168633.png",
+    "renderType": "cutout",
+    "arenaPhotoUrl": "https://r2.thesportsdb.com/images/media/player/thumb/t4iffv1700168587.jpg",
+    "fanartUrl": "",
+    "thumbUrl": "https://r2.thesportsdb.com/images/media/player/thumb/t4iffv1700168587.jpg"
+  },
+  "mikelbrownjr": {
+    "renderUrl": "https://r2.thesportsdb.com/images/media/player/cutout/wnutsw1787508095.png",
+    "renderType": "cutout",
+    "arenaPhotoUrl": "https://r2.thesportsdb.com/images/media/player/thumb/ldidc71784970150.jpg",
+    "fanartUrl": "",
+    "thumbUrl": "https://r2.thesportsdb.com/images/media/player/thumb/ldidc71784970150.jpg"
+  },
+  "jaimejaquezjr": {
+    "renderUrl": "https://r2.thesportsdb.com/images/media/player/cutout/2pvm1q1792497873.png",
+    "renderType": "cutout",
+    "arenaPhotoUrl": "https://r2.thesportsdb.com/images/media/player/thumb/b325374cef4c97f2787faa8ceb6b6575.jpg",
+    "fanartUrl": "",
+    "thumbUrl": "https://r2.thesportsdb.com/images/media/player/thumb/b325374cef4c97f2787faa8ceb6b6575.jpg"
+  },
+  "ruihachimura": {
+    "renderUrl": "https://r2.thesportsdb.com/images/media/player/cutout/nlkepv1702320319.png",
+    "renderType": "cutout",
+    "arenaPhotoUrl": "https://r2.thesportsdb.com/images/media/player/thumb/bf4hrg1702320255.jpg",
+    "fanartUrl": "",
+    "thumbUrl": "https://r2.thesportsdb.com/images/media/player/thumb/bf4hrg1702320255.jpg"
+  },
+  "graysonallen": {
+    "renderUrl": "https://r2.thesportsdb.com/images/media/player/cutout/gp1kbr1792418195.png",
+    "renderType": "cutout",
+    "arenaPhotoUrl": "https://r2.thesportsdb.com/images/media/player/thumb/ol1b5s1698862786.jpg",
+    "fanartUrl": "",
+    "thumbUrl": "https://r2.thesportsdb.com/images/media/player/thumb/ol1b5s1698862786.jpg"
   }
 }
