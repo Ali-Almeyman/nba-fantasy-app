@@ -1,7 +1,7 @@
 {
-  "name": "NBA Fantasy 2026-27",
+  "name": "NBA Fantasy",
   "short_name": "NBA Fantasy",
-  "description": "NBA Fantasy 2026-27 • Official Broadcast Edition",
+  "description": "NBA Fantasy — Manage your squad and compete in leagues",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

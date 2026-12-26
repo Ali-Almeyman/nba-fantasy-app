@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png" />
-  <title>NBA Fantasy 2026-27 • Official Broadcast Edition</title>
+  <title>فانتازي NBA</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <!-- Firebase Compat SDKs (Auth + Cloud Firestore) -->
@@ -433,7 +433,7 @@
       box-shadow: 0 8px 22px rgba(255, 107, 0, 0.16);
     }
 
-    /* متجر البطاقات والخواص الفخم */
+    /* متجر البطاقات والخواص */
     .shop-chip-card {
       background: linear-gradient(165deg, var(--bg-card-top) 0%, var(--bg-card) 100%);
       border-radius: 24px;
@@ -446,13 +446,13 @@
     .shop-art-stage {
       position: relative;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.06) 0%, #090E18 78%);
+      background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.05) 0%, #0B111C 76%);
     }
-    .shop-art-stage img {
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    .shop-art-stage svg.chip-emblem-svg {
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .shop-chip-card:hover .shop-art-stage img {
-      transform: scale(1.045);
+    .shop-chip-card:hover .shop-art-stage svg.chip-emblem-svg {
+      transform: scale(1.06);
     }
 
     /* واجهة مستشار الفانتازي الذكي (AI Coach — تدرج بنفسجي داكن وسماوي هادئ) */
@@ -1480,56 +1480,52 @@
     const UPDATE_MODAL_KEY = 'nba_fpl_historic_update_v3_seen';
     const SUPPORT_URL = 'https://creators.sa/1radx1';
 
-    // كتالوج متجر البطاقات والخواص الرسمي (الأسعار المعتمدة + الصور الفنية + مضاعفة روكي أوف ذا يير ×2)
+    // كتالوج متجر البطاقات والخواص الرسمي (هوية هندسية بسيطة بدون صور AI ثقيلة)
     const CHIP_SHOP_CATALOG = [
       {
         code: 'tc',
         price: 400,
-        nameAr: 'الكابتن الثلاثي',
-        nameEn: 'Triple Captain',
-        badge: '3x',
+        nameAr: 'مضاعفة ثلاثية',
+        nameEn: 'Triple Multiplier',
+        badge: '3X',
         accent: '#F59E0B',
         accentSoft: 'rgba(245, 158, 11, 0.14)',
-        borderColor: 'rgba(245, 158, 11, 0.58)',
-        glowShadow: '0 10px 32px rgba(245, 158, 11, 0.18)',
-        img: './assets/chip-triple-captain.png',
-        shortDescAr: 'تضاعف نقاط كابتنك ×3 طوال الجولة',
-        shortDescEn: '3x Captain points for the entire Round',
-        descAr: 'تضاعف نقاط الكابتن الأساسي ×3 بدلاً من ×2 في جميع مبارياته بالجولة (مثالية مع جولات الباك تو باك B2B).',
-        descEn: 'Multiplies your Captain’s points by 3x instead of 2x across all games in the Round (ideal for B2B).'
+        borderColor: 'rgba(245, 158, 11, 0.55)',
+        glowShadow: '0 10px 30px rgba(245, 158, 11, 0.14)',
+        shortDescAr: 'تُضاعف نقاط الكابتن ×3 في الجولة الحالية',
+        shortDescEn: 'Multiplies your Captain’s points by 3x in the current Round',
+        descAr: 'تُضاعف نقاط الكابتن ×3 في الجولة الحالية بدلاً من ×2 عبر جميع مبارياته.',
+        descEn: 'Multiplies your Captain’s points by 3x instead of 2x across all games in the current Round.'
       },
       {
         code: 'bb',
         price: 200,
-        nameAr: 'الدكة الذهبية',
-        nameEn: 'Golden Bench',
+        nameAr: 'بنش بوست',
+        nameEn: 'Bench Boost',
         badge: 'BENCH',
         accent: '#A855F7',
-        accentSoft: 'rgba(168, 85, 247, 0.15)',
-        borderColor: 'rgba(168, 85, 247, 0.58)',
-        glowShadow: '0 10px 32px rgba(168, 85, 247, 0.20)',
-        img: './assets/chip-golden-bench.png',
-        shortDescAr: 'تُحتسب نقاط بدلائك الثلاثة كاملة',
-        shortDescEn: 'All 3 bench players’ points count',
-        descAr: 'تُحتسب نقاط بدلائك الثلاثة على الدكة كاملة وتُضاف مباشرة إلى مجموع نقاطك في الجولة مع الأساسيين.',
-        descEn: 'Counts all 3 substitutes on your bench in full and adds them directly to your Round score.'
+        accentSoft: 'rgba(168, 85, 247, 0.14)',
+        borderColor: 'rgba(168, 85, 247, 0.55)',
+        glowShadow: '0 10px 30px rgba(168, 85, 247, 0.15)',
+        shortDescAr: 'تفعيل نقاط الاحتياط (الدكة) وإضافتها لمجموع الجولة',
+        shortDescEn: 'Activates bench players’ points and adds them to your Round total',
+        descAr: 'تفعيل نقاط الاحتياط (الدكة) وإضافتها بالكامل إلى مجموع نقاطك في الجولة الحالية.',
+        descEn: 'Activates all 3 bench players’ points and adds them in full to your current Round total.'
       },
       {
         code: 'rk',
         price: 50,
         nameAr: 'روكي أوف ذا يير',
         nameEn: 'Rookie of the Year',
-        badge: '2x ROTY',
+        badge: '2X',
         accent: '#38BDF8',
-        accent2: '#F59E0B',
         accentSoft: 'rgba(56, 189, 248, 0.14)',
-        borderColor: 'rgba(56, 189, 248, 0.60)',
-        glowShadow: '0 10px 32px rgba(56, 189, 248, 0.18), 0 0 20px rgba(245, 158, 11, 0.14)',
-        img: './assets/chip-roty.png',
-        shortDescAr: 'تفعيل الروكي مع مضاعفة نقاطه ×2',
-        shortDescEn: 'Activates Rookie with 2x DOUBLE points',
-        descAr: 'عند تفعيل هذه البطاقة في الجولة تُحتسب نقاط اللاعب الموجود في خانة الروكي وتُضاعف نقاطه (×2 دبل النقاط) وتُضاف مباشرة لمجموعك.',
-        descEn: 'Activates your free Rookie slot and DOUBLES (2x) your Rookie’s points straight into your Round total.'
+        borderColor: 'rgba(56, 189, 248, 0.55)',
+        glowShadow: '0 10px 30px rgba(56, 189, 248, 0.14)',
+        shortDescAr: 'تفعيل نقاط اللاعب الروكي ومضاعفتها ×2 في الجولة الحالية',
+        shortDescEn: 'Activates your Rookie’s points and doubles (2x) them in the current Round',
+        descAr: 'تفعيل نقاط اللاعب الروكي ومضاعفتها ×2 في الجولة الحالية وإضافتها مباشرة إلى مجموعك.',
+        descEn: 'Activates your Rookie slot and doubles (2x) your Rookie’s points straight into your current Round total.'
       },
       {
         code: 'fh',
@@ -1539,15 +1535,52 @@
         badge: '∞',
         accent: '#10B981',
         accentSoft: 'rgba(16, 185, 129, 0.14)',
-        borderColor: 'rgba(16, 185, 129, 0.58)',
-        glowShadow: '0 10px 32px rgba(16, 185, 129, 0.18)',
-        img: './assets/chip-free-hit.png',
-        shortDescAr: 'تبديلات غير محدودة بدون خصم لجولة',
-        shortDescEn: 'Unlimited free transfers for 1 Round',
-        descAr: 'تمنحك حرية تغيير تشكيلتك بالكامل بعدد غير محدود من الانتقالات مجاناً وبدون أي خصم نقاط لجولة واحدة.',
-        descEn: 'Gives you unlimited free transfers across your entire squad with zero point penalty for one Round.'
+        borderColor: 'rgba(16, 185, 129, 0.55)',
+        glowShadow: '0 10px 30px rgba(16, 185, 129, 0.14)',
+        shortDescAr: 'تغيير تشكيلتك بالكامل لجولة واحدة دون خصم',
+        shortDescEn: 'Change your entire squad for one Round with zero deduction',
+        descAr: 'تغيير تشكيلتك بالكامل بعدد غير محدود من الانتقالات لجولة واحدة دون أي خصم نقاط.',
+        descEn: 'Change your entire squad with unlimited transfers for one Round with zero point deduction.'
       }
     ];
+
+    // الشعار الهندسي المعماري الرسمي للتطبيق (NF Monogram)
+    function renderAppLogoSVG(sizeClass = 'w-9 h-9', framed = true) {
+      const inner = `<svg class="${framed ? 'w-[78%] h-[78%]' : sizeClass} shrink-0 select-none" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M 22 96 V 24 H 36 L 64 70 V 24 H 77.5 V 96 H 63.5 L 35.5 50 V 96 Z" fill="#FFFFFF"/>
+        <path d="M 84 24 H 102 V 36.5 H 90 V 54 H 100 V 66.5 H 90 V 96 H 84 Z" fill="#F97316"/>
+        <rect x="20" y="102" width="84" height="3.6" fill="#F97316"/>
+      </svg>`;
+      if (!framed) return inner;
+      const radiusClass = /w-(14|16|20)/.test(sizeClass) ? 'rounded-2xl' : 'rounded-xl';
+      return `<span class="${sizeClass} ${radiusClass} inline-flex items-center justify-center shrink-0 select-none" style="background: linear-gradient(150deg, #111827 0%, #070B14 100%); border: 1px solid rgba(249, 115, 22, 0.36); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36);">${inner}</span>`;
+    }
+
+    // الأيقونات المتجهية الهندسية البسيطة لبطاقات المتجر الأربع (Inline SVG)
+    function renderChipEmblemSVG(code, sizeClass = 'w-12 h-12') {
+      const emblems = {
+        tc: `<rect x="14" y="14" width="92" height="92" rx="22" fill="none" stroke="#F59E0B" stroke-opacity="0.35" stroke-width="4"/>
+             <path d="M 23 36 H 57 L 41 56 H 49 C 58 56 62 62 62 70 C 62 79 55 85 45 85 H 23" fill="none" stroke="#FFFFFF" stroke-width="7.4" stroke-linejoin="miter"/>
+             <path d="M 71 42 L 97 82 M 97 42 L 71 82" fill="none" stroke="#F59E0B" stroke-width="7.8"/>`,
+        bb: `<rect x="14" y="14" width="92" height="92" rx="22" fill="none" stroke="#A855F7" stroke-opacity="0.35" stroke-width="4"/>
+             <line x1="60" y1="32" x2="60" y2="69" stroke="#A855F7" stroke-width="7.5"/>
+             <polyline points="35 55 60 30 85 55" fill="none" stroke="#A855F7" stroke-width="7.5" stroke-linejoin="miter"/>
+             <rect x="24" y="75" width="72" height="6.8" fill="#FFFFFF"/>
+             <rect x="36" y="87" width="48" height="5.5" fill="#FFFFFF" opacity="0.55"/>`,
+        rk: `<rect x="14" y="14" width="92" height="92" rx="22" fill="none" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="4"/>
+             <path d="M 38 30 H 82 V 50 C 82 65 72 74 60 74 C 48 74 38 65 38 50 Z" fill="none" stroke="#FFFFFF" stroke-width="6.8" stroke-linejoin="miter"/>
+             <line x1="60" y1="74" x2="60" y2="88.5" stroke="#FFFFFF" stroke-width="6.8"/>
+             <path d="M 42 38 H 28 V 48 C 28 57 34 62 43 63" fill="none" stroke="#38BDF8" stroke-width="6.2" stroke-linecap="butt" stroke-linejoin="miter"/>
+             <path d="M 78 38 H 92 V 48 C 92 57 86 62 77 63" fill="none" stroke="#38BDF8" stroke-width="6.2" stroke-linecap="butt" stroke-linejoin="miter"/>
+             <rect x="38" y="88" width="44" height="7.4" fill="#38BDF8"/>`,
+        fh: `<rect x="14" y="14" width="92" height="92" rx="22" fill="none" stroke="#10B981" stroke-opacity="0.35" stroke-width="4"/>
+             <path d="M 60 60 C 53 48 47 44 39 44 C 30 44 24 51 24 60 C 24 69 30 76 39 76 C 47 76 53 72 60 60 C 67 48 73 44 81 44 C 90 44 96 51 96 60 C 96 69 90 76 81 76 C 73 76 67 72 60 60 Z" fill="none" stroke="#FFFFFF" stroke-width="7.4" stroke-linejoin="round"/>
+             <path d="M 40 44 C 46 44 51 47 56 54.5" fill="none" stroke="#10B981" stroke-width="7.4"/>
+             <path d="M 78 44 C 89 44 96 51 96 60" fill="none" stroke="#10B981" stroke-width="7.4"/>`
+      };
+      const body = emblems[code] || emblems.tc;
+      return `<svg class="chip-emblem-svg ${sizeClass} shrink-0 select-none" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${body}</svg>`;
+    }
 
     // نظام الأيقونات الرسمي الموحد (SVG Lucide / Phosphor — stroke-width="1.75" — صفر إيموجيات جوال!)
     function svgIcon(name, cls = 'w-4 h-4') {
@@ -2686,7 +2719,7 @@
                   class="px-3 py-1.5 rounded-xl text-[11px] font-bold inline-flex items-center gap-1.5 transition hover:brightness-110"
                   style="background: linear-gradient(135deg, rgba(255,107,0,0.16), rgba(245,158,11,0.16)); border: 1px solid rgba(245,158,11,0.45); color: #FBBF24;">
             ${svgIcon('sparkles', 'w-3.5 h-3.5')}
-            <span>${t('استعرض التحديث التاريخي v3.0', 'Historic Update v3.0')}</span>
+            <span>${t('تحديث النظام 3.0', 'System Update 3.0')}</span>
           </button>
           <button type="button" onclick="openDisclaimerModal()"
                   class="px-3 py-1.5 rounded-xl btn-ghost text-[11px] font-semibold text-sec hover:text-main transition">
@@ -2779,7 +2812,7 @@
             <ul class="space-y-1 list-disc list-inside">
               <li><strong>${t('قفل الديدلاين:', 'Deadline Lock:')}</strong> ${t('يُقفل قبل انطلاق أول مباراة في الجولة بـ 15 دقيقة، وأي تعديل خلال الجولة يُحفظ تلقائياً في «تحضير الجولة القادمة».', 'Locks 15 minutes before the first game of the Round; edits during a live Round save to "Next Round Prep".')}</li>
               <li>${t('الميزانية $120.0M (5 أساسيين + 3 دكة + روكي مجاني $0.0M) • الكابتن (C) = 2x • الاحتياطي (V) والتبديل التلقائي (Auto-Sub).', '$120.0M budget (5 starters + 3 bench + free Rookie $0.0M) • Captain (C) = 2x • Vice (V) & Auto-Sub.')}</li>
-              <li>${t('متجر البطاقات بالنقاط: الكابتن الثلاثي 400 • الدكة الذهبية 200 • روكي أوف ذا يير 50 (×2 للروكي) • تبديلات بلا حدود 800.', 'Points Chip Shop: Triple Captain 400 • Golden Bench 200 • Rookie of the Year 50 (2x Rookie) • Free Hit 800.')}</li>
+              <li>${t('متجر البطاقات بالنقاط: مضاعفة ثلاثية 400 • بنش بوست 200 • روكي أوف ذا يير 50 (×2 للروكي) • تبديلات بلا حدود 800.', 'Points Chip Shop: Triple Multiplier 400 • Bench Boost 200 • Rookie of the Year 50 (2x Rookie) • Free Hit 800.')}</li>
             </ul>
           </div>
         </div>
@@ -2818,8 +2851,8 @@
             <div class="nba-soft-panel rounded-2xl p-3.5 flex items-start gap-2.5">
               <svg class="w-4 h-4 mt-0.5 shrink-0 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
               <p>${t(
-                'هذا التطبيق هو مشروع جامعي من تطوير فردي (بمساعدة أدوات الذكاء الاصطناعي)، وقد لا يخلو من بعض الأخطاء التقنية البسيطة التي نعمل على تحسينها باستمرار.',
-                'This app is an independently developed university project (built with AI assistance). Minor technical issues may occur and we continuously work to improve it.'
+                'هذا التطبيق هو مشروع جامعي من تطوير فردي، وقد لا يخلو من بعض الأخطاء التقنية البسيطة التي نعمل على تحسينها باستمرار.',
+                'This app is an independently developed university project. Minor technical issues may occur and we continuously work to improve it.'
               )}</p>
             </div>
 
@@ -3018,6 +3051,7 @@
     function updateStaticDomLanguage() {
       document.documentElement.setAttribute('dir', isEn() ? 'ltr' : 'rtl');
       document.documentElement.setAttribute('lang', isEn() ? 'en' : 'ar');
+      document.title = t('فانتازي NBA', 'NBA Fantasy');
 
       const navLabels = {
         home: t('الرئيسية', 'Home'),
@@ -3362,7 +3396,7 @@
         fbState.cloudError = err?.code || err?.message || 'sync-error';
         console.warn('Firestore manager save error:', err);
         if (showError) {
-          showToast(t('تم الحفظ محلياً — تعذر المزامنة مع السحابة حالياً.', 'Saved locally — cloud sync temporarily unavailable.'), 'warning');
+          showToast(t('تم الحفظ محلياً — تعذرت المزامنة حالياً.', 'Saved locally — sync temporarily unavailable.'), 'warning');
         }
         return false;
       }
@@ -3553,7 +3587,7 @@
 
     window.refreshCloudLeagueData = async function(silent = false) {
       if (!fbDb) {
-        if (!silent) showToast(t('السيرفر السحابي غير متصل حالياً.', 'Cloud server is currently unavailable.'), 'warning');
+        if (!silent) showToast(t('خدمة التحديث غير متاحة حالياً.', 'Refresh service is currently unavailable.'), 'warning');
         return false;
       }
       try {
@@ -3579,23 +3613,23 @@
         computeRealOwnershipMap();
         refreshLiveOwnershipUiNodes();
         renderAll();
-        if (!silent) showToast(t(`تم تحديث الترتيب المباشر من السحابة (${list.length} مدرب)!`, `Live standings refreshed from Cloud (${list.length} managers)!`), 'success');
+        if (!silent) showToast(t(`تم تحديث الترتيب المباشر (${list.length} مدرب).`, `Live standings refreshed (${list.length} managers).`), 'success');
         return true;
       } catch (err) {
         fbState.cloudError = err?.code || 'refresh-error';
         console.warn('Firestore refresh error:', err);
-        if (!silent) showToast(t('تعذر تحديث بيانات السحابة حالياً.', 'Could not refresh cloud data right now.'), 'warning');
+        if (!silent) showToast(t('تعذر تحديث الترتيب حالياً.', 'Could not refresh standings right now.'), 'warning');
         return false;
       }
     };
 
     window.signInWithGoogle = async function() {
       if (fbState.isFileProtocol) {
-        showToast(t('تسجيل الدخول السحابي بـ Firebase يعمل عبر رابط الموقع الرسمي (GitHub Pages أو Netlify) أو localhost.', 'Firebase Cloud Sign-In requires opening the live web URL (GitHub Pages / Netlify) or localhost.'), 'warning');
+        showToast(t('تسجيل الدخول عبر Google يعمل من خلال رابط الموقع الرسمي أو localhost.', 'Google Sign-In requires opening the live web URL or localhost.'), 'warning');
         return;
       }
       if (!fbAuth || typeof firebase === 'undefined') {
-        showToast(t('مكتبة Firebase قيد التحميل أو غير متاحة بدون إنترنت.', 'Firebase SDK is loading or unavailable offline.'), 'warning');
+        showToast(t('خدمة تسجيل الدخول غير متاحة بدون إنترنت.', 'Sign-in service is unavailable offline.'), 'warning');
         return;
       }
       // حفظ أي اسم أدخله المستخدم قبل الضغط على Google
@@ -6630,18 +6664,8 @@
     // 7. رسم الشعارات، الصور، وأطقم NBA 3D الواقعية (Studio-Shaded 3D Jerseys)
     // ========================================================================
     function renderNbaLogomanSVG(size = 28) {
-      const h = Math.round(size * 1.65);
-      return `
-        <svg width="${size}" height="${h}" viewBox="0 0 36 60" xmlns="http://www.w3.org/2000/svg" class="shrink-0 select-none">
-          <rect x="0" y="0" width="36" height="60" rx="6" fill="#FFFFFF"/>
-          <path d="M2 6 C2 3.8 3.8 2 6 2 L18 2 L18 58 L6 58 C3.8 58 2 56.2 2 54 Z" fill="#1D428A"/>
-          <path d="M18 2 L30 2 C32.2 2 34 3.8 34 6 L34 54 C34 56.2 32.2 58 30 58 L18 58 Z" fill="#C8102E"/>
-          <!-- NBA Player Silhouette -->
-          <circle cx="19.5" cy="11.5" r="3.4" fill="#FFFFFF"/>
-          <path d="M18.5 16 C14.5 17.5 11.5 21 10.5 26 C10 28.5 12 29.5 13.5 28 L15.5 24 L15 33 L11.5 47 C11 49.5 13.5 51 15 48.5 L18.5 39 L21.5 49 C22.5 51.5 25.5 50.5 24.8 48 L22.2 34 L23.5 25 L26.5 28 C27.8 29.2 29.5 27.5 28.2 25.5 L24 18.5 C22.5 16.5 20.5 15.5 18.5 16 Z" fill="#FFFFFF"/>
-          <circle cx="28.5" cy="31" r="2.7" fill="#FFFFFF"/>
-        </svg>
-      `;
+      const cls = size >= 40 ? 'w-16 h-16' : 'w-12 h-12';
+      return renderAppLogoSVG(cls, true);
     }
 
     function renderSyncStatusBadgeHTML() {
@@ -6650,7 +6674,7 @@
       const cloudPill = appState.authMode === 'firebase'
         ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold" style="background: var(--positive-soft); color: var(--positive);">
             <span class="w-1.5 h-1.5 rounded-full" style="background: var(--positive);"></span>
-            ${t('سحابي متصل', 'Cloud Live')}
+            ${t('متصل', 'Synced')}
           </span>`
         : '';
       if (hasFile) {
@@ -6684,7 +6708,7 @@
         { id: 'squad',     label: t('تشكيلتي', 'My Squad'),         icon: 'court' },
         { id: 'transfers', label: t('الانتقالات', 'Transfers'),     icon: 'transfers' },
         { id: 'shop',      label: t('متجر البطاقات', 'Chip Shop'),  icon: 'shop' },
-        { id: 'advisor',   label: t('المستشار الذكي', 'AI Coach'),  icon: 'advisor' },
+        { id: 'advisor',   label: t('تحليل التشكيلة', 'Analysis'),  icon: 'advisor' },
         { id: 'league',    label: t('الدوريات', 'Leagues'),         icon: 'leagues' },
         { id: 'matches',   label: t('المباريات', 'Matches'),        icon: 'matches' },
         { id: 'standings', label: t('ترتيب NBA', 'Standings'),      icon: 'standings' },
@@ -6703,16 +6727,11 @@
           <!-- اليمين: شعار فانتازي NBA ورقم الجولة -->
           <div class="flex items-center gap-2 min-w-0">
             <button type="button" onclick="requestTabSwitch('home')" class="flex items-center gap-2 sm:gap-2.5 min-w-0 text-start group">
-              <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center text-white shadow-md transition group-hover:scale-105 shrink-0"
-                    style="background: linear-gradient(135deg, #FF6B00 0%, #C2410C 100%); box-shadow: 0 4px 16px rgba(255,107,0,0.38);">
-                ${svgIcon('basketball', 'w-4 h-4 sm:w-5 sm:h-5')}
-              </span>
+              <span class="transition group-hover:scale-105 shrink-0 inline-flex">${renderAppLogoSVG('w-8 h-8 sm:w-9 sm:h-9', true)}</span>
               <div class="leading-tight min-w-0">
                 <div class="text-[13px] sm:text-sm font-extrabold text-main whitespace-nowrap tracking-tight truncate">${t('فانتازي NBA', 'NBA Fantasy')}</div>
                 <div class="flex items-center gap-1 text-[10px] sm:text-[10.5px] font-bold text-accent whitespace-nowrap">
                   <span>${t(`الجولة ${currR}`, `Round ${currR}`)}</span>
-                  <span class="opacity-45 hidden sm:inline">•</span>
-                  <span class="font-num tracking-wider text-sec hidden sm:inline">2026-27</span>
                 </div>
               </div>
             </button>
@@ -6792,7 +6811,7 @@
         { id: 'league',    label: t('الدوريات', 'Leagues'),       icon: 'leagues' },
         { id: 'rules',     label: t('القوانين', 'Rules'),         icon: 'rules' },
         { id: 'shop',      label: t('متجر البطاقات', 'Shop'),     icon: 'shop' },
-        { id: 'advisor',   label: t('المستشار الذكي', 'AI Coach'),icon: 'advisor' },
+        { id: 'advisor',   label: t('التحليل', 'Analysis'),       icon: 'advisor' },
         { id: 'matches',   label: t('المباريات', 'Matches'),      icon: 'matches' },
         { id: 'standings', label: t('ترتيب NBA', 'Standings'),    icon: 'standings' },
         { id: 'trades',    label: t('التريدات', 'Trades'),        icon: 'trades' },
@@ -7210,10 +7229,10 @@
               ${renderLangToggleButtonHTML()}
             </div>
 
-            <div class="flex flex-col items-center text-center gap-2">
-              ${renderNbaLogomanSVG(30)}
-              <h1 class="text-2xl font-bold text-main">NBA Fantasy 2026-27</h1>
-              <p class="text-xs text-sec">${t('سجّل الدخول بحساب Google أو بالبريد الإلكتروني وكلمة المرور لحفظ تشكيلتك والمنافسة مع أخوياك في السحابة', 'Sign in with Google or Email & Password to sync your squad and compete live in Cloud leagues')}</p>
+            <div class="flex flex-col items-center text-center gap-2.5">
+              ${renderAppLogoSVG('w-16 h-16', true)}
+              <h1 class="text-2xl font-extrabold text-main tracking-tight">${t('فانتازي NBA', 'NBA Fantasy')}</h1>
+              <p class="text-xs sm:text-sm text-sec">${t('أدر تشكيلتك ونافس في الدوريات', 'Manage your squad and compete in leagues')}</p>
             </div>
 
             <div class="flex justify-center flex-wrap gap-1.5">
@@ -7229,23 +7248,18 @@
               <button type="button" onclick="signInWithGoogle()" ${fbState.authLoading ? 'disabled' : ''}
                       class="btn-google-auth w-full py-3.5 px-4 rounded-2xl flex items-center justify-center gap-2.5 font-bold text-sm ${fbState.authLoading ? 'opacity-70 cursor-wait' : ''}">
                 ${renderGoogleLogoSVG('w-5 h-5')}
-                <span>${fbState.authLoading ? t('جاري الاتصال بـ Firebase...', 'Connecting to Firebase...') : t('تسجيل الدخول بحساب Google', 'Sign in with Google')}</span>
+                <span>${fbState.authLoading ? t('جاري تسجيل الدخول...', 'Signing in...') : t('تسجيل الدخول عبر Google', 'Sign in with Google')}</span>
               </button>
 
               ${fbState.isFileProtocol ? `
                 <div class="rounded-2xl p-3 text-[11px] leading-relaxed border" style="background: var(--warning-soft); border-color: rgba(245, 158, 11, 0.30); color: var(--text-main);">
                   <strong class="text-warn">${t('ملاحظة رابط التشغيل (file://):', 'Protocol Notice (file://):')}</strong>
                   ${t(
-                    'للاتصال بسيرفر Firebase السحابي ومزامنة حسابك والدوريات، افتح التطبيق عبر رابط الموقع الرسمي (GitHub Pages / Netlify) أو localhost.',
-                    'To connect to Firebase Cloud Auth & Firestore leagues, open the app via the live web URL (GitHub Pages / Netlify) or localhost.'
+                    'لتسجيل الدخول ومزامنة حسابك والدوريات، افتح التطبيق عبر رابط الموقع الرسمي أو localhost.',
+                    'To sign in and sync your account and leagues, open the app via the live web URL or localhost.'
                   )}
                 </div>
-              ` : `
-                <div class="flex items-center justify-center gap-1.5 text-[10px] font-semibold text-pos">
-                  <span class="w-1.5 h-1.5 rounded-full" style="background: var(--positive);"></span>
-                  <span>${t('متصل بسيرفر Firebase السحابي • حفظ فوري بين الجوال والكمبيوتر', 'Connected to Firebase Cloud • Instant Sync Across Devices')}</span>
-                </div>
-              `}
+              ` : ''}
             </div>
 
             <!-- فاصل تسجيل الدخول بالبريد الإلكتروني وكلمة المرور (Firebase Email/Password Auth) -->
@@ -7297,8 +7311,8 @@
             <button type="button" onclick="handleFirebaseEmailAuth()" ${fbState.authLoading ? 'disabled' : ''}
                     class="w-full py-3 rounded-xl btn-primary font-bold text-xs sm:text-sm ${fbState.authLoading ? 'opacity-70 cursor-wait' : ''}">
               ${fbState.authLoading
-                ? t('جاري التحقق عبر Firebase...', 'Authenticating via Firebase...')
-                : (isSignUp ? t('إنشاء حساب سحابي جديد', 'Create Cloud Account') : t('تسجيل الدخول بالبريد الإلكتروني', 'Sign In with Email'))}
+                ? t('جاري التحقق...', 'Signing in...')
+                : (isSignUp ? t('إنشاء حساب جديد', 'Create Account') : t('تسجيل الدخول بالبريد الإلكتروني', 'Sign In with Email'))}
             </button>
 
             ${savedAccounts.length ? `
@@ -7341,11 +7355,11 @@
         return;
       }
       if (fbState.isFileProtocol) {
-        showToast(t('افتح التطبيق عبر رابط الموقع الرسمي (GitHub Pages أو Netlify) لتسجيل الدخول بحساب Firebase.', 'Open via the live web URL (GitHub Pages / Netlify) to sign in with Firebase.'), 'warning');
+        showToast(t('افتح التطبيق عبر رابط الموقع الرسمي لتسجيل الدخول.', 'Open the app via the live web URL to sign in.'), 'warning');
         return;
       }
       if (!fbAuth || typeof firebase === 'undefined') {
-        showToast(t('مكتبة Firebase غير متاحة حالياً — تحقق من اتصالك بالإنترنت.', 'Firebase Auth is unavailable right now — check your internet connection.'), 'warning');
+        showToast(t('خدمة تسجيل الدخول غير متاحة حالياً — تحقق من اتصالك بالإنترنت.', 'Sign-in service is unavailable right now — check your internet connection.'), 'warning');
         return;
       }
 
@@ -7367,10 +7381,10 @@
           if (cred?.user && authFlow.managerName) {
             try { await cred.user.updateProfile({ displayName: authFlow.managerName }); } catch (e) {}
           }
-          showToast(t('تم إنشاء حسابك السحابي بنجاح!', 'Cloud account created successfully!'), 'success');
+          showToast(t('تم إنشاء حسابك بنجاح.', 'Account created successfully.'), 'success');
         } else {
           await fbAuth.signInWithEmailAndPassword(email, password);
-          showToast(t('تم تسجيل الدخول إلى حسابك السحابي بنجاح!', 'Signed in to your Cloud account!'), 'success');
+          showToast(t('تم تسجيل الدخول بنجاح.', 'Signed in successfully.'), 'success');
         }
       } catch (err) {
         fbState.authLoading = false;
@@ -7387,7 +7401,7 @@
         } else if (code === 'auth/too-many-requests') {
           showToast(t('محاولات كثيرة متتالية — انتظر دقيقة ثم حاول مجدداً.', 'Too many attempts — wait a moment and try again.'), 'warning');
         } else if (code === 'auth/operation-not-allowed') {
-          showToast(t('تسجيل الدخول بالإيميل غير مفعّل في Firebase — استخدم زر Google بالأعلى.', 'Email/Password provider is not enabled yet — use Google Sign-In above.'), 'warning');
+          showToast(t('تسجيل الدخول بالبريد غير مفعّل حالياً — استخدم تسجيل الدخول عبر Google.', 'Email/Password sign-in is not enabled yet — use Google Sign-In above.'), 'warning');
         } else {
           showToast(t(`تعذر تسجيل الدخول (${code || 'خطأ'}).`, `Sign-in failed (${code || 'error'}).`), 'danger');
         }
@@ -7401,7 +7415,7 @@
         return;
       }
       if (!fbAuth) {
-        showToast(t('خدمة Firebase غير متاحة حالياً.', 'Firebase Auth is unavailable right now.'), 'warning');
+        showToast(t('خدمة استعادة كلمة المرور غير متاحة حالياً.', 'Password reset service is unavailable right now.'), 'warning');
         return;
       }
       try {
@@ -7652,7 +7666,7 @@
               <div class="relative z-10 p-3.5 rounded-2xl flex flex-wrap items-center justify-between gap-2 border" style="background: rgba(255,107,0,0.12); border-color: rgba(255,107,0,0.40);">
                 <div class="text-xs sm:text-sm font-bold text-main">${t(`تشكيلتك غير مكتملة (${filledCount}/8) — أكملها الآن لتبدأ المنافسة`, `Your squad is incomplete (${filledCount}/8) — complete it now`)}</div>
                 <div class="flex gap-2">
-                  <button type="button" onclick="aiSmartAutoFillSquad(); requestTabSwitch('squad');" class="px-3.5 py-2 rounded-xl btn-primary text-xs font-bold inline-flex items-center gap-1.5">${svgIcon('bolt', 'w-3.5 h-3.5')}<span>${t('تعبئة ذكية', 'Auto-Fill')}</span></button>
+                  <button type="button" onclick="aiSmartAutoFillSquad(); requestTabSwitch('squad');" class="px-3.5 py-2 rounded-xl btn-primary text-xs font-bold inline-flex items-center gap-1.5">${svgIcon('bolt', 'w-3.5 h-3.5')}<span>${t('تعبئة تلقائية', 'Auto-Fill')}</span></button>
                   <button type="button" onclick="requestTabSwitch('transfers')" class="px-3.5 py-2 rounded-xl btn-ghost text-xs font-bold">${t('الانتقالات', 'Transfers')}</button>
                 </div>
               </div>
@@ -7679,8 +7693,8 @@
                     style="background: rgba(139, 92, 246, 0.18); border: 1px solid rgba(139, 92, 246, 0.44); color: #C4B5FD;">
                 ${svgIcon('advisor', 'w-5 h-5')}
               </span>
-              <span class="text-xs font-bold text-main leading-tight">${t('المستشار الذكي', 'AI Coach')}</span>
-              <span class="text-[10.5px] font-semibold" style="color: #38BDF8;">${t('تحليل وتوصيات', 'Live Insights')}</span>
+              <span class="text-xs font-bold text-main leading-tight">${t('تحليل التشكيلة', 'Squad Analysis')}</span>
+              <span class="text-[10.5px] font-semibold" style="color: #38BDF8;">${t('التوصيات والإحصائيات', 'Insights & Picks')}</span>
             </button>
 
             <button type="button" onclick="requestTabSwitch('matches')" class="quick-shortcut-btn rounded-2xl p-3 flex flex-col items-center justify-center text-center gap-1.5 group">
@@ -7722,18 +7736,18 @@
             </button>
           </section>
 
-          <!-- شريط استعراض التحديث التاريخي الفاخر v3.0 -->
+          <!-- شريط استعراض تحديث النظام 3.0 -->
           <button type="button" onclick="openUpdateAnnouncementModal(0)" class="w-full update-v2-pill rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2 text-start group"
                   style="border-color: rgba(245, 158, 11, 0.44); background: linear-gradient(135deg, rgba(255, 107, 0, 0.14) 0%, rgba(245, 158, 11, 0.10) 55%, rgba(15, 23, 42, 0.92) 100%);">
             <div class="flex items-center gap-2.5 min-w-0">
               <span class="font-num px-2.5 py-0.5 rounded-lg text-xs font-extrabold text-slate-950 shrink-0 inline-flex items-center gap-1 shadow" style="background: linear-gradient(135deg, #FDE047 0%, #F59E0B 55%, #FF6B00 100%);">
-                ${svgIcon('sparkles', 'w-3 h-3')}<span>v3.0</span>
+                ${svgIcon('sparkles', 'w-3 h-3')}<span>3.0</span>
               </span>
               <span class="text-xs sm:text-sm font-bold text-main truncate">
-                ${t('استعرض التحديث التاريخي v3.0 • الملعب النيون + متجر البطاقات + المستشار الذكي + الملكية الحقيقية', 'Explore Historic Update v3.0 • Neon Court + Chip Shop + AI Coach + Real Ownership')}
+                ${t('الإصدار 3.0 • تحديث شامل للواجهة والأداء ومتجر البطاقات وتحليل التشكيلة', 'Version 3.0 • Interface & performance update, Chip Shop & Squad Analysis')}
               </span>
             </div>
-            <span class="text-xs font-bold text-amber-400 shrink-0 group-hover:underline">${t('استعراض', 'Explore')}</span>
+            <span class="text-xs font-bold text-amber-400 shrink-0 group-hover:underline">${t('عرض التفاصيل', 'View Details')}</span>
           </button>
 
           <!-- 3) 3 بطاقات ملخص سريعة بأرقام Barlow Condensed البارزة -->
@@ -8249,7 +8263,7 @@
                 <h3 class="text-xs sm:text-sm font-extrabold text-main">${t('الدكة / البدلاء (3 لاعبين)', 'Bench / Substitutes (3 Players)')}</h3>
               </div>
               ${lineup.activeChip === 'bb'
-                ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold text-white" style="background:var(--positive);">${t('الدكة الذهبية مفعّلة', 'Golden Bench Active')}</span>`
+                ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold text-white" style="background:var(--positive);">${t('بنش بوست مفعّلة', 'Bench Boost Active')}</span>`
                 : (courtMode === 'manage' ? `<span class="text-[10.5px] text-sec">${t('اضغط على لاعب للتبديل بالضغط مع نفس المركز', 'Tap any player to swap with a matching position')}</span>` : (courtMode === 'transfers' ? `<span class="text-[10.5px] text-sec">${t('أفلت أي لاعب من السوق هنا', 'Drop any market player here')}</span>` : ''))}
             </div>
             <div class="bench-slot-wrap grid grid-cols-3 gap-1.5 sm:gap-3 justify-items-center pt-5">
@@ -8291,13 +8305,6 @@
       const totalG = Number(ri?.totalGames || liveScoreEngine.totalRoundEventCount || 0);
       const doneG = Number(ri?.finishedGames || liveScoreEngine.finishedRoundEventCount || 0);
       const liveG = Number(liveScoreEngine.liveEventCount || ri?.liveGames || 0);
-
-      const chipDefs = [
-        { code: 'tc', name: t('تريبل كابتن', 'Triple Captain'), desc: t('3x نقاط الكابتن', '3x captain points') },
-        { code: 'bb', name: t('بنش بوست', 'Bench Boost'), desc: t('تُحسب نقاط الدكة', 'Bench points count') },
-        { code: 'rk', name: t('بطاقة الروكي', 'Rookie Boost'), desc: t('تفعيل نقاط الروكي', 'Activate rookie points') },
-        { code: 'fh', name: t('فري هيت', 'Free Hit'), desc: t('انتقالات مجانية مفتوحة', 'Unlimited free transfers') }
-      ];
 
       const shopSummary = getShopPointsSummary();
 
@@ -8419,10 +8426,10 @@
             <div class="nba-surface rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3" style="border-color: var(--accent-border);">
               <div>
                 <div class="text-sm font-bold text-main">${t(`تشكيلتك غير مكتملة (${filledCount}/8)`, `Your Squad is Incomplete (${filledCount}/8)`)}</div>
-                <div class="text-xs text-sec">${t('أكملها من سوق الانتقالات أو استخدم التعبئة التلقائية الذكية.', 'Complete it in Transfers or use Smart Auto-Fill.')}</div>
+                <div class="text-xs text-sec">${t('أكملها من سوق الانتقالات أو استخدم التعبئة التلقائية.', 'Complete it in Transfers or use Auto-Fill.')}</div>
               </div>
               <div class="flex gap-2">
-                <button onclick="aiSmartAutoFillSquad()" class="px-3.5 py-2 rounded-xl btn-primary text-xs font-bold inline-flex items-center gap-1.5">${svgIcon('bolt', 'w-3.5 h-3.5')}<span>${t('تعبئة تلقائية ذكية', 'Smart Auto-Fill')}</span></button>
+                <button onclick="aiSmartAutoFillSquad()" class="px-3.5 py-2 rounded-xl btn-primary text-xs font-bold inline-flex items-center gap-1.5">${svgIcon('bolt', 'w-3.5 h-3.5')}<span>${t('تعبئة تلقائية', 'Auto-Fill')}</span></button>
                 <button onclick="requestTabSwitch('transfers')" class="px-3.5 py-2 rounded-xl btn-ghost text-xs font-bold">${t('سوق الانتقالات', 'Transfer Market')}</button>
               </div>
             </div>
@@ -8484,8 +8491,10 @@
                   <button type="button" onclick="${canToggle ? `toggleChip('${ch.code}')` : `requestTabSwitch('shop')`}"
                           class="p-3 rounded-2xl ${isEn() ? 'text-left' : 'text-right'} transition nba-soft-panel hover:border-[var(--accent-border)] flex flex-col justify-between gap-2"
                           style="${isAct ? `border-color:${ch.accent};background:${ch.accentSoft};` : isQ ? 'border-color:var(--warning);background:var(--warning-soft);' : ''}">
-                    <div class="flex items-center gap-2">
-                      <img src="${ch.img}" alt="" class="w-9 h-9 rounded-xl object-cover border border-white/10 shrink-0" />
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background: #0B111C; border: 1px solid ${ch.borderColor};">
+                        ${renderChipEmblemSVG(ch.code, 'w-9 h-9')}
+                      </span>
                       <div class="min-w-0 flex-1">
                         <div class="text-xs font-bold text-main truncate">${isEn() ? ch.nameEn : ch.nameAr}</div>
                         <div class="text-[10px] font-bold mt-0.5" style="color:${isAct ? ch.accent : ownedQty > 0 ? '#4ADE80' : '#94A3B8'};">
@@ -9013,7 +9022,7 @@
       const availFt = appState.confirmedLineup.freeTransfers || 0;
       const remFtAfterDraft = Math.max(0, availFt - ti.changes);
       const ftMainLabel = ti.isUnlimitedFree
-        ? (ti.isFreeHit ? t('∞ فري هيت', '∞ Free Hit') : t('∞ مفتوحة', '∞ Unlimited'))
+        ? (ti.isFreeHit ? t('∞ تبديلات بلا حدود', '∞ Free Hit') : t('∞ مفتوحة', '∞ Unlimited'))
         : `${remFtAfterDraft} / ${leagueConfig.rules.freeTransfersCap}`;
 
       const targetSlot = appState.transfersTargetSlot;
@@ -9047,7 +9056,7 @@
                   </button>
                 ` : ''}
                 <button type="button" onclick="aiSmartAutoFillSquad()" class="px-3.5 py-2 rounded-xl btn-primary text-xs font-bold inline-flex items-center gap-1.5">
-                  ${svgIcon('bolt', 'w-3.5 h-3.5')}<span>${t('تعبئة ذكية', 'Auto-Fill')}</span>
+                  ${svgIcon('bolt', 'w-3.5 h-3.5')}<span>${t('تعبئة تلقائية', 'Auto-Fill')}</span>
                 </button>
               </div>
             </div>
@@ -10635,7 +10644,7 @@
             refreshLiveOwnershipUiNodes();
             showToast(lockedNow && wasAlreadyConfirmed
               ? lockedSaveMsg
-              : t(`تم تأكيد وحفظ تشكيلتك في السحابة (${appState.teamName})!`, `Squad confirmed & synced to cloud (${appState.teamName})!`), 'success');
+              : t(`تم تأكيد وحفظ تشكيلتك (${appState.teamName}).`, `Squad confirmed and saved (${appState.teamName}).`), 'success');
           }
         });
       } else {
@@ -10999,7 +11008,7 @@
     };
 
     window.copyLeagueCode = function(code) {
-      const done = () => showToast(t(`تم نسخ كود الدوري (${code}) — أرسله لأخوياك للانضمام!`, `League code (${code}) copied — share it with your friends!`), 'success');
+      const done = () => showToast(t(`تم نسخ كود الدوري (${code}) — شاركه للانضمام.`, `League code (${code}) copied — share it to join.`), 'success');
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(code).then(done).catch(() => {
           try {
@@ -11033,7 +11042,7 @@
       const lineup = mgr.lineup || createEmptyLineup();
       const cap = getPlayer(lineup.captainId);
       const vice = getPlayer(lineup.viceCaptainId);
-      const chipNames = { tc: t('تريبل كابتن (3xC)', 'Triple Captain (3xC)'), bb: t('بنش بوست', 'Bench Boost'), rk: t('بطاقة الروكي', 'Rookie Boost'), fh: t('فري هيت', 'Free Hit') };
+      const chipNames = { tc: t('مضاعفة ثلاثية (3X)', 'Triple Multiplier (3X)'), bb: t('بنش بوست', 'Bench Boost'), rk: t('روكي أوف ذا يير', 'Rookie of the Year'), fh: t('تبديلات بلا حدود', 'Free Hit') };
       const hasAnyPlayers = (lineup.starters || []).some(Boolean) || (lineup.bench || []).some(Boolean);
 
       box.innerHTML = `
@@ -11043,7 +11052,7 @@
               ${mgr.photoURL ? `<img src="${escapeHtml(mgr.photoURL)}" alt="" class="w-8 h-8 rounded-full border border-[var(--border-strong)] object-cover shrink-0" referrerpolicy="no-referrer" />` : ''}
               <h3 class="text-lg font-bold text-main truncate">${escapeHtml(mgr.teamName)}</h3>
               ${badgeText ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold text-white" style="background: var(--nba-red);">${escapeHtml(badgeText)}</span>` : ''}
-              ${mgr.isCloud ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background: var(--positive-soft); color: var(--positive);">${t('تشكيلة سحابية حقيقية', 'Live Cloud Squad')}</span>` : ''}
+              ${mgr.isCloud ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background: var(--positive-soft); color: var(--positive);">${t('تشكيلة متزامنة', 'Synced Squad')}</span>` : ''}
             </div>
             <p class="text-xs text-sec tabular mt-1">
               ${t('المدرب', 'Manager')}: <strong>${escapeHtml(mgr.managerName)}</strong> •
@@ -11138,7 +11147,7 @@
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold"
                   style="${isLiveCloud ? 'background: var(--positive-soft); color: var(--positive);' : 'background: var(--accent-soft); color: var(--accent);'}">
               <span class="w-1.5 h-1.5 rounded-full" style="background: ${isLiveCloud ? 'var(--positive)' : 'var(--accent)'};"></span>
-              ${isLiveCloud ? t(`مباشر من Firestore • ${allGlobal.length} مدرب`, `Live Firestore • ${allGlobal.length} Managers`) : t('جاري المزامنة السحابية...', 'Syncing Cloud...')}
+              ${isLiveCloud ? t(`مباشر • ${allGlobal.length} مدرب`, `Live • ${allGlobal.length} Managers`) : t('جاري التحديث...', 'Syncing...')}
             </span>
             ${fbDb ? `<button onclick="refreshCloudLeagueData(false)" class="px-3 py-1.5 rounded-xl btn-ghost text-xs font-bold">${t('تحديث ↻', 'Sync ↻')}</button>` : ''}
           </div>
@@ -11640,7 +11649,7 @@
             },
             {
               label: t('الكابتن (C • 2x) والاحتياطي (V)', 'Captain (C • 2x) & Vice-Captain (V)'),
-              desc: t('تضاعف نقاط الكابتن (2x) طوال الجولة (شاملاً مباراتي الباك تو باك، أو 3x مع الكابتن الثلاثي). وإذا غاب الكابتن الأساسي (0 نقاط بعد انتهاء مبارياته) تتفعل مضاعفة الاحتياطي (V) تلقائياً.', 'Captain earns 2x points for the full Round (including both B2B games, or 3x with Triple Captain). If your Captain misses all Round games (0 pts), Vice-Captain (V) automatically takes over.')
+              desc: t('تضاعف نقاط الكابتن (2x) طوال الجولة (شاملاً مباراتي الباك تو باك، أو 3x مع مضاعفة ثلاثية). وإذا غاب الكابتن الأساسي (0 نقاط بعد انتهاء مبارياته) تتفعل مضاعفة الاحتياطي (V) تلقائياً.', 'Captain earns 2x points for the full Round (including both B2B games, or 3x with Triple Multiplier). If your Captain misses all Round games (0 pts), Vice-Captain (V) automatically takes over.')
             },
             {
               label: t('التبديل التلقائي من الدكة (Auto-Sub)', 'Automatic Bench Substitution'),
@@ -11679,20 +11688,24 @@
               desc: t('كل نقطة فانتازي تحققها تُضاف تلقائياً لرصيد متجر البطاقات (المتاح = إجمالي نقاطك - المصروف)، وشراء أي بطاقة لا ينقص نقاطك أو ترتيبك في الدوري أبداً.', 'Every fantasy point you earn builds your Chip Shop balance (Available = Total Earned - Spent). Spending points in the shop NEVER reduces your league rank or total score.')
             },
             {
-              label: t('الكابتن الثلاثي (Triple Captain • 3x) — 400 نقطة', 'Triple Captain (3x) — 400 PTS'),
-              desc: t('يضرب نقاط الكابتن ×3 بدلاً من ×2 طوال الجولة (خيار مثالي في جولات الباك تو باك B2B) • فترة الانتظار: 4 جولات.', 'Multiplies Captain points by 3x instead of 2x for the whole Round (ideal for B2B rounds) • Cooldown: 4 Rounds.')
+              chipCode: 'tc',
+              label: t('مضاعفة ثلاثية (Triple Multiplier • 3X) — 400 نقطة', 'Triple Multiplier (3X) — 400 PTS'),
+              desc: t('تُضاعف نقاط الكابتن ×3 في الجولة الحالية بدلاً من ×2 • فترة الانتظار: 4 جولات.', 'Multiplies your Captain’s points by 3x instead of 2x in the current Round • Cooldown: 4 Rounds.')
             },
             {
-              label: t('الدكة الذهبية (Golden Bench) — 200 نقطة', 'Golden Bench — 200 PTS'),
-              desc: t('تُحتسب نقاط بدلائك الثلاثة على الدكة كاملة وتُضاف مع الأساسيين طوال الجولة • فترة الانتظار: جولتان.', 'Counts all 3 bench players’ full points alongside your starters for the Round • Cooldown: 2 Rounds.')
+              chipCode: 'bb',
+              label: t('بنش بوست (Bench Boost) — 200 نقطة', 'Bench Boost — 200 PTS'),
+              desc: t('تفعيل نقاط الاحتياط (الدكة) وإضافتها لمجموع الجولة • فترة الانتظار: جولتان.', 'Activates your bench players’ points and adds them to your Round total • Cooldown: 2 Rounds.')
             },
             {
-              label: t('روكي أوف ذا يير (Rookie of the Year • 2x) — 50 نقطة', 'Rookie of the Year (2x) — 50 PTS'),
-              desc: t('تُفعّل خانة الروكي وتُضاعف نقاط اللاعب الروكي الموجود بها (×2 دبل النقاط) وتُضاف مباشرة لمجموع نقاطك في الجولة • فترة الانتظار: 3 جولات.', 'Activates your free Rookie slot and DOUBLES (2x) your Rookie’s points straight into your Round total • Cooldown: 3 Rounds.')
+              chipCode: 'rk',
+              label: t('روكي أوف ذا يير (Rookie of the Year • 2X) — 50 نقطة', 'Rookie of the Year (2X) — 50 PTS'),
+              desc: t('تفعيل نقاط اللاعب الروكي ومضاعفتها ×2 في الجولة الحالية • فترة الانتظار: 3 جولات.', 'Activates your Rookie’s points and doubles (2x) them in the current Round • Cooldown: 3 Rounds.')
             },
             {
+              chipCode: 'fh',
               label: t('تبديلات بلا حدود (Free Hit) — 800 نقطة', 'Free Hit — 800 PTS'),
-              desc: t('انتقالات مجانية غير محدودة بدون أي خصم نقاط لجولة واحدة • فترة الانتظار: 4 جولات.', 'Unlimited free transfers with zero point penalty for one Round • Cooldown: 4 Rounds.')
+              desc: t('تغيير تشكيلتك بالكامل لجولة واحدة دون خصم • فترة الانتظار: 4 جولات.', 'Change your entire squad for one Round with zero deduction • Cooldown: 4 Rounds.')
             },
             {
               label: t('محرك الأسعار الديناميكية (±$0.5M)', 'Dynamic Price Engine (±$0.5M)'),
@@ -11708,9 +11721,9 @@
             <div class="space-y-1.5">
               <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold" style="background: var(--accent-soft); color: var(--accent);">
                 ${svgIcon('rules', 'w-3.5 h-3.5')}
-                <span>${t('الدليل الرسمي v3.0 • جولات يومين + متجر البطاقات + روكي أوف ذا يير ×2 + الملكية الحقيقية', 'Official Rulebook v3.0 • 2-Day Rounds, Chip Shop, ROTY 2x & Real Ownership')}</span>
+                <span>${t('الدليل الرسمي • الإصدار 3.0', 'Official Rulebook • Version 3.0')}</span>
               </span>
-              <h1 class="text-xl sm:text-2xl font-extrabold text-main">${t('قوانين لعبة NBA Fantasy', 'NBA Fantasy Game Rules')}</h1>
+              <h1 class="text-xl sm:text-2xl font-extrabold text-main">${t('قوانين فانتازي NBA', 'NBA Fantasy Rules')}</h1>
               <p class="text-xs sm:text-sm text-sec max-w-2xl">
                 ${t(
                   'كل ما تحتاج معرفته حول نظام الجولات النظيف (يومين فقط)، قفل اللاعبين الصارم، الباك تو باك (B2B) والراحة (Blank)، النقاط الحية المباشرة، متجر البطاقات بالنقاط، وروكي أوف ذا يير ×2.',
@@ -11742,9 +11755,16 @@
                 </div>
                 <div class="space-y-2.5 flex-1">
                   ${sec.items.map(it => `
-                    <div class="nba-soft-panel rounded-2xl p-3 space-y-1">
-                      <div class="text-xs sm:text-sm font-bold text-main">${it.label}</div>
-                      <p class="text-xs text-sec leading-relaxed">${it.desc}</p>
+                    <div class="nba-soft-panel rounded-2xl p-3 flex items-start gap-3">
+                      ${it.chipCode ? `
+                        <span class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 mt-0.5" style="background: #0B111C; border: 1px solid rgba(255,255,255,0.10);">
+                          ${renderChipEmblemSVG(it.chipCode, 'w-10 h-10')}
+                        </span>
+                      ` : ''}
+                      <div class="space-y-1 min-w-0 flex-1">
+                        <div class="text-xs sm:text-sm font-bold text-main">${it.label}</div>
+                        <p class="text-xs text-sec leading-relaxed">${it.desc}</p>
+                      </div>
                     </div>
                   `).join('')}
                 </div>
@@ -11776,13 +11796,13 @@
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-bold"
                      style="background: rgba(245, 158, 11, 0.16); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.36);">
                   ${svgIcon('shop', 'w-3.5 h-3.5')}
-                  <span>${t('متجر البطاقات الرسمي • شراء بالنقاط المحققة', 'Official Power-Up Store • Points Economy')}</span>
+                  <span>${t('متجر البطاقات • استبدال النقاط', 'Chip Shop • Points Redemption')}</span>
                 </div>
-                <h1 class="text-xl sm:text-2xl font-extrabold text-main">${t('متجر البطاقات والخواص', 'Power-Ups & Chip Shop')}</h1>
+                <h1 class="text-xl sm:text-2xl font-extrabold text-main">${t('متجر البطاقات', 'Chip Shop')}</h1>
                 <p class="text-xs sm:text-sm text-sec max-w-xl leading-relaxed">
                   ${t(
-                    'استثمر نقاطك الفانتازي المحققة لشراء البطاقات الخاصة وتفعيلها في الجولات الحاسمة — الصرف في المتجر لا ينقص ترتيبك أو إجمالي نقاطك في الدوري العام أبداً.',
-                    'Spend your earned fantasy points on strategic power-up chips for decisive rounds — shop spending NEVER reduces your league rank or overall score.'
+                    'استبدل نقاطك ببطاقات التفعيل واستخدمها في الجولات الحاسمة — الصرف في المتجر لا ينقص نقاطك أو ترتيبك في الدوري.',
+                    'Redeem your earned points for activation chips in key rounds — shop purchases never reduce your league rank or overall score.'
                   )}
                 </p>
               </div>
@@ -11823,43 +11843,42 @@
               return `
                 <article class="shop-chip-card flex flex-col border"
                          style="border-color: ${ch.borderColor}; box-shadow: ${ch.glowShadow};">
-                  <!-- منطقة الصورة الفنية الرسمية الفاخرة -->
-                  <div class="shop-art-stage aspect-[16/10] sm:aspect-[16/9] w-full flex items-center justify-center relative">
-                    <img src="${ch.img}" alt="${escapeHtml(isEn() ? ch.nameEn : ch.nameAr)}"
-                         class="w-full h-full object-cover object-center select-none" />
-                    <div class="absolute inset-0 pointer-events-none"
-                         style="background: linear-gradient(180deg, rgba(11,17,28,0.12) 0%, rgba(11,17,28,0.08) 45%, rgba(15,23,38,0.94) 100%);"></div>
-
-                    <!-- شارة البطاقة المميزة -->
-                    <span class="font-num absolute top-3 ${isEn() ? 'left-3' : 'right-3'} px-3 py-1 rounded-xl text-xs font-extrabold tracking-wider shadow-lg"
-                          style="background: ${isRoty ? 'linear-gradient(135deg, #38BDF8 0%, #F59E0B 100%); color: #0B111C;' : `linear-gradient(135deg, ${ch.accent}, ${ch.accent}CC); color: #0B111C;`}">
-                      ${ch.badge}
-                    </span>
-
-                    <!-- شارة الحالة في الزاوية المقابلة -->
-                    ${isUsed ? `
-                      <span class="absolute top-3 ${isEn() ? 'right-3' : 'left-3'} inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-bold shadow"
-                            style="background: rgba(34, 197, 94, 0.22); color: #4ADE80; border: 1px solid rgba(34, 197, 94, 0.55); backdrop-filter: blur(8px);">
-                        ${svgIcon('check', 'w-3.5 h-3.5')}
-                        <span>${isActiveNow ? t(`مفعّلة للجولة ${currR}`, `Active R${currR}`) : t(`مجدولة للجولة ${nextR}`, `Queued R${nextR}`)}</span>
+                  <!-- منطقة الشعار الهندسي البسيط للبطاقة -->
+                  <div class="shop-art-stage min-h-[196px] sm:min-h-[212px] w-full flex flex-col justify-between p-4 relative"
+                       style="background: radial-gradient(circle at 50% 42%, ${ch.accentSoft} 0%, #0B111C 72%);">
+                    <div class="flex items-center justify-between gap-2 relative z-10">
+                      <span class="font-num px-3 py-1 rounded-xl text-xs font-extrabold tracking-wider shadow"
+                            style="background: ${ch.accent}; color: #0B111C;">
+                        ${ch.badge}
                       </span>
-                    ` : ownedQty > 0 ? `
-                      <span class="absolute top-3 ${isEn() ? 'right-3' : 'left-3'} inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-bold shadow"
-                            style="background: rgba(15, 23, 42, 0.85); color: #4ADE80; border: 1px solid rgba(34, 197, 94, 0.45); backdrop-filter: blur(8px);">
-                        ${svgIcon('check', 'w-3.5 h-3.5')}
-                        <span>${t(`مملوكة (×${ownedQty}) • جاهزة`, `Owned (x${ownedQty}) • Ready`)}</span>
-                      </span>
-                    ` : ''}
 
-                    <!-- السعر البارز بخط Barlow Condensed أسفل الصورة -->
-                    <div class="absolute bottom-3 ${isEn() ? 'left-4' : 'right-4'} flex items-center gap-2">
-                      <h2 class="text-lg sm:text-xl font-extrabold text-white drop-shadow">${isEn() ? ch.nameEn : ch.nameAr}</h2>
+                      ${isUsed ? `
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-bold"
+                              style="background: rgba(34, 197, 94, 0.20); color: #4ADE80; border: 1px solid rgba(34, 197, 94, 0.50);">
+                          ${svgIcon('check', 'w-3.5 h-3.5')}
+                          <span>${isActiveNow ? t(`مفعّلة للجولة ${currR}`, `Active R${currR}`) : t(`مجدولة للجولة ${nextR}`, `Queued R${nextR}`)}</span>
+                        </span>
+                      ` : ownedQty > 0 ? `
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-bold"
+                              style="background: rgba(15, 23, 42, 0.85); color: #4ADE80; border: 1px solid rgba(34, 197, 94, 0.45);">
+                          ${svgIcon('check', 'w-3.5 h-3.5')}
+                          <span>${t(`مملوكة (×${ownedQty}) • جاهزة`, `Owned (x${ownedQty}) • Ready`)}</span>
+                        </span>
+                      ` : ''}
                     </div>
-                    <div class="absolute bottom-3 ${isEn() ? 'right-4' : 'left-4'} inline-flex items-center gap-1.5 px-3 py-1 rounded-xl border backdrop-blur-md"
-                         style="background: rgba(11, 17, 28, 0.84); border-color: ${ch.borderColor}; color: ${ch.accent};">
-                      ${svgIcon('coin', 'w-3.5 h-3.5')}
-                      <span class="font-num text-lg font-extrabold leading-none">${ch.price}</span>
-                      <span class="text-[10.5px] font-bold opacity-90">${t('نقطة', 'PTS')}</span>
+
+                    <div class="flex items-center justify-center py-3 relative z-10">
+                      ${renderChipEmblemSVG(ch.code, 'w-24 h-24 sm:w-28 sm:h-28')}
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 relative z-10 pt-1 border-t border-white/10">
+                      <h2 class="text-base sm:text-lg font-extrabold text-white">${isEn() ? ch.nameEn : ch.nameAr}</h2>
+                      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl border shrink-0"
+                           style="background: rgba(11, 17, 28, 0.90); border-color: ${ch.borderColor}; color: ${ch.accent};">
+                        ${svgIcon('coin', 'w-3.5 h-3.5')}
+                        <span class="font-num text-lg font-extrabold leading-none">${ch.price}</span>
+                        <span class="text-[10.5px] font-bold opacity-90">${t('نقطة', 'PTS')}</span>
+                      </div>
                     </div>
                   </div>
 
@@ -12124,13 +12143,13 @@
         { labelAr: 'توازن الميزانية', labelEn: 'Budget Balance', val: axisBudgetBalance }
       ];
 
-      // ملخص المستشار المخصص
+      // ملخص تحليل التشكيلة
       const summaryAr = emptyMandatory > 0
-        ? `قبل انطلاق الجولة ${targetRound}، الأولوية القصوى هي إكمال الخانات الفارغة (${emptyMandatory}) في تشكيلتك عبر سوق الانتقالات أو التعبئة الذكية لتعظيم رصيدك.`
-        : `تشكيلتك جاهزة بنسبة ${readiness}% للجولة ${targetRound} بتوقع يتراوح بين ${expMin} و ${expMax} نقطة. ${bestCapCandidate ? `نرشّح ${bestCapCandidate.player.name} لشارة الكابتن${bestCapCandidate.isB2B ? ' للاستفادة من مضاعفة مباراتي الـ B2B' : ''}. ` : ''}${goldenSwap ? `تطبيق التبديل المقترح (${goldenSwap.outSlot.player.name} ← ${goldenSwap.buy.player.name}) يرفع توقعك بنحو +${goldenSwap.expectedGain} نقطة.` : 'خياراتك الحالية قوية جداً ولا تحتاج لإنفاق انتقال إضافي إلا عند الضرورة.'}`;
+        ? `قبل انطلاق الجولة ${targetRound}، الأولوية القصوى هي إكمال الخانات الفارغة (${emptyMandatory}) في تشكيلتك عبر سوق الانتقالات أو التعبئة التلقائية.`
+        : `تشكيلتك جاهزة بنسبة ${readiness}% للجولة ${targetRound} بتوقع يتراوح بين ${expMin} و ${expMax} نقطة. ${bestCapCandidate ? `نرشّح ${bestCapCandidate.player.name} لشارة الكابتن${bestCapCandidate.isB2B ? ' للاستفادة من مضاعفة مباراتي الـ B2B' : ''}. ` : ''}${goldenSwap ? `تطبيق التبديل المقترح (${goldenSwap.outSlot.player.name} ← ${goldenSwap.buy.player.name}) يرفع توقعك بنحو +${goldenSwap.expectedGain} نقطة.` : 'خياراتك الحالية متوازنة ولا تحتاج لإنفاق انتقال إضافي إلا عند الضرورة.'}`;
       const summaryEn = emptyMandatory > 0
-        ? `Before Round ${targetRound} tips off, your top priority is filling your ${emptyMandatory} empty slot(s) via Transfers or Smart Auto-Fill.`
-        : `Your squad stands at ${readiness}% readiness for Round ${targetRound} projecting ${expMin}–${expMax} PTS. ${bestCapCandidate ? `We recommend captaining ${bestCapCandidate.player.name}${bestCapCandidate.isB2B ? ' to capitalize on B2B upside' : ''}. ` : ''}${goldenSwap ? `Applying the Golden Swap (${goldenSwap.outSlot.player.name} -> ${goldenSwap.buy.player.name}) adds an estimated +${goldenSwap.expectedGain} PTS.` : 'Your core rotation looks strong — consider rolling your free transfer.'}`;
+        ? `Before Round ${targetRound} tips off, your top priority is filling your ${emptyMandatory} empty slot(s) via Transfers or Auto-Fill.`
+        : `Your squad stands at ${readiness}% readiness for Round ${targetRound} projecting ${expMin}–${expMax} PTS. ${bestCapCandidate ? `We recommend captaining ${bestCapCandidate.player.name}${bestCapCandidate.isB2B ? ' to capitalize on B2B upside' : ''}. ` : ''}${goldenSwap ? `Applying the suggested transfer (${goldenSwap.outSlot.player.name} -> ${goldenSwap.buy.player.name}) adds an estimated +${goldenSwap.expectedGain} PTS.` : 'Your core rotation looks well-balanced — consider rolling your free transfer.'}`;
 
       return {
         targetRound,
@@ -12217,8 +12236,8 @@
       appState.activeTab = 'transfers';
       renderAll();
       showToast(t(
-        `تم تطبيق التوصية الذهبية بضم ${buyP.name} — راجع تشكيلتك واضغط «تأكيد الانتقالات وحفظ».`,
-        `Applied Golden Swap (${buyP.name}) — review your squad and click Confirm & Save.`
+        `تم تطبيق التبديل المقترح بضم ${buyP.name} — راجع تشكيلتك واضغط «تأكيد الانتقالات وحفظ».`,
+        `Applied suggested swap (${buyP.name}) — review your squad and click Confirm & Save.`
       ), 'success');
     };
 
@@ -12249,20 +12268,20 @@
 
       return `
         <div class="space-y-5">
-          <!-- بانر مستشار الفانتازي الذكي (تدرج بنفسجي داكن وسماوي هادئ) -->
+          <!-- بانر تحليل التشكيلة والتوصيات -->
           <section class="ai-coach-hero rounded-3xl p-5 sm:p-6 space-y-4">
             <div class="flex flex-wrap items-start justify-between gap-3">
               <div class="space-y-1.5">
                 <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold"
                      style="background: rgba(139, 92, 246, 0.20); color: #C4B5FD; border: 1px solid rgba(139, 92, 246, 0.42);">
                   ${svgIcon('advisor', 'w-3.5 h-3.5')}
-                  <span>${t(`محرك التحليل الفوري • الجولة ${adv.targetRound}`, `Live Analytics Engine • Round ${adv.targetRound}`)}</span>
+                  <span>${t(`تحليل الجولة ${adv.targetRound}`, `Round ${adv.targetRound} Analytics`)}</span>
                 </div>
-                <h1 class="text-xl sm:text-2xl font-extrabold text-main">${t('مستشار الفانتازي الذكي', 'Smart AI Fantasy Coach')}</h1>
+                <h1 class="text-xl sm:text-2xl font-extrabold text-main">${t('تحليل التشكيلة والتوصيات', 'Squad Analysis & Recommendations')}</h1>
                 <p class="text-xs sm:text-sm text-sec max-w-2xl leading-relaxed">
                   ${t(
-                    'تحليل لحظي لتشكيلتك الحقيقية يدمج تقارير الإصابات، مباريات الباك تو باك (B2B)، صعوبة الخصوم، ومتوسطات اللاعبين لمنحك قرارات مدعومة بالأرقام.',
-                    'Real-time analysis of your actual squad combining injury reports, B2B matchups, fixture difficulty, and player form into data-backed decisions.'
+                    'تحليل مباشر لتشكيلتك يعتمد على تقارير الإصابات، مباريات الباك تو باك (B2B)، صعوبة الخصوم، ومتوسطات اللاعبين لدعم قراراتك بالأرقام.',
+                    'Live analysis of your squad combining injury reports, B2B matchups, fixture difficulty, and player averages into data-backed decisions.'
                   )}
                 </p>
               </div>
@@ -12326,7 +12345,7 @@
                 <div class="sm:col-span-2 ai-coach-card rounded-2xl p-4 space-y-1.5">
                   <div class="text-xs font-bold text-sky-300 inline-flex items-center gap-1.5">
                     ${svgIcon('sparkles', 'w-3.5 h-3.5')}
-                    <span>${t('ملخص المستشار لتشكيلتك', 'Coach Strategic Summary')}</span>
+                    <span>${t('ملخص تحليل التشكيلة', 'Squad Analysis Summary')}</span>
                   </div>
                   <p class="text-xs sm:text-sm text-sec leading-relaxed">
                     ${escapeHtml(isEn() ? adv.summaryEn : adv.summaryAr)}
@@ -12336,9 +12355,9 @@
             </div>
           </section>
 
-          <!-- 2) التوصية الذهبية للتبديل (خروج ⇄ دخول) + مخطط الرادار السداسي -->
+          <!-- 2) توصية التبديل المقترحة (خروج ⇄ دخول) + مخطط الرادار السداسي -->
           <div class="grid lg:grid-cols-12 gap-4 items-stretch">
-            <!-- التوصية الذهبية للتبديل -->
+            <!-- توصية التبديل المقترحة -->
             <section class="lg:col-span-7 ai-coach-card rounded-3xl p-5 flex flex-col justify-between gap-4 border"
                      style="border-color: rgba(56, 189, 248, 0.30);">
               <div class="space-y-4">
@@ -12348,8 +12367,8 @@
                       ${svgIcon('transfers', 'w-4 h-4')}
                     </span>
                     <div>
-                      <h2 class="text-base sm:text-lg font-bold text-main">${t('التوصية الذهبية للتبديل', 'Golden Transfer Pick')}</h2>
-                      <p class="editorial-sub">${t('أفضل ترقية فورية ضمن ميزانيتك المتاحة', 'Best immediate upgrade within your real budget')}</p>
+                      <h2 class="text-base sm:text-lg font-bold text-main">${t('توصية التبديل المقترحة', 'Suggested Transfer Pick')}</h2>
+                      <p class="editorial-sub">${t('أفضل ترقية فورية ضمن ميزانيتك المتاحة', 'Best immediate upgrade within your available budget')}</p>
                     </div>
                   </div>
                   ${gs ? `
@@ -12421,8 +12440,8 @@
                   </div>
                 ` : `
                   <div class="rounded-2xl p-6 text-center nba-soft-panel space-y-2">
-                    <div class="text-sm font-bold text-main">${t('تشكيلتك في قمة التوازن حالياً', 'Your squad is already optimal')}</div>
-                    <p class="text-xs text-sec">${t('لم يرصد المستشار أي تبديل يحقق فارقاً واضحاً ضمن ميزانيتك — يمكنك الاحتفاظ بانتقالك المجاني للجولة القادمة أو إكمال الخانات الفارغة.', 'No high-impact upgrade found within current budget — consider rolling your free transfer or completing empty slots.')}</p>
+                    <div class="text-sm font-bold text-main">${t('تشكيلتك متوازنة حالياً', 'Your squad is well-balanced')}</div>
+                    <p class="text-xs text-sec">${t('لا يوجد تبديل مقترح يحقق فارقاً واضحاً ضمن ميزانيتك الحالية — يمكنك الاحتفاظ بانتقالك المجاني للجولة القادمة أو إكمال الخانات الفارغة.', 'No high-impact upgrade found within current budget — consider rolling your free transfer or completing empty slots.')}</p>
                   </div>
                 `}
               </div>
@@ -12782,7 +12801,7 @@
       if (leagueConfig.serverMaintenance) {
         topBar?.classList.add('hidden');
         nav?.classList.add('hidden');
-        root.innerHTML = `<div class="nba-surface rounded-3xl p-7 max-w-lg mx-auto mt-10 text-center space-y-4"><div class="flex justify-center">${renderNbaLogomanSVG(42)}</div><h2 class="text-xl font-bold text-warn">${t('جاري تحديث السيرفر', 'Server Maintenance')}</h2><p class="text-xs sm:text-sm text-sec">${isEn() ? (leagueConfig.maintenanceReasonEn || leagueConfig.maintenanceReason) : leagueConfig.maintenanceReason}</p>${isOwnerAdmin() ? `<button onclick="adminToggleMaintenance(false)" class="px-5 py-2.5 rounded-xl btn-primary font-bold text-xs">${t('فتح السيرفر (للمالك)', 'Reopen Server (Owner)')}</button>` : ''}</div>`;
+        root.innerHTML = `<div class="nba-surface rounded-3xl p-7 max-w-lg mx-auto mt-10 text-center space-y-4"><div class="flex justify-center">${renderAppLogoSVG('w-16 h-16', true)}</div><h2 class="text-xl font-bold text-warn">${t('جاري تحديث السيرفر', 'Server Maintenance')}</h2><p class="text-xs sm:text-sm text-sec">${isEn() ? (leagueConfig.maintenanceReasonEn || leagueConfig.maintenanceReason) : leagueConfig.maintenanceReason}</p>${isOwnerAdmin() ? `<button onclick="adminToggleMaintenance(false)" class="px-5 py-2.5 rounded-xl btn-primary font-bold text-xs">${t('فتح السيرفر (للمالك)', 'Reopen Server (Owner)')}</button>` : ''}</div>`;
         return;
       }
 
@@ -12903,24 +12922,24 @@
       const sample = getShowcaseSamplePlayers();
       const ownershipMap = computeRealOwnershipMap();
 
-      // الشريحة 1 — الهوية البصرية الجديدة والملعب النيون (v3.0)
+      // الشريحة 1 — الهوية البصرية الجديدة والملعب (3.0)
       if (slideIdx === 0) {
         const rk = sample.rookie;
         return `
           <div class="showcase-v3-stage space-y-4">
-            <div class="text-center space-y-1.5">
+            <div class="flex flex-col items-center text-center gap-2">
+              ${renderAppLogoSVG('w-12 h-12', true)}
               <span class="showcase-gold-badge inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] font-extrabold tracking-wide">
-                ${svgIcon('sparkles', 'w-3.5 h-3.5 text-amber-300')}
-                <span>${t('الإصدار التاريخي v3.0', 'HISTORIC RELEASE v3.0')}</span>
+                <span>${t('الإصدار 3.0 • تحديث النظام', 'Version 3.0 • System Update')}</span>
               </span>
               <h2 class="text-lg sm:text-2xl font-extrabold text-white leading-snug">
-                ${t('أكبر نقلة في تاريخ التطبيق • تجربة NBA الفاخرة', 'The Biggest Leap Ever • Luxury NBA Experience')}
+                ${t('نقلة نوعية في التطبيق • التجربة المحسّنة', 'A Major Step Forward • Enhanced Experience')}
               </h2>
             </div>
 
-            <!-- بانر معاينة حي فخم للملعب النيون + كروت الـ Pop-Out بألوان الأندية + خانة الروكي الذهبية -->
+            <!-- معاينة حيّة للملعب وبطاقات اللاعبين بألوان الأندية وخانة الروكي المستقلة -->
             <div class="showcase-neon-court-stage rounded-2xl p-3 sm:p-4 overflow-hidden">
-              <!-- خطوط الملعب النيون الخلفية -->
+              <!-- خطوط الملعب الخلفية -->
               <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-30" viewBox="0 0 640 240" preserveAspectRatio="none" aria-hidden="true">
                 <rect x="14" y="14" width="612" height="212" rx="14" fill="none" stroke="#FF6B00" stroke-width="1.4" stroke-opacity="0.55"/>
                 <line x1="14" y1="120" x2="626" y2="120" stroke="#FF6B00" stroke-width="1.2" stroke-opacity="0.45"/>
@@ -12931,12 +12950,12 @@
               <div class="relative z-10 space-y-3">
                 <div class="flex items-center justify-between text-[10px] sm:text-[11px] font-bold">
                   <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full" style="background: rgba(255,107,0,0.16); color: #FDBA74; border: 1px solid rgba(255,107,0,0.40);">
-                    ${svgIcon('court', 'w-3 h-3')}<span>${t('الملعب النيون • Pop-Out Cards', 'Neon Court • Pop-Out Cards')}</span>
+                    ${svgIcon('court', 'w-3 h-3')}<span>${t('تشكيلة الملعب • بطاقات الأندية', 'Live Court • Club Cards')}</span>
                   </span>
-                  <span class="font-num text-amber-300 tracking-wide">NBA FANTASY v3.0</span>
+                  <span class="font-num text-amber-300 tracking-wide">NBA FANTASY 3.0</span>
                 </div>
 
-                <!-- 5 كروت Pop-Out ملونة بألوان الأندية مع بروز اللاعب -->
+                <!-- 5 بطاقات بألوان الأندية -->
                 <div class="grid grid-cols-5 gap-1.5 sm:gap-2.5 pt-3">
                   ${sample.starters.slice(0, 5).map((p, idx) => {
                     const [c1, c2] = TEAM_COLORS[p.team] || ['#FF6B00', '#1D428A'];
@@ -12960,7 +12979,7 @@
                   }).join('')}
                 </div>
 
-                <!-- خانة الروكي الذهبية المستقلة VIP -->
+                <!-- خانة الروكي المستقلة -->
                 ${rk ? `
                   <div class="rounded-2xl px-3 py-2 flex items-center justify-between gap-2 border"
                        style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.22) 0%, rgba(16, 22, 36, 0.94) 65%); border-color: rgba(251, 191, 36, 0.58); box-shadow: 0 0 22px rgba(245, 158, 11, 0.16);">
@@ -12970,7 +12989,7 @@
                         <span class="absolute -bottom-1 -right-1 pointer-events-none">${renderTeamLogoHTML(rk.team, 'w-4 h-4')}</span>
                       </div>
                       <div class="min-w-0">
-                        <div class="text-[10px] font-extrabold text-amber-300 inline-flex items-center gap-1">${svgIcon('crown', 'w-3 h-3')}<span>${t('خانة الروكي الذهبية المستقلة (VIP)', 'Dedicated Golden Rookie Slot (VIP)')}</span></div>
+                        <div class="text-[10px] font-extrabold text-amber-300 inline-flex items-center gap-1">${svgIcon('crown', 'w-3 h-3')}<span>${t('خانة الروكي المستقلة', 'Dedicated Rookie Slot')}</span></div>
                         <div class="bidi-ltr-name text-xs sm:text-sm font-extrabold text-white truncate">${escapeHtml(rk.name)} <span class="text-white/65 font-normal">• ${rk.team}</span></div>
                       </div>
                     </div>
@@ -12984,61 +13003,53 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
               <div class="showcase-glass-tile rounded-xl px-3 py-2.5 flex items-center gap-2.5">
                 <span class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 text-amber-300" style="background: rgba(245,158,11,0.14);">${svgIcon('sparkles', 'w-4 h-4')}</span>
-                <span class="text-white/90 font-semibold leading-snug">${t('الخطوط المرموقة الجديدة (IBM Plex Arabic + Barlow Condensed)', 'Premium editorial typography (IBM Plex + Barlow Condensed)')}</span>
+                <span class="text-white/90 font-semibold leading-snug">${t('تحديث شامل للواجهة والأداء ووضوح الخطوط والأرقام', 'Complete UI & performance upgrade with clearer typography')}</span>
               </div>
               <div class="showcase-glass-tile rounded-xl px-3 py-2.5 flex items-center gap-2.5">
                 <span class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 text-orange-400" style="background: rgba(255,107,0,0.16);">${svgIcon('home', 'w-4 h-4')}</span>
-                <span class="text-white/90 font-semibold leading-snug">${t('إلغاء زحمة القوائم وإظهار جميع التبويبات مكشوفة بالكامل', 'Zero menu clutter — every navigation tab exposed cleanly')}</span>
+                <span class="text-white/90 font-semibold leading-snug">${t('تنظيم القوائم والوصول السريع لجميع أقسام التطبيق', 'Streamlined navigation with quick access to every section')}</span>
               </div>
               <div class="showcase-glass-tile rounded-xl px-3 py-2.5 flex items-center gap-2.5">
                 <span class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 text-sky-400" style="background: rgba(56,189,248,0.14);">${svgIcon('court', 'w-4 h-4')}</span>
-                <span class="text-white/90 font-semibold leading-snug">${t('كروت Pop-Out بألوان الأندية وبروز اللاعب فوق الملعب النيون', 'Club-colored Pop-Out player cards on the Neon Court')}</span>
+                <span class="text-white/90 font-semibold leading-snug">${t('بطاقات اللاعبين بألوان الأندية مع تفاصيل الجولة', 'Club-colored player cards with live round stats')}</span>
               </div>
               <div class="showcase-glass-tile rounded-xl px-3 py-2.5 flex items-center gap-2.5">
                 <span class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 text-amber-400" style="background: rgba(245,158,11,0.14);">${svgIcon('crown', 'w-4 h-4')}</span>
-                <span class="text-white/90 font-semibold leading-snug">${t('خانة الروكي الذهبية المستقلة مجاناً خارج الميزانية ($0.0M)', 'Standalone Golden VIP Rookie slot free of budget ($0.0M)')}</span>
+                <span class="text-white/90 font-semibold leading-snug">${t('خانة الروكي المستقلة مجاناً خارج الميزانية ($0.0M)', 'Dedicated Rookie slot free outside your budget ($0.0M)')}</span>
               </div>
             </div>
           </div>
         `;
       }
 
-      // الشريحة 2 — متجر البطاقات والخواص بالنقاط (الصور الحقيقية الـ 4 من ./assets/)
+      // الشريحة 2 — متجر البطاقات بالنقاط (أيقونات متجهية هندسية بسيطة)
       if (slideIdx === 1) {
         return `
           <div class="showcase-v3-stage space-y-4">
             <div class="text-center space-y-1.5">
               <span class="showcase-gold-badge inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] font-extrabold tracking-wide">
                 ${svgIcon('shop', 'w-3.5 h-3.5 text-amber-300')}
-                <span>${t('متجر البطاقات والخواص • اقتصاد النقاط', 'POWER-UP CHIP SHOP • POINTS ECONOMY')}</span>
+                <span>${t('متجر البطاقات • استبدال النقاط', 'CHIP SHOP • POINTS REDEMPTION')}</span>
               </span>
               <h2 class="text-lg sm:text-2xl font-extrabold text-white leading-snug">
-                ${t('اصرف نقاطك واشتَرِ بطاقاتك الاستثنائية', 'Spend Your Earned Points on Elite Chips')}
+                ${t('استبدل نقاطك ببطاقات التفعيل', 'Redeem Your Points for Activation Chips')}
               </h2>
             </div>
 
-            <!-- الصور الفنية الأربع الحقيقية من ./assets/ داخل إطارات هولوغرافية مضيئة -->
+            <!-- الأيقونات الهندسية الأربع النظيفة لبطاقات المتجر -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
               ${CHIP_SHOP_CATALOG.map(ch => {
                 const isRoty = ch.code === 'rk';
                 return `
                   <div class="showcase-holo-card rounded-2xl border flex flex-col"
                        style="border-color: ${ch.borderColor}; box-shadow: ${ch.glowShadow};">
-                    <div class="relative aspect-square w-full overflow-hidden bg-slate-950">
-                      <img src="${ch.img}" alt="${escapeHtml(isEn() ? ch.nameEn : ch.nameAr)}"
-                           class="w-full h-full object-cover object-center select-none" />
-                      <div class="absolute inset-0 pointer-events-none"
-                           style="background: linear-gradient(180deg, rgba(8,13,24,0.08) 0%, rgba(8,13,24,0.12) 55%, rgba(10,15,27,0.96) 100%);"></div>
+                    <div class="relative aspect-square w-full flex items-center justify-center p-3"
+                         style="background: radial-gradient(circle at 50% 45%, ${ch.accentSoft} 0%, #0B111C 76%);">
+                      ${renderChipEmblemSVG(ch.code, 'w-20 h-20 sm:w-24 sm:h-24')}
                       <span class="font-num absolute top-2 ${isEn() ? 'left-2' : 'right-2'} z-10 px-2 py-0.5 rounded-lg text-[10.5px] font-extrabold shadow"
-                            style="background: ${isRoty ? 'linear-gradient(135deg, #38BDF8 0%, #F59E0B 100%)' : `linear-gradient(135deg, ${ch.accent}, ${ch.accent}CC)`}; color: #090E1A;">
+                            style="background: ${ch.accent}; color: #090E1A;">
                         ${ch.badge}
                       </span>
-                      ${isRoty ? `
-                        <span class="absolute top-2 ${isEn() ? 'right-2' : 'left-2'} z-10 px-1.5 py-0.5 rounded-md text-[9px] font-extrabold text-slate-950 shadow"
-                              style="background: linear-gradient(135deg, #FDE047, #38BDF8);">
-                          ${t('دبل ×2', '2x PTS')}
-                        </span>
-                      ` : ''}
                     </div>
                     <div class="relative z-10 p-2.5 text-center space-y-1 flex-1 flex flex-col justify-between">
                       <div class="text-xs font-extrabold text-white leading-tight">${isEn() ? ch.nameEn : ch.nameAr}</div>
@@ -13060,18 +13071,18 @@
             <!-- إبراز ميزة روكي أوف ذا يير ×2 وحماية الترتيب -->
             <div class="grid sm:grid-cols-2 gap-2.5 text-xs">
               <div class="rounded-2xl p-3 flex items-start gap-2.5 border"
-                   style="background: linear-gradient(135deg, rgba(56,189,248,0.14), rgba(245,158,11,0.10)); border-color: rgba(56,189,248,0.42);">
+                   style="background: linear-gradient(135deg, rgba(56,189,248,0.14), rgba(245,158,11,0.08)); border-color: rgba(56,189,248,0.42);">
                 <span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-sky-300" style="background: rgba(56,189,248,0.18);">${svgIcon('star', 'w-4 h-4')}</span>
                 <div class="space-y-0.5">
-                  <div class="font-extrabold text-white">${t('ميزة جديدة: مضاعفة نقاط روكي أوف ذا يير ×2', 'New Boost: Rookie of the Year 2x Multiplier')}</div>
-                  <p class="text-[11px] text-sec leading-relaxed">${t('بـ 50 نقطة فقط تُفعّل خانة الروكي وتُضاعف نقاط الروكي (×2) وتُضاف مباشرة لمجموع جولتك!', 'For just 50 PTS, activate your free Rookie slot with DOUBLE (2x) points added straight to your round score!')}</p>
+                  <div class="font-extrabold text-white">${t('روكي أوف ذا يير ×2', 'Rookie of the Year 2x')}</div>
+                  <p class="text-[11px] text-sec leading-relaxed">${t('بـ 50 نقطة تُفعّل نقاط اللاعب الروكي وتُضاعفها ×2 وتُضاف لمجموع جولتك.', 'For 50 PTS, activate your Rookie slot with 2x points added directly to your Round total.')}</p>
                 </div>
               </div>
               <div class="showcase-glass-tile rounded-2xl p-3 flex items-start gap-2.5">
                 <span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-emerald-400" style="background: rgba(34,197,94,0.16);">${svgIcon('shield', 'w-4 h-4')}</span>
                 <div class="space-y-0.5">
-                  <div class="font-extrabold text-white">${t('ترتيبك في الدوري محمي 100% ومزامن سحابياً', 'Rank 100% Protected & Cloud-Synced')}</div>
-                  <p class="text-[11px] text-sec leading-relaxed">${t('الشراء بالنقاط المكتسبة لا ينقص نقاطك أو مركزك أبداً، وتُحفظ بطاقاتك في Firestore بين الجوال والكمبيوتر.', 'Spending points never lowers your rank or total score, and your owned chips sync across devices via Firestore.')}</p>
+                  <div class="font-extrabold text-white">${t('ترتيبك في الدوري محمي بالكامل', 'League Rank Fully Protected')}</div>
+                  <p class="text-[11px] text-sec leading-relaxed">${t('الشراء بالنقاط المكتسبة لا ينقص نقاطك أو مركزك في الدوري، وتُحفظ بطاقاتك تلقائياً على حسابك.', 'Spending points never reduces your rank or total score, and your chips stay saved to your account.')}</p>
                 </div>
               </div>
             </div>
@@ -13079,7 +13090,7 @@
         `;
       }
 
-      // الشريحة 3 — مستشار الفانتازي الذكي (AI Coach)
+      // الشريحة 3 — تحليل التشكيلة والتوصيات
       if (slideIdx === 2) {
         const ringR = 40;
         const ringCirc = +(2 * Math.PI * ringR).toFixed(2);
@@ -13092,14 +13103,14 @@
               <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] font-extrabold tracking-wide"
                     style="background: rgba(139, 92, 246, 0.22); border: 1px solid rgba(139, 92, 246, 0.52); color: #DDD6FE;">
                 ${svgIcon('advisor', 'w-3.5 h-3.5 text-sky-300')}
-                <span>${t('مستشار الفانتازي الذكي • AI COACH', 'SMART AI FANTASY COACH')}</span>
+                <span>${t('تحليل التشكيلة والتوصيات', 'SQUAD ANALYSIS & INSIGHTS')}</span>
               </span>
               <h2 class="text-lg sm:text-2xl font-extrabold text-white leading-snug">
-                ${t('مستشارك التكتيكي الذكي في كل جولة', 'Your Smart Tactical Coach Every Round')}
+                ${t('تحليل التشكيلة والتوصيات لكل جولة', 'Squad Analysis & Recommendations Every Round')}
               </h2>
             </div>
 
-            <!-- بطاقة عرض سينمائية متوهجة بالبنفسجي والسماوي -->
+            <!-- بطاقة عرض التحليل -->
             <div class="showcase-ai-stage rounded-2xl p-3.5 sm:p-4 space-y-3.5">
               <div class="grid sm:grid-cols-12 gap-3 items-center">
                 <!-- حلقة الجاهزية الدائرية SVG + توصية الكابتن -->
@@ -13141,11 +13152,11 @@
                 </div>
               </div>
 
-              <!-- مثال مصغّر لبطاقة التوصية الذهبية للتبديل (خروج ⇄ دخول) -->
+              <!-- مثال مصغّر لبطاقة توصية التبديل (خروج ⇄ دخول) -->
               <div class="rounded-2xl p-3 border space-y-2"
                    style="background: rgba(11, 17, 30, 0.78); border-color: rgba(56, 189, 248, 0.34);">
                 <div class="flex items-center justify-between gap-2 text-[10.5px] font-bold">
-                  <span class="text-sky-300 inline-flex items-center gap-1.5">${svgIcon('transfers', 'w-3.5 h-3.5')}<span>${t('التوصية الذهبية للتبديل (خروج ⇄ دخول)', 'Golden Transfer Recommendation (OUT ⇄ IN)')}</span></span>
+                  <span class="text-sky-300 inline-flex items-center gap-1.5">${svgIcon('transfers', 'w-3.5 h-3.5')}<span>${t('توصية التبديل المقترحة (خروج ⇄ دخول)', 'Suggested Transfer (OUT ⇄ IN)')}</span></span>
                   <span class="font-num px-2 py-0.5 rounded-full text-[10px] font-extrabold" style="background: rgba(34,197,94,0.18); color: #4ADE80;">${t('ثقة 94%', '94% Confidence')}</span>
                 </div>
                 <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
@@ -13174,7 +13185,7 @@
         `;
       }
 
-      // الشريحة 4 — بطاقة اللاعب الرسمية بصور ESPN + سوق الانتقالات المطوّر + الملكية الحقيقية
+      // الشريحة 4 — بطاقة اللاعب وسوق الانتقالات ونسبة الملكية
       const heroP = sample.heroPlayer;
       const clubCode = ESPN_NORM[String(heroP?.team || 'MIL').toUpperCase()] || String(heroP?.team || 'MIL').toUpperCase();
       const [clubC1, clubC2] = TEAM_COLORS[clubCode] || ['#FF6B00', '#1D428A'];
@@ -13188,14 +13199,14 @@
           <div class="text-center space-y-1.5">
             <span class="showcase-gold-badge inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] font-extrabold tracking-wide">
               ${svgIcon('target', 'w-3.5 h-3.5 text-amber-300')}
-              <span>${t('تحكم احترافي + بيانات حقيقية 100%', 'PRO CONTROL + 100% REAL ANALYTICS')}</span>
+              <span>${t('تحديث شامل للواجهة والأداء', 'INTERFACE & PERFORMANCE UPGRADE')}</span>
             </span>
             <h2 class="text-lg sm:text-2xl font-extrabold text-white leading-snug">
-              ${t('تحكّم احترافي بالكامل وإحصائيات حقيقية 100%', 'Total Pro Control & 100% Real Analytics')}
+              ${t('تحكّم أسرع وإحصائيات مباشرة محدثة', 'Faster Controls & Live Updated Stats')}
             </h2>
           </div>
 
-          <!-- معاينة فخمة لهيدر بطاقة اللاعب الحركية داخل أجواء صالة NBA -->
+          <!-- معاينة هيدر بطاقة اللاعب -->
           <div class="rounded-2xl overflow-hidden border border-amber-400/40 shadow-2xl">
             <div class="relative min-h-[138px] sm:min-h-[154px] flex items-end justify-between px-4 sm:px-5 pt-3.5 pb-0 overflow-hidden"
                  style="background:
@@ -13205,14 +13216,14 @@
                    class="absolute top-1/2 -translate-y-1/2 ${isEn() ? 'right-2' : 'left-2'} w-36 h-36 object-contain opacity-[0.22] pointer-events-none select-none"/>
               <div class="relative z-10 flex-1 min-w-0 pb-3.5 space-y-1.5">
                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[9.5px] font-extrabold text-amber-200 border border-amber-300/40 bg-black/35">
-                  ${svgIcon('sparkles', 'w-3 h-3')}<span>${t('بطاقة اللاعب الحركية • صالة NBA', 'Dynamic Arena Player Card')}</span>
+                  ${svgIcon('sparkles', 'w-3 h-3')}<span>${t('بطاقة اللاعب الرسمية • NBA', 'Official NBA Player Card')}</span>
                 </span>
-                <div class="bidi-ltr-name text-lg sm:text-xl font-extrabold text-white leading-tight drop-shadow">${escapeHtml(heroP?.name || 'NBA Superstar')}</div>
+                <div class="bidi-ltr-name text-lg sm:text-xl font-extrabold text-white leading-tight drop-shadow">${escapeHtml(heroP?.name || 'NBA Player')}</div>
                 <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-bold text-white/95 tabular">
                   <span class="inline-flex items-center gap-1">${renderTeamLogoHTML(clubCode, 'w-4 h-4')}<span>${heroP?.pos || 'PF'} • ${clubCode}</span></span>
                   <span class="text-emerald-300 font-num text-sm" dir="ltr">$${Number(heroP?.price || 48).toFixed(1)}M</span>
                   <span class="px-2 py-0.5 rounded-lg text-[10.5px] font-extrabold" style="background: rgba(56,189,248,0.20); border: 1px solid rgba(56,189,248,0.48); color: #BAE6FD;">
-                    ${t('ملكية حقيقية:', 'Real Owned:')} <strong class="font-num">${heroOwnPct}%</strong>
+                    ${t('نسبة الملكية:', 'Ownership:')} <strong class="font-num">${heroOwnPct}%</strong>
                   </span>
                 </div>
               </div>
@@ -13223,34 +13234,34 @@
             <div class="gold-hairline-divider"></div>
           </div>
 
-          <!-- 4 بطاقات بصرية للمزايا الاحترافية -->
+          <!-- 4 بطاقات للمزايا الرئيسية -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
             <div class="showcase-glass-tile rounded-2xl p-3 flex items-start gap-2.5">
               <span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-orange-400" style="background: rgba(255,107,0,0.16);">${svgIcon('transfers', 'w-4 h-4')}</span>
               <div>
-                <div class="font-extrabold text-white">${t('السحب والإفلات (Drag & Drop)', 'Drag & Drop Transfers')}</div>
-                <p class="text-[11px] text-sec leading-snug mt-0.5">${t('اسحب أي لاعب من السوق وأفلته فوق تشكيلتك بالملعب فوراً.', 'Drag any player from the market and drop straight onto your court.')}</p>
+                <div class="font-extrabold text-white">${t('السحب والإفلات في الانتقالات', 'Drag & Drop Transfers')}</div>
+                <p class="text-[11px] text-sec leading-snug mt-0.5">${t('اسحب أي لاعب من السوق وأفلته فوق تشكيلتك مباشرة.', 'Drag any player from the market and drop straight onto your court.')}</p>
               </div>
             </div>
             <div class="showcase-glass-tile rounded-2xl p-3 flex items-start gap-2.5">
               <span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-red-400" style="background: rgba(239,68,68,0.16);">${svgIcon('trash', 'w-4 h-4')}</span>
               <div>
-                <div class="font-extrabold text-white">${t('زر حذف اللاعب لحساب الميزانية الفوري', 'Instant Delete & Budget Refund')}</div>
+                <div class="font-extrabold text-white">${t('حذف اللاعب واسترداد الميزانية فوراً', 'Instant Remove & Budget Refund')}</div>
                 <p class="text-[11px] text-sec leading-snug mt-0.5">${t('احذف أي لاعب غير مقفل لاسترجاع سعره للميزانية فوراً قبل الشراء.', 'Remove unlocked players to instantly refund their price to your cap.')}</p>
               </div>
             </div>
             <div class="showcase-glass-tile rounded-2xl p-3 flex items-start gap-2.5">
               <span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-sky-400" style="background: rgba(56,189,248,0.16);">${svgIcon('standings', 'w-4 h-4')}</span>
               <div>
-                <div class="font-extrabold text-white">${t('نسبة الملكية الحقيقية من كل المدربين', '100% Real Manager Ownership %')}</div>
-                <p class="text-[11px] text-sec leading-snug mt-0.5">${t('محسوبة مباشرة من تشكيلات المدربين الحقيقيين في Firestore (0% إلى 100%).', 'Computed live from real registered Firestore squads (0% to 100%).')}</p>
+                <div class="font-extrabold text-white">${t('نسبة الملكية الفعلية بين المدربين', 'Real Manager Ownership %')}</div>
+                <p class="text-[11px] text-sec leading-snug mt-0.5">${t('محسوبة مباشرة من تشكيلات المدربين المسجلين (0% إلى 100%).', 'Computed live from registered manager squads (0% to 100%).')}</p>
               </div>
             </div>
             <div class="showcase-glass-tile rounded-2xl p-3 flex items-start gap-2.5">
               <span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-emerald-400" style="background: rgba(34,197,94,0.16);">${svgIcon('matches', 'w-4 h-4')}</span>
               <div>
-                <div class="font-extrabold text-white">${t('عداد الديدلاين الذكي (أخضر/أحمر)', 'Smart Deadline Timer (Green/Red)')}</div>
-                <p class="text-[11px] text-sec leading-snug mt-0.5">${t('عداد حي يتغيّر لونه تلقائياً مع تواريخ ميلادية واضحة ومواعيد الجولة.', 'Dynamic open/lock countdown paired with clear Gregorian round dates.')}</p>
+                <div class="font-extrabold text-white">${t('عداد الديدلاين المباشر', 'Live Deadline Countdown')}</div>
+                <p class="text-[11px] text-sec leading-snug mt-0.5">${t('يتغيّر لونه تلقائياً مع تواريخ ميلادية واضحة ومواعيد الجولة.', 'Dynamic open/lock countdown paired with clear round dates.')}</p>
               </div>
             </div>
           </div>
@@ -13266,10 +13277,10 @@
       window.__SHOWCASE_V3_SLIDE__ = slideIdx;
 
       const tabLabels = [
-        { ar: 'الهوية والملعب', en: 'Neon Court', icon: 'court' },
+        { ar: 'الهوية والملعب', en: 'Court & UI', icon: 'court' },
         { ar: 'متجر البطاقات', en: 'Chip Shop', icon: 'shop' },
-        { ar: 'المستشار الذكي', en: 'AI Coach', icon: 'advisor' },
-        { ar: 'البطاقة والملكية', en: 'Pro Control', icon: 'target' }
+        { ar: 'تحليل التشكيلة', en: 'Analysis', icon: 'advisor' },
+        { ar: 'الواجهة والأداء', en: 'Performance', icon: 'target' }
       ];
 
       const chevronPrev = isEn()
@@ -13283,9 +13294,10 @@
         <div class="space-y-4"
              ontouchstart="onShowcaseTouchStart(event)"
              ontouchend="onShowcaseTouchEnd(event)">
-          <!-- الشريط العلوي للنافذة: تبويبات الشرائح الـ 4 + زر الإغلاق -->
+          <!-- الشريط العلوي للنافذة: الشعار + تبويبات الشرائح الـ 4 + زر الإغلاق -->
           <div class="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
             <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-1 py-0.5">
+              ${renderAppLogoSVG('w-7 h-7', true)}
               ${tabLabels.map((tb, i) => `
                 <button type="button" onclick="goToShowcaseSlide(${i})"
                         class="showcase-step-pill ${slideIdx === i ? 'active' : ''} shrink-0 px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] font-bold inline-flex items-center gap-1.5">
@@ -13329,23 +13341,23 @@
             </button>
           </div>
 
-          <!-- شريط الأزرار الفاخرة السفلية (ابدأ التجربة الجديدة + قفز مباشر لمتجر البطاقات أو المستشار الذكي) -->
+          <!-- شريط الأزرار السفلية -->
           <div class="pt-3 border-t border-white/10 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
             <button type="button" onclick="closeUpdateAnnouncementModal()"
                     class="showcase-cta-glow flex-1 py-3 px-5 rounded-2xl font-extrabold text-xs sm:text-sm inline-flex items-center justify-center gap-2">
               ${svgIcon('sparkles', 'w-4 h-4')}
-              <span>${t('ابدأ التجربة الجديدة', 'Start the New Experience')}</span>
+              <span>${t('ابدأ الآن', 'Get Started')}</span>
             </button>
             <div class="grid grid-cols-2 sm:flex items-center gap-2">
               <button type="button" onclick="openFeatureFromShowcase('shop')"
                       class="py-2.5 px-3.5 rounded-2xl btn-ghost font-bold text-[11px] sm:text-xs inline-flex items-center justify-center gap-1.5 hover:border-amber-400/60 text-amber-300 whitespace-nowrap">
                 ${svgIcon('shop', 'w-3.5 h-3.5')}
-                <span>${t('تصفّح متجر البطاقات', 'Chip Shop')}</span>
+                <span>${t('متجر البطاقات', 'Chip Shop')}</span>
               </button>
               <button type="button" onclick="openFeatureFromShowcase('advisor')"
                       class="py-2.5 px-3.5 rounded-2xl btn-ghost font-bold text-[11px] sm:text-xs inline-flex items-center justify-center gap-1.5 hover:border-sky-400/60 text-sky-300 whitespace-nowrap">
                 ${svgIcon('advisor', 'w-3.5 h-3.5')}
-                <span>${t('جرّب المستشار الذكي', 'AI Coach')}</span>
+                <span>${t('تحليل التشكيلة', 'Squad Analysis')}</span>
               </button>
             </div>
           </div>
