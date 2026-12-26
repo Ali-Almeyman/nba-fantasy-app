@@ -838,5 +838,12 @@
     "arenaPhotoUrl": "https://r2.thesportsdb.com/images/media/player/thumb/eo9xrd1709732319.jpg",
     "fanartUrl": "",
     "thumbUrl": "https://r2.thesportsdb.com/images/media/player/thumb/eo9xrd1709732319.jpg"
+  },
+  "paytonpritchard": {
+    "renderUrl": "https://r2.thesportsdb.com/images/media/player/cutout/pny5yj1759583246.png",
+    "renderType": "cutout",
+    "arenaPhotoUrl": "https://r2.thesportsdb.com/images/media/player/thumb/0kk6ai1677913929.jpg",
+    "fanartUrl": "",
+    "thumbUrl": "https://r2.thesportsdb.com/images/media/player/thumb/0kk6ai1677913929.jpg"
   }
 }
