@@ -824,5 +824,19 @@
     "arenaPhotoUrl": "https://r2.thesportsdb.com/images/media/player/thumb/e15a621e2666f2136dee9fd3f6a3339e.jpg",
     "fanartUrl": "",
     "thumbUrl": "https://r2.thesportsdb.com/images/media/player/thumb/e15a621e2666f2136dee9fd3f6a3339e.jpg"
+  },
+  "isaiahjoe": {
+    "renderUrl": "https://r2.thesportsdb.com/images/media/player/cutout/tk6o1g1787308637.png",
+    "renderType": "cutout",
+    "arenaPhotoUrl": "https://r2.thesportsdb.com/images/media/player/thumb/ui2cem1769333415.jpg",
+    "fanartUrl": "",
+    "thumbUrl": "https://r2.thesportsdb.com/images/media/player/thumb/ui2cem1769333415.jpg"
+  },
+  "toumanicamara": {
+    "renderUrl": "https://r2.thesportsdb.com/images/media/player/cutout/c704eb1709732433.png",
+    "renderType": "cutout",
+    "arenaPhotoUrl": "https://r2.thesportsdb.com/images/media/player/thumb/eo9xrd1709732319.jpg",
+    "fanartUrl": "",
+    "thumbUrl": "https://r2.thesportsdb.com/images/media/player/thumb/eo9xrd1709732319.jpg"
   }
 }
