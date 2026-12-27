@@ -2173,7 +2173,7 @@
       return {
         starters:[null,null,null,null,null], bench:[null,null,null], rookieSlot:null, captainId:null, viceCaptainId:null,
         bankBalance: BUDGET_LIMIT,
-        purchasePrices:{}, freeTransfers:2, initialSquadConfirmed:false, firstDeadlineLocked:false,
+        purchasePrices:{}, playerJoinedRound:{}, freeTransfers:2, initialSquadConfirmed:false, firstDeadlineLocked:false,
         usedRookiesHistory:[], activeChip:null, queuedNextChip:null,
         chipCooldowns:{ tc:0, bb:0, rk:0, fh:0 },
         chipInventory:{ tc:0, bb:0, rk:0, fh:0 },
@@ -2183,7 +2183,9 @@
         appliedRoundNumber: rNum,
         nextRoundDraft: null,
         updatedAtMs: Date.now(),
-        lastProcessedRound: rNum, lastProcessedWeek: rNum, lockedRoundSnapshot:null, lockedWeekSnapshot:null
+        lastProcessedRound: rNum, lastProcessedWeek: rNum,
+        confirmedRoundSnapshot:null, previousRoundFrozenSnapshot:null,
+        lockedRoundSnapshot:null, lockedWeekSnapshot:null
       };
     }
 
@@ -2191,17 +2193,25 @@
       return Number((typeof leagueConfig !== 'undefined' && (leagueConfig.roundInfo?.roundNumber || leagueConfig.weekInfo?.weekNumber)) || INITIAL_REAL_ROUND.roundNumber || 1);
     }
 
-    function createLockedSnap(l, roundNum) {
-      return {
-        roundNumber: roundNum,
-        weekNumber: roundNum,
-        starters: [...(l.starters || [null,null,null,null,null])],
-        bench: [...(l.bench || [null,null,null])],
-        rookieSlot: l.rookieSlot || null,
-        captainId: l.captainId || null,
-        viceCaptainId: l.viceCaptainId || null,
-        activeChip: l.activeChip || null
+    function createLockedSnap(l, roundNum, opts = null) {
+      const src = l || {};
+      const joinedMap = (src.playerJoinedRound && typeof src.playerJoinedRound === 'object') ? cloneObj(src.playerJoinedRound) : {};
+      const snap = {
+        roundNumber: Number(roundNum || getCurrentRoundNumberSafe()),
+        weekNumber: Number(roundNum || getCurrentRoundNumberSafe()),
+        starters: [...(src.starters || [null,null,null,null,null])],
+        bench: [...(src.bench || [null,null,null])],
+        rookieSlot: src.rookieSlot || null,
+        captainId: src.captainId || null,
+        viceCaptainId: src.viceCaptainId || null,
+        activeChip: src.activeChip || null,
+        playerJoinedRound: joinedMap,
+        isEmptyFrozen: Boolean(opts && opts.isEmptyFrozen)
       };
+      if (opts && typeof opts.frozenPoints === 'number' && !isNaN(opts.frozenPoints)) {
+        snap.frozenPoints = opts.frozenPoints;
+      }
+      return snap;
     }
 
     function normalizeLineupVersioning(lineup) {
@@ -2269,12 +2279,24 @@
           }
         }
       }
+      if (!lineup.playerJoinedRound || typeof lineup.playerJoinedRound !== 'object') {
+        lineup.playerJoinedRound = {};
+      }
+      const existingSnap = lineup.confirmedRoundSnapshot || lineup.lockedRoundSnapshot || lineup.lockedWeekSnapshot || null;
+      if (existingSnap) {
+        if (!lineup.confirmedRoundSnapshot) lineup.confirmedRoundSnapshot = cloneObj(existingSnap);
+        if (!lineup.lockedRoundSnapshot) lineup.lockedRoundSnapshot = cloneObj(existingSnap);
+        if (!lineup.lockedWeekSnapshot) lineup.lockedWeekSnapshot = cloneObj(existingSnap);
+      }
       if (lineup.nextRoundDraft && typeof lineup.nextRoundDraft === 'object') {
         lineup.nextRoundDraft.targetRoundNumber = Number(lineup.nextRoundDraft.targetRoundNumber || (lineup.appliedRoundNumber + 1));
         if (!Array.isArray(lineup.nextRoundDraft.starters)) lineup.nextRoundDraft.starters = [null,null,null,null,null];
         if (!Array.isArray(lineup.nextRoundDraft.bench)) lineup.nextRoundDraft.bench = [null,null,null];
         if (!lineup.nextRoundDraft.purchasePrices || typeof lineup.nextRoundDraft.purchasePrices !== 'object') {
           lineup.nextRoundDraft.purchasePrices = cloneObj(lineup.purchasePrices || {});
+        }
+        if (!lineup.nextRoundDraft.playerJoinedRound || typeof lineup.nextRoundDraft.playerJoinedRound !== 'object') {
+          lineup.nextRoundDraft.playerJoinedRound = cloneObj(lineup.playerJoinedRound || {});
         }
       }
       ensureLineupBankBalance(lineup);
@@ -2288,7 +2310,11 @@
       } else {
         delete base.bankBalance;
       }
-      if (isCurrentRoundLocked() && base.nextRoundDraft && Number(base.nextRoundDraft.targetRoundNumber) >= getNextRoundNumber()) {
+      if (!base.playerJoinedRound || typeof base.playerJoinedRound !== 'object') {
+        base.playerJoinedRound = {};
+      }
+      const roundActiveOrLocked = (typeof isRoundLiveOrFinished === 'function') ? isRoundLiveOrFinished() : isCurrentRoundLocked();
+      if (roundActiveOrLocked && base.nextRoundDraft && Number(base.nextRoundDraft.targetRoundNumber) >= getNextRoundNumber()) {
         const nd = base.nextRoundDraft;
         base.starters = [...(nd.starters || base.starters)];
         base.bench = [...(nd.bench || base.bench)];
@@ -2300,6 +2326,9 @@
         }
         if (nd.purchasePrices && typeof nd.purchasePrices === 'object') {
           base.purchasePrices = { ...(base.purchasePrices || {}), ...cloneObj(nd.purchasePrices) };
+        }
+        if (nd.playerJoinedRound && typeof nd.playerJoinedRound === 'object') {
+          base.playerJoinedRound = { ...(base.playerJoinedRound || {}), ...cloneObj(nd.playerJoinedRound) };
         }
         if (typeof nd.queuedNextChip !== 'undefined') {
           base.queuedNextChip = nd.queuedNextChip;
@@ -2327,6 +2356,9 @@
       if (nd.purchasePrices && typeof nd.purchasePrices === 'object') {
         lineup.purchasePrices = { ...(lineup.purchasePrices || {}), ...cloneObj(nd.purchasePrices) };
       }
+      lineup.playerJoinedRound = (nd.playerJoinedRound && typeof nd.playerJoinedRound === 'object')
+        ? { ...(lineup.playerJoinedRound || {}), ...cloneObj(nd.playerJoinedRound) }
+        : (lineup.playerJoinedRound || {});
       ensurePurchasePrices(lineup);
       ensureLineupBankBalance(lineup);
       ensureCaptainAndViceAssigned(lineup);
@@ -2345,8 +2377,11 @@
       lineup.updatedAtMs = Date.now();
       if (lineup.initialSquadConfirmed || lineup.starters.some(Boolean)) {
         lineup.initialSquadConfirmed = true;
-        lineup.lockedRoundSnapshot = createLockedSnap(lineup, currRound);
-        lineup.lockedWeekSnapshot = lineup.lockedRoundSnapshot;
+        if (!(typeof isInterRoundPreTipoff === 'function' && isInterRoundPreTipoff())) {
+          lineup.confirmedRoundSnapshot = createLockedSnap(lineup, currRound);
+          lineup.lockedRoundSnapshot = cloneObj(lineup.confirmedRoundSnapshot);
+          lineup.lockedWeekSnapshot = cloneObj(lineup.confirmedRoundSnapshot);
+        }
       }
       return true;
     }
@@ -2429,6 +2464,18 @@
     const getScoreDisplayRoundNumber = () => Number(leagueConfig.roundInfo?.displayScoreRoundNumber || getCurrentRoundNumber());
     const isCurrentRoundLocked = () => Boolean(leagueConfig.roundInfo?.isCurrentRoundLocked ?? leagueConfig.weekInfo?.isCurrentWeekLocked);
     const isCurrentWeekLocked = () => isCurrentRoundLocked();
+    const isInterRoundPreTipoff = () => {
+      const ri = leagueConfig.roundInfo || {};
+      return Boolean(ri.scoresFromPreviousRound && !isCurrentRoundLocked() && getScoreDisplayRoundNumber() < getCurrentRoundNumber());
+    };
+    const isRoundLiveOrFinished = () => {
+      if (isInterRoundPreTipoff()) return false;
+      const ri = leagueConfig.roundInfo || {};
+      const st = String(ri.status || '').toUpperCase();
+      const hasLive = (typeof liveScoreEngine !== 'undefined' && liveScoreEngine.liveEventCount > 0) || Number(ri.liveGames || 0) > 0;
+      const hasDone = (typeof liveScoreEngine !== 'undefined' && liveScoreEngine.finishedRoundEventCount > 0) || Number(ri.finishedGames || 0) > 0;
+      return Boolean(isCurrentRoundLocked() || st === 'LIVE' || st === 'FINISHED' || st === 'LOCKED' || hasLive || hasDone);
+    };
     const getCurrentRoundStatus = () => {
       const st = String(leagueConfig.roundInfo?.status || '').toUpperCase();
       if (typeof liveScoreEngine !== 'undefined' && liveScoreEngine.liveEventCount > 0) return 'LIVE';
@@ -2572,10 +2619,10 @@
 
     // فحص هل لدى المدرب تعديلات محفوظة لتحضير الجولة القادمة (nextRoundDraft) تختلف عن تشكيلته المجمدة في الجولة الحالية
     function hasPendingNextRoundEdits(confirmedLineup) {
-      if (!isCurrentRoundLocked() || !confirmedLineup || !confirmedLineup.initialSquadConfirmed) return false;
+      if (!isRoundLiveOrFinished() || !confirmedLineup || !confirmedLineup.initialSquadConfirmed) return false;
       const nd = confirmedLineup.nextRoundDraft;
       if (nd && Number(nd.targetRoundNumber) >= getNextRoundNumber()) {
-        const snap = confirmedLineup.lockedRoundSnapshot || confirmedLineup.lockedWeekSnapshot || confirmedLineup;
+        const snap = confirmedLineup.confirmedRoundSnapshot || confirmedLineup.lockedRoundSnapshot || confirmedLineup.lockedWeekSnapshot || confirmedLineup;
         const s1 = nd.starters || [];
         const s2 = snap.starters || [];
         for (let i = 0; i < 5; i++) {
@@ -3657,11 +3704,12 @@
         fh: Math.max(0, Number(rawInv.fh || 0))
       };
       const cleanNextDraft = d.confirmedLineup?.nextRoundDraft || d.nextRoundDraft || null;
+      const cleanConfirmedSnap = d.confirmedLineup?.confirmedRoundSnapshot || d.confirmedRoundSnapshot || d.confirmedLineup?.lockedRoundSnapshot || d.confirmedLineup?.lockedWeekSnapshot || null;
       const cleanAppliedRound = Number(
         d.confirmedLineup?.appliedRoundNumber ||
         d.appliedRoundNumber ||
         d.confirmedLineup?.lastProcessedRound ||
-        d.confirmedLineup?.lockedRoundSnapshot?.roundNumber ||
+        cleanConfirmedSnap?.roundNumber ||
         getCurrentRoundNumberSafe()
       );
       const cleanAvatar = getValidCustomAvatar(d.customAvatar || d.photoURL);
@@ -3677,6 +3725,7 @@
         shopSpentPoints: Math.max(0, Number(rawSpent || 0)),
         chipInventory: cleanInv,
         ownedChips: cloneObj(cleanInv),
+        confirmedRoundSnapshot: cleanConfirmedSnap ? cloneObj(cleanConfirmedSnap) : null,
         nextRoundDraft: cleanNextDraft,
         appliedRoundNumber: cleanAppliedRound
       };
@@ -3684,9 +3733,9 @@
 
     function buildCloudManagerPayload() {
       normalizeLineupVersioning(appState.confirmedLineup);
-      const scoringL = getInspectableLineup(appState.confirmedLineup);
-      const ev = evaluateLineupScore(scoringL);
-      const basePts = typeof appState.confirmedLineup.totalPoints === 'number' ? appState.confirmedLineup.totalPoints : 360;
+      const scoreSummary = getManagerScoringSummary(appState.confirmedLineup);
+      const scoringL = scoreSummary.scoringLineup;
+      const basePts = scoreSummary.baseTotal;
       const joined = Array.from(new Set([...(appState.joinedLeagues || []), appState.leagueCode || 'NBA-2026'].filter(Boolean)));
       const nowMs = Math.max(Date.now(), Number(appState.confirmedLineup.updatedAtMs || 0));
       appState.confirmedLineup.updatedAtMs = nowMs;
@@ -3694,6 +3743,7 @@
       appState.confirmedLineup.ownedChips = cloneObj(cleanInv);
       const cleanAvatar = getValidCustomAvatar(appState.customAvatar || appState.photoURL);
       const savedBank = getLineupBankBalance(appState.confirmedLineup);
+      const cleanSnap = appState.confirmedLineup.confirmedRoundSnapshot || appState.confirmedLineup.lockedRoundSnapshot || null;
       return {
         uid: appState.uid,
         email: appState.email,
@@ -3704,14 +3754,15 @@
         teamName: appState.teamName || getDefaultTeamName(),
         leagueCode: appState.leagueCode || 'NBA-2026',
         leagueCodes: joined,
-        roundPoints: ev.total,
+        roundPoints: scoreSummary.gwPts,
         baseTotalPoints: basePts,
-        totalPoints: basePts + ev.total,
+        totalPoints: scoreSummary.totalPts,
         bankBalance: savedBank,
         shopSpentPoints: Number(appState.confirmedLineup.shopSpentPoints || 0),
         chipInventory: cleanInv,
         ownedChips: cloneObj(cleanInv),
         appliedRoundNumber: Number(appState.confirmedLineup.appliedRoundNumber || getCurrentRoundNumber()),
+        confirmedRoundSnapshot: cleanSnap ? cloneObj(cleanSnap) : null,
         nextRoundDraft: appState.confirmedLineup.nextRoundDraft ? cloneObj(appState.confirmedLineup.nextRoundDraft) : null,
         confirmedLineup: cloneObj(appState.confirmedLineup),
         activeScoringLineup: cloneObj(scoringL),
@@ -3806,6 +3857,10 @@
           cloudLineup.ownedChips = cloneObj(cloudLineup.chipInventory);
           if (safeDoc.appliedRoundNumber && !cloudLineup.appliedRoundNumber) {
             cloudLineup.appliedRoundNumber = Number(safeDoc.appliedRoundNumber);
+          }
+          if (safeDoc.confirmedRoundSnapshot && !cloudLineup.confirmedRoundSnapshot) {
+            cloudLineup.confirmedRoundSnapshot = cloneObj(safeDoc.confirmedRoundSnapshot);
+            if (!cloudLineup.lockedRoundSnapshot) cloudLineup.lockedRoundSnapshot = cloneObj(safeDoc.confirmedRoundSnapshot);
           }
           if (safeDoc.nextRoundDraft && !cloudLineup.nextRoundDraft) {
             cloudLineup.nextRoundDraft = cloneObj(safeDoc.nextRoundDraft);
@@ -4319,17 +4374,24 @@
         rolledOver = true;
         const roundsPassed = currRound - lineup.lastProcessedRound;
         // 1) احتساب نقاط الجولة السابقة المنتهية باستخدام التشكيلة المجمدة للجولة السابقة قبل ترقية تشكيلة الجولة الجديدة
-        const prevSnap = lineup.lockedRoundSnapshot || lineup.lockedWeekSnapshot || lineup;
+        const prevRoundNum = Number(lineup.lastProcessedRound || Math.max(1, currRound - 1));
+        const prevSnap = lineup.confirmedRoundSnapshot || lineup.lockedRoundSnapshot || lineup.lockedWeekSnapshot || lineup;
         let prevScore = 0;
 
         const prevCache = window.__PREV_ROUND_FPTS__;
-        if (prevCache && Number(prevCache.roundNumber) === lineup.lastProcessedRound && prevCache.scores && Object.keys(prevCache.scores).length > 0) {
-          prevScore = evaluateLineupScore(prevSnap, prevCache.scores).total;
-        } else if (lineup.roundPointsRound === lineup.lastProcessedRound && typeof lineup.roundPoints === 'number' && lineup.roundPoints > 0) {
+        if (prevCache && Number(prevCache.roundNumber) === prevRoundNum && prevCache.scores && Object.keys(prevCache.scores).length > 0) {
+          prevScore = evaluateLineupScore(prevSnap, prevCache.scores, { roundNumber: prevRoundNum }).total;
+        } else if (lineup.roundPointsRound === prevRoundNum && typeof lineup.roundPoints === 'number' && lineup.roundPoints > 0) {
           prevScore = lineup.roundPoints;
         } else {
-          prevScore = evaluateLineupScore(prevSnap).total;
+          prevScore = evaluateLineupScore(prevSnap, null, { roundNumber: prevRoundNum }).total;
         }
+
+        // حفظ لقطة الجولة المنتهية مجمدة للمعاينة أثناء فترة ما بين الجولتين دون أي تأثر بتعديلات الجولة الجديدة
+        lineup.previousRoundFrozenSnapshot = createLockedSnap(prevSnap, prevRoundNum, {
+          frozenPoints: prevScore,
+          isEmptyFrozen: Boolean(prevSnap?.isEmptyFrozen) || !((prevSnap?.starters || []).some(Boolean) || (prevSnap?.bench || []).some(Boolean))
+        });
 
         lineup.totalPoints = (lineup.totalPoints || 360) + prevScore;
         lineup.roundPoints = 0;
@@ -4356,18 +4418,20 @@
         lineup.lastProcessedRound = currRound;
         lineup.lastProcessedWeek = currRound;
         lineup.updatedAtMs = Date.now();
-        if (lineup.initialSquadConfirmed) {
-          lineup.lockedRoundSnapshot = createLockedSnap(lineup, currRound);
-          lineup.lockedWeekSnapshot = lineup.lockedRoundSnapshot;
+        if (lineup.initialSquadConfirmed && !isInterRoundPreTipoff()) {
+          lineup.confirmedRoundSnapshot = createLockedSnap(lineup, currRound);
+          lineup.lockedRoundSnapshot = cloneObj(lineup.confirmedRoundSnapshot);
+          lineup.lockedWeekSnapshot = cloneObj(lineup.confirmedRoundSnapshot);
         }
       } else {
         // فحص حاسم: حتى لو كان lastProcessedRound == currRound، لو وُجد nextRoundDraft يستهدف هذه الجولة أو أقدم -> قم بترقيته فوراً!
         promoted = promoteNextRoundDraftIfReady(lineup, currRound);
-        if (isCurrentRoundLocked() && lineup.initialSquadConfirmed) {
-          const snap = lineup.lockedRoundSnapshot || lineup.lockedWeekSnapshot;
+        if (isRoundLiveOrFinished() && lineup.initialSquadConfirmed) {
+          const snap = lineup.confirmedRoundSnapshot || lineup.lockedRoundSnapshot || lineup.lockedWeekSnapshot;
           if (!snap || Number(snap.roundNumber || snap.weekNumber) !== currRound) {
-            lineup.lockedRoundSnapshot = createLockedSnap(lineup, currRound);
-            lineup.lockedWeekSnapshot = lineup.lockedRoundSnapshot;
+            lineup.confirmedRoundSnapshot = createLockedSnap(lineup, currRound);
+            lineup.lockedRoundSnapshot = cloneObj(lineup.confirmedRoundSnapshot);
+            lineup.lockedWeekSnapshot = cloneObj(lineup.confirmedRoundSnapshot);
           }
         }
       }
@@ -4448,18 +4512,43 @@
     }
 
     function getActiveScoringLineup(lineup) {
-      if (isCurrentRoundLocked()) {
-        const currR = getCurrentRoundNumber();
-        const snap = lineup && (lineup.lockedRoundSnapshot || lineup.lockedWeekSnapshot);
-        if (snap && Number(snap.roundNumber || snap.weekNumber) === currR) return snap;
-        if (lineup && lineup.initialSquadConfirmed && (lineup.starters || []).some(Boolean)) return lineup;
-        return createEmptyLineup();
+      const currR = getCurrentRoundNumber();
+      const scoreR = getScoreDisplayRoundNumber();
+      const emptyFrozen = () => createLockedSnap(createEmptyLineup(), scoreR, { isEmptyFrozen: true });
+
+      // فترة ما بين الجولتين (الجولة المنتهية ما زالت ظاهرة للنقاط بينما الجولة الجديدة مفتوحة للتحضير ولم تنطلق بعد)
+      if (isInterRoundPreTipoff()) {
+        const prevSnap = lineup && (lineup.previousRoundFrozenSnapshot || lineup.confirmedRoundSnapshot || lineup.lockedRoundSnapshot || lineup.lockedWeekSnapshot);
+        if (prevSnap && Number(prevSnap.roundNumber || prevSnap.weekNumber) === scoreR) return prevSnap;
+        return emptyFrozen();
       }
+
+      // أثناء جولة جارية أو مقفلة أو منتهية: احتساب النقاط يعتمد حصراً على لقطة الجولة المجمدة فقط
+      if (isRoundLiveOrFinished()) {
+        const snap = lineup && (lineup.confirmedRoundSnapshot || lineup.lockedRoundSnapshot || lineup.lockedWeekSnapshot);
+        if (snap && Number(snap.roundNumber || snap.weekNumber) === currR) return snap;
+        if (lineup && Number(lineup.appliedRoundNumber || 0) > currR) return emptyFrozen();
+        if (lineup && lineup.initialSquadConfirmed && (lineup.starters || []).some(Boolean)) return lineup;
+        return emptyFrozen();
+      }
+
       return lineup || createEmptyLineup();
     }
 
-    function evaluateLineupScore(lineup, customPtsByNormMap = null) {
+    function evaluateLineupScore(lineup, customPtsByNormMap = null, options = null) {
       const l = lineup || createEmptyLineup();
+      if (options && options.zeroNextRoundDraft) {
+        return { total: 0, effectiveCaptainId: l.captainId || null, viceActivated: false, autoSubIds: [], autoSubOutIds: [], autoSubs: [] };
+      }
+      if (l.isEmptyFrozen) {
+        return { total: 0, effectiveCaptainId: null, viceActivated: false, autoSubIds: [], autoSubOutIds: [], autoSubs: [] };
+      }
+
+      const evalRound = Number((options && options.roundNumber) || l.roundNumber || getScoreDisplayRoundNumber());
+      const currR = getCurrentRoundNumber();
+      const isEvaluatingCurrentRoundLive = !customPtsByNormMap && !(leagueConfig.roundInfo?.scoresFromPreviousRound) && evalRound === currR;
+      const joinedMap = (l.playerJoinedRound && typeof l.playerJoinedRound === 'object') ? l.playerJoinedRound : null;
+
       const isTC = l.activeChip === 'tc';
       const isBB = l.activeChip === 'bb';
       const isRK = l.activeChip === 'rk';
@@ -4468,6 +4557,10 @@
 
       const getPts = p => {
         if (!p) return 0;
+        // عزل صارم: أي لاعب مضاف لجولة لاحقة لا يرث أبداً نقاط الجولة الجارية أو المنتهية
+        if (joinedMap && typeof joinedMap[p.id] === 'number' && joinedMap[p.id] > evalRound) {
+          return 0;
+        }
         if (customPtsByNormMap) {
           const v = customPtsByNormMap[normalizeName(p.name)];
           return typeof v === 'number' ? v : 0;
@@ -4475,14 +4568,21 @@
         return Number(p.pts || 0);
       };
 
+      const isPlayerRestingBlank = p => {
+        if (!p || !isEvaluatingCurrentRoundLive) return false;
+        const bInfo = getPlayerRoundBadgeInfo(p, 'current');
+        return Boolean(bInfo && (bInfo.isBlank || Number(bInfo.roundGamesCount || 0) === 0));
+      };
+
       const isPlayerDnp = p => {
         if (!p) return true;
+        if (isPlayerRestingBlank(p)) return true;
         const pts = getPts(p);
         if (pts > 0) return false;
         if (customPtsByNormMap) return pts === 0;
         if (p.status === 'injured') return true;
         // إذا كان للاعب مباراة جارية أو قادمة في الجولة الحالية، لا نعتبره غائباً (DNP) بعد!
-        if (hasRemainingOrLiveGameInRound(p)) return false;
+        if (isEvaluatingCurrentRoundLive && hasRemainingOrLiveGameInRound(p)) return false;
         return pts === 0;
       };
 
@@ -4491,30 +4591,68 @@
       let effectiveCaptainId = l.captainId;
       let viceActivated = false;
 
-      if (isPlayerDnp(capP) && viceP && !isPlayerDnp(viceP) && getPts(viceP) > 0 && starters.includes(viceP.id)) {
-        effectiveCaptainId = viceP.id;
-        viceActivated = true;
+      if (capP && isPlayerDnp(capP) && viceP && !isPlayerDnp(viceP) && starters.includes(viceP.id)) {
+        const viceHasActiveChance = getPts(viceP) > 0 || (isEvaluatingCurrentRoundLive && hasRemainingOrLiveGameInRound(viceP));
+        if (viceHasActiveChance) {
+          effectiveCaptainId = viceP.id;
+          viceActivated = true;
+        }
       }
+
+      // تجهيز قائمة بدلاء الاحتياط المتاحين مرتبين تنازلياً حسب أعلى نقاط في الجولة الحالية (بدون أي قيود مراكز!)
+      const benchEntries = [];
+      for (let b = 0; b < bench.length; b++) {
+        const bp = getPlayer(bench[b]);
+        if (!bp) continue;
+        const bpResting = isPlayerRestingBlank(bp);
+        const bpPts = getPts(bp);
+        const bpJoinedFuture = Boolean(joinedMap && typeof joinedMap[bp.id] === 'number' && joinedMap[bp.id] > evalRound);
+        if (bpResting || bpJoinedFuture) continue;
+        if (bp.status === 'injured' && bpPts <= 0) continue;
+        benchEntries.push({ idx: b, player: bp, pts: bpPts });
+      }
+      benchEntries.sort((a, b) =>
+        (b.pts - a.pts) ||
+        ((b.player.status === 'fit' ? 1 : 0) - (a.player.status === 'fit' ? 1 : 0)) ||
+        (Number(b.player.ppg || 0) - Number(a.player.ppg || 0)) ||
+        (a.idx - b.idx)
+      );
 
       let total = 0;
       const autoSubIds = [];
+      const autoSubOutIds = [];
+      const autoSubs = [];
       const usedBench = new Set();
 
       starters.forEach(pid => {
         const p = getPlayer(pid);
         if (!p) return;
-        const dnp = isPlayerDnp(p);
-        if (dnp && !isBB) {
-          for (let b = 0; b < bench.length; b++) {
-            if (usedBench.has(b)) continue;
-            const bp = getPlayer(bench[b]);
-            const bpPts = getPts(bp);
-            if (bp && bp.status !== 'injured' && bpPts > 0) {
-              usedBench.add(b);
-              autoSubIds.push(bp.id);
-              total += bpPts;
-              break;
-            }
+        const resting = isPlayerRestingBlank(p);
+        const dnp = resting || isPlayerDnp(p);
+        if (dnp) {
+          if (isBB) {
+            // مع تفعيل بنش بوست تُحسب نقاط الدكة مرة واحدة فقط أدناه بدون تكرار
+            return;
+          }
+          // اختيار أعلى لاعب نقاط متوفر من الاحتياط (بدون أي قيود مراكز وبدون تكرار نفس البديل)
+          const subCand = benchEntries.find(entry => {
+            if (usedBench.has(entry.idx)) return false;
+            if (resting) return true; // لأي أساسي في راحة يدخل أعلى بديل متاح لديه مباراة في الجولة
+            return entry.pts > 0;     // لباقي حالات الغياب يدخل أعلى بديل سجل نقاطاً
+          });
+          if (subCand) {
+            usedBench.add(subCand.idx);
+            autoSubIds.push(subCand.player.id);
+            autoSubOutIds.push(p.id);
+            autoSubs.push({
+              outId: p.id,
+              outPlayer: p,
+              inId: subCand.player.id,
+              inPlayer: subCand.player,
+              pts: subCand.pts,
+              reason: resting ? 'blank' : 'dnp'
+            });
+            total += subCand.pts;
           }
         } else {
           const mult = (effectiveCaptainId === p.id) ? (isTC ? 3 : 2) : 1;
@@ -4530,16 +4668,31 @@
         // بطاقة «روكي أوف ذا يير» (Rookie of the Year): تحتسب نقاط الروكي وتضاعفها ×2 وتضاف للمجموع!
         if (rk) total += getPts(rk) * 2;
       }
-      return { total, effectiveCaptainId, viceActivated, autoSubIds };
+      return { total, effectiveCaptainId, viceActivated, autoSubIds, autoSubOutIds, autoSubs };
+    }
+
+    function getManagerScoringSummary(fullLineup, activeFallback = null) {
+      const conf = fullLineup || createEmptyLineup();
+      const currR = getCurrentRoundNumber();
+      const scoreR = getScoreDisplayRoundNumber();
+      const interRound = isInterRoundPreTipoff();
+      const scoringLineup = getInspectableLineup(conf, activeFallback);
+      const scoreEval = evaluateLineupScore(scoringLineup, null, { roundNumber: scoreR });
+      const gwPts = (interRound && typeof scoringLineup?.frozenPoints === 'number' && !isNaN(scoringLineup.frozenPoints))
+        ? scoringLineup.frozenPoints
+        : Number(scoreEval.total || 0);
+      const baseTotal = typeof conf.totalPoints === 'number' ? conf.totalPoints : 360;
+      const alreadyBankedIntoTotal = Boolean(interRound && Number(conf.lastProcessedRound || 0) >= currR);
+      const totalPts = alreadyBankedIntoTotal ? baseTotal : (baseTotal + gwPts);
+      return { scoringLineup, scoreEval, gwPts, baseTotal, totalPts, scoreRound: scoreR };
     }
 
     // حساب رصيد نقاط متجر البطاقات (إجمالي النقاط المكتسبة - المصروفة، دون المساس بترتيب الدوري)
     function getShopPointsSummary() {
       const conf = appState.confirmedLineup || createEmptyLineup();
       normalizeLineupVersioning(conf);
-      const activeEval = evaluateLineupScore(getActiveScoringLineup(conf));
-      const baseTotal = typeof conf.totalPoints === 'number' ? conf.totalPoints : 360;
-      const earned = Math.max(0, Math.round(baseTotal + (activeEval?.total || 0)));
+      const scoreSummary = getManagerScoringSummary(conf);
+      const earned = Math.max(0, Math.round(scoreSummary.totalPts));
       const spent = Math.max(0, Math.round(Number(conf.shopSpentPoints || 0)));
       const available = Math.max(0, earned - spent);
       return { earned, spent, available };
@@ -5125,9 +5278,10 @@
     function getInspectableLineup(rawLineup, activeFallback = null) {
       const l = { ...createEmptyLineup(), ...(rawLineup || {}) };
       const scoring = getActiveScoringLineup(l);
+      if (scoring && scoring.isEmptyFrozen) return scoring;
       const hasScoring = (scoring.starters || []).some(Boolean) || (scoring.bench || []).some(Boolean);
       if (hasScoring) return scoring;
-      if (activeFallback && ((activeFallback.starters || []).some(Boolean) || (activeFallback.bench || []).some(Boolean))) {
+      if (activeFallback && !activeFallback.isEmptyFrozen && ((activeFallback.starters || []).some(Boolean) || (activeFallback.bench || []).some(Boolean))) {
         return { ...createEmptyLineup(), ...activeFallback };
       }
       return l;
@@ -5148,14 +5302,17 @@
           if (cmEmail) seenEmails.add(cmEmail);
 
           const fullLineup = { ...createEmptyLineup(), ...(cm.confirmedLineup || {}) };
-          const inspectLineup = getInspectableLineup(fullLineup, cm.activeScoringLineup);
+          if (cm.confirmedRoundSnapshot && !fullLineup.confirmedRoundSnapshot) {
+            fullLineup.confirmedRoundSnapshot = cloneObj(cm.confirmedRoundSnapshot);
+          }
+          if (typeof cm.baseTotalPoints === 'number' && typeof fullLineup.totalPoints !== 'number') {
+            fullLineup.totalPoints = cm.baseTotalPoints;
+          }
+          const scoreSummary = getManagerScoringSummary(fullLineup, cm.activeScoringLineup);
+          const inspectLineup = scoreSummary.scoringLineup;
           const hasPlayers = (inspectLineup.starters || []).some(Boolean) || (inspectLineup.bench || []).some(Boolean);
-          const ev = evaluateLineupScore(inspectLineup);
-          const gwPts = hasPlayers ? ev.total : Number(cm.roundPoints || 0);
-          const basePts = typeof cm.baseTotalPoints === 'number'
-            ? cm.baseTotalPoints
-            : (typeof fullLineup.totalPoints === 'number' ? fullLineup.totalPoints : 360);
-          const totalPts = hasPlayers ? (basePts + gwPts) : Number(cm.totalPoints || (basePts + gwPts));
+          const gwPts = (hasPlayers || inspectLineup.isEmptyFrozen) ? scoreSummary.gwPts : Number(cm.roundPoints || 0);
+          const totalPts = (hasPlayers || inspectLineup.isEmptyFrozen) ? scoreSummary.totalPts : Number(cm.totalPoints || (scoreSummary.baseTotal + gwPts));
           const codes = Array.from(new Set([
             ...(Array.isArray(cm.leagueCodes) ? cm.leagueCodes : []),
             cm.leagueCode || 'NBA-2026'
@@ -5204,24 +5361,22 @@
           const em = String(acc.email || '').toLowerCase();
           if (!em || em === appState.email.toLowerCase() || seenEmails.has(em)) return;
           const l = { ...createEmptyLineup(), ...(acc.confirmedLineup || {}) };
-          const scoring = getActiveScoringLineup(l);
-          const ev = evaluateLineupScore(scoring);
+          const summary = getManagerScoringSummary(l);
           const codes = Array.from(new Set([...(Array.isArray(acc.joinedLeagues) ? acc.joinedLeagues : []), acc.leagueCode || 'NBA-2026'].map(c => String(c).toUpperCase())));
           const accAvatar = getValidCustomAvatar(acc.customAvatar || acc.photoURL);
           tbl.push({
             id: `acc_${em}`, leagueCode: (acc.leagueCode || 'NBA-2026').toUpperCase(), leagueCodes: codes, country: 'PRO',
             customAvatar: accAvatar, photoURL: accAvatar,
             managerName: String(acc.managerName || '').trim() || getDefaultManagerName(), teamName: String(acc.teamName || '').trim() || getDefaultTeamName(),
-            gwPts: ev.total, totalPts: (l.totalPoints || 360) + ev.total, isMe: false,
-            lineup: getInspectableLineup(l)
+            gwPts: summary.gwPts, totalPts: summary.totalPts, isMe: false,
+            lineup: summary.scoringLineup
           });
         });
       }
 
       // 4) المستخدم الحالي
       if (appState.loggedIn) {
-        const myScoring = getInspectableLineup(appState.confirmedLineup);
-        const myEv = evaluateLineupScore(myScoring);
+        const mySummary = getManagerScoringSummary(appState.confirmedLineup);
         const myCodes = Array.from(new Set([...(appState.joinedLeagues || []), appState.leagueCode || 'NBA-2026'].map(c => String(c).toUpperCase())));
         const myAvatar = getValidCustomAvatar(appState.customAvatar || appState.photoURL);
         tbl.push({
@@ -5234,11 +5389,11 @@
           photoURL: myAvatar,
           managerName: String(appState.managerName || '').trim() || getDefaultManagerName(),
           teamName: `${String(appState.teamName || '').trim() || getDefaultTeamName()} (${t('أنت', 'You')})`,
-          gwPts: myEv.total,
-          totalPts: (appState.confirmedLineup.totalPoints || 360) + myEv.total,
+          gwPts: mySummary.gwPts,
+          totalPts: mySummary.totalPts,
           isMe: true,
           isCloud: appState.authMode === 'firebase',
-          lineup: myScoring
+          lineup: mySummary.scoringLineup
         });
       }
 
@@ -6065,6 +6220,12 @@
         nextTeamRoundSchedule: {}
       };
       syncMirrorWeekInfoFromRoundInfo();
+      if (typeof liveScoreEngine !== 'undefined') {
+        liveScoreEngine.liveEventCount = 0;
+        liveScoreEngine.finishedRoundEventCount = 0;
+        liveScoreEngine.totalRoundEventCount = Number(nextMeta?.totalGames || 0);
+        liveScoreEngine.livePlayerIds = new Set();
+      }
 
       const activeLockIso = isNewLocked ? afterLockIso : newLockIso;
       const activeLockMs = Date.parse(activeLockIso);
@@ -8315,12 +8476,22 @@
       const isEffCap = scoreEval.effectiveCaptainId === p.id;
       const isOrigCap = lineup.captainId === p.id;
       const isVice = lineup.viceCaptainId === p.id;
-      const isAutoSub = scoreEval.autoSubIds.includes(p.id);
+      const isAutoSubIn = Array.isArray(scoreEval.autoSubIds) && scoreEval.autoSubIds.includes(p.id);
+      const isAutoSubOut = Array.isArray(scoreEval.autoSubOutIds) && scoreEval.autoSubOutIds.includes(p.id);
 
-      let displayPts = Number(p.pts || 0);
-      if (isEffCap) displayPts = displayPts * (lineup.activeChip === 'tc' ? 3 : 2);
+      const scoreR = getScoreDisplayRoundNumber();
+      const nextRNum = getNextRoundNumber();
+      const joinedR = (lineup && lineup.playerJoinedRound && typeof lineup.playerJoinedRound[p.id] === 'number')
+        ? lineup.playerJoinedRound[p.id]
+        : 0;
+      const isNextRoundDraftPreview = (badgeRoundScope === 'next');
+      const isNewlyJoinedFuturePlayer = Boolean(joinedR > scoreR);
+      const forceZeroDraftPts = Boolean(isNextRoundDraftPreview || isNewlyJoinedFuturePlayer);
+
+      let displayPts = forceZeroDraftPts ? 0 : Number(p.pts || 0);
+      if (!forceZeroDraftPts && isEffCap) displayPts = displayPts * (lineup.activeChip === 'tc' ? 3 : 2);
       const isRotyActiveSlot = (slotType === 'rookie' && lineup.activeChip === 'rk');
-      if (isRotyActiveSlot) displayPts = displayPts * 2;
+      if (!forceZeroDraftPts && isRotyActiveSlot) displayPts = displayPts * 2;
       const rookieOff = (slotType === 'rookie' && lineup.activeChip !== 'rk');
 
       const roundBadge = getPlayerRoundBadgeInfo(p, badgeRoundScope);
@@ -8335,9 +8506,10 @@
         !isPlayerStrictlyLocked &&
         canInternalSwapSlots(appState.swapSource, { slotType, slotIndex }).ok
       );
-      const scoreR = getScoreDisplayRoundNumber();
-      const isLivePlayer = badgeRoundScope === 'current' && Boolean(p.isLiveNow);
+      const ptsRoundTag = isNextRoundDraftPreview ? nextRNum : (isNewlyJoinedFuturePlayer ? joinedR : scoreR);
+      const isLivePlayer = !forceZeroDraftPts && badgeRoundScope === 'current' && Boolean(p.isLiveNow);
       const recentlyIncreased = Boolean(
+        !forceZeroDraftPts &&
         badgeRoundScope === 'current' &&
         liveScoreEngine.recentPointsIncrease[p.id] &&
         (Date.now() - liveScoreEngine.recentPointsIncrease[p.id]) < 4500
@@ -8387,8 +8559,8 @@
              </button>`
           : isUnlockedAfterFinal
           ? `<span title="${escapeHtml(t(lockSt.reasonAr, lockSt.reasonEn))}" class="absolute top-1.5 ${isEn() ? 'right-1.5' : 'left-1.5'} z-20 w-5 h-5 rounded-full flex items-center justify-center text-emerald-300 drop-shadow" style="background: rgba(15,23,42,0.68);">${svgIcon('unlock', 'w-3 h-3')}</span>`
-          : isAutoSub
-          ? `<span class="absolute top-1.5 ${isEn() ? 'right-1.5' : 'left-1.5'} z-20 px-1 py-[1px] rounded bg-emerald-500 text-white text-[8px] font-extrabold">SUB</span>`
+          : (isAutoSubIn && !isNextRoundDraftPreview)
+          ? `<span title="${t('دخل تلقائياً من الاحتياط', 'Auto-Subbed In')}" class="absolute top-1.5 ${isEn() ? 'right-1.5' : 'left-1.5'} z-20 px-1.5 py-[1px] rounded text-[8px] font-extrabold text-white shadow" style="background: rgba(16, 185, 129, 0.92);">${t('تبديل', 'SUB')}</span>`
           : '';
 
         const injCornerDot = p.status === 'injured'
@@ -8411,7 +8583,14 @@
             : `<span class="text-emerald-300 font-extrabold font-num text-[11px]">$${isRookieCard ? '0.0' : p.price.toFixed(1)}M</span> <span class="text-white/55">•</span> <span class="text-white/90 font-en">${p.pos}</span>`)
           : rookieOff
           ? `<span class="text-amber-300 font-bold">${p.pos} • ${t('روكي', 'Rookie')}</span>`
-          : `<span class="inline-flex items-center justify-center gap-1 ${isLivePlayer ? 'text-emerald-300 font-extrabold' : isRotyActiveSlot ? 'text-amber-300 font-extrabold' : 'text-white/90 font-semibold'} ${recentlyIncreased ? 'pts-flash-up' : ''}">${isLivePlayer ? statusDotHTML('green', true) : ''}<span class="font-num text-[11px] font-extrabold">${displayPts}</span> ${isEn() ? `pts • ${p.pos} • R${scoreR}` : `نقطة • ${p.pos} • ج${scoreR}`}</span>`;
+          : `<span class="inline-flex items-center justify-center gap-1 ${isLivePlayer ? 'text-emerald-300 font-extrabold' : isRotyActiveSlot ? 'text-amber-300 font-extrabold' : 'text-white/90 font-semibold'} ${recentlyIncreased ? 'pts-flash-up' : ''}">${isLivePlayer ? statusDotHTML('green', true) : ''}<span class="font-num text-[11px] font-extrabold">${displayPts}</span> ${isEn() ? `pts • ${p.pos} • R${ptsRoundTag}` : `نقطة • ${p.pos} • ج${ptsRoundTag}`}</span>`;
+
+        const autoSubRibbon = (!isTransfer && !isNextRoundDraftPreview && (isAutoSubIn || isAutoSubOut))
+          ? `<span class="inline-flex items-center gap-0.5 px-2 py-[2px] rounded-full text-[8.5px] sm:text-[9px] font-extrabold leading-tight whitespace-nowrap"
+                   style="${isAutoSubIn
+                     ? 'background: rgba(16, 185, 129, 0.22); color: #6EE7B7; border: 1px solid rgba(16, 185, 129, 0.55);'
+                     : 'background: rgba(148, 163, 184, 0.20); color: #CBD5E1; border: 1px solid rgba(148, 163, 184, 0.45);'}">${svgIcon('transfers', 'w-2.5 h-2.5')}<span>${t('تبديل تلقائي', 'Auto-Sub')}</span></span>`
+          : '';
 
         const isTransferSelected = Boolean(
           isTransfer &&
@@ -8446,12 +8625,12 @@
               </div>
             </div>
 
-            <!-- شارة جاري الاستبدال / B2B / LIVE / ROTY 2x أسفل البطاقة -->
-            ${(isTransferSelected || isRotyActiveSlot || multiGameRibbon || liveTopBadge) ? `
+            <!-- شارة جاري الاستبدال / التبديل التلقائي / B2B / LIVE / ROTY 2x أسفل البطاقة -->
+            ${(isTransferSelected || isRotyActiveSlot || autoSubRibbon || multiGameRibbon || liveTopBadge) ? `
               <div class="mt-1 flex items-center justify-center gap-1 flex-wrap">
                 ${isTransferSelected ? `<span class="inline-flex items-center gap-1 px-2 py-[2px] rounded-full text-[8.5px] sm:text-[9.5px] font-bold text-white leading-tight whitespace-nowrap shadow" style="background: linear-gradient(90deg, #FF6B00, #EA580C);">${svgIcon('transfers', 'w-2.5 h-2.5')}<span>${t('جاري الاستبدال', 'Replacing')}</span></span>` : ''}
                 ${isRotyActiveSlot ? `<span class="inline-flex items-center gap-0.5 px-2 py-[2px] rounded-full text-[8.5px] font-extrabold leading-tight whitespace-nowrap" style="background:linear-gradient(135deg,#38BDF8,#F59E0B);color:#0B111C;">ROTY 2x</span>` : ''}
-                ${liveTopBadge}${multiGameRibbon}
+                ${autoSubRibbon}${liveTopBadge}${multiGameRibbon}
               </div>
             ` : ''}
           </div>
@@ -8475,7 +8654,7 @@
         ? `<span class="absolute -top-1.5 -left-1.5 z-20 min-w-[22px] h-[22px] px-1.5 rounded-full border-2 border-white text-[10px] font-extrabold flex items-center justify-center shadow-md" style="background: linear-gradient(135deg, #FBBF24 0%, #D97706 100%); color: #0B1020;">${lineup.activeChip === 'tc' ? '3xC' : 'C'}</span>`
         : isVice
         ? `<span class="absolute -top-1.5 -left-1.5 z-20 min-w-[22px] h-[22px] px-1.5 rounded-full border-2 border-white text-[10px] font-extrabold flex items-center justify-center shadow-md" style="${scoreEval.viceActivated ? 'background: linear-gradient(135deg, #FBBF24 0%, #D97706 100%); color: #0B1020;' : 'background: linear-gradient(135deg, #38BDF8 0%, #1D428A 100%); color: #FFFFFF;'}">${scoreEval.viceActivated ? '2xV' : 'V'}</span>`
-        : isAutoSub
+        : isAutoSubIn
         ? `<span class="absolute -top-1.5 -left-1.5 z-20 px-1.5 py-0.5 rounded-full bg-emerald-600 text-white border border-white text-[9px] font-bold shadow">SUB</span>`
         : '';
 
@@ -8579,7 +8758,7 @@
     }
 
     function render3DCourtBlock(lineup, courtMode = 'manage', badgeRoundScope = 'current') {
-      const scoreEval = evaluateLineupScore(lineup);
+      const scoreEval = evaluateLineupScore(lineup, null, badgeRoundScope === 'next' ? { zeroNextRoundDraft: true } : { roundNumber: getScoreDisplayRoundNumber() });
       // المظهر الرسمي الثابت المعتمد نهائياً: الملعب الداكن بإضاءة النيون البرتقالية فقط
       const floorClass = 'floor-neon';
       const isNeonFloor = true;
@@ -8679,15 +8858,16 @@
       const currR = getCurrentRoundNumber();
       const nextR = getNextRoundNumber();
       const scoreR = getScoreDisplayRoundNumber();
-      const locked = isCurrentRoundLocked();
-      const snap = appState.confirmedLineup.lockedRoundSnapshot || appState.confirmedLineup.lockedWeekSnapshot;
-      const hasLockedSnap = Boolean(snap && snap.starters?.some(Boolean));
+      const locked = isRoundLiveOrFinished();
+      const snap = appState.confirmedLineup.confirmedRoundSnapshot || appState.confirmedLineup.lockedRoundSnapshot || appState.confirmedLineup.lockedWeekSnapshot;
+      const hasLockedSnap = Boolean(snap && (snap.isEmptyFrozen || snap.starters?.some(Boolean)));
       const viewingCurrentLocked = locked && appState.squadViewMode === 'current' && hasLockedSnap;
       const viewingNextPrep = locked && appState.squadViewMode === 'next';
-      const displayedLineup = viewingCurrentLocked ? getActiveScoringLineup(appState.confirmedLineup) : appState.draftLineup;
-      const displayedScoreEval = evaluateLineupScore(displayedLineup);
-      const displayedMyPts = displayedScoreEval.total;
-      const displayedTotalPts = (appState.confirmedLineup.totalPoints || 360) + displayedMyPts;
+      const myScoreSummary = getManagerScoringSummary(appState.confirmedLineup);
+      const displayedLineup = viewingCurrentLocked ? myScoreSummary.scoringLineup : appState.draftLineup;
+      const displayedMyPts = myScoreSummary.gwPts;
+      const displayedTotalPts = myScoreSummary.totalPts;
+      const currentAutoSubs = (!viewingNextPrep && Array.isArray(myScoreSummary.scoreEval?.autoSubs)) ? myScoreSummary.scoreEval.autoSubs : [];
       const remBudget = getLineupBankBalance(appState.draftLineup);
       const wkMetrics = computeWeekGlobalMetrics();
       const filledCount = appState.draftLineup.starters.filter(Boolean).length + appState.draftLineup.bench.filter(Boolean).length;
@@ -8789,7 +8969,7 @@
                   <div class="text-xs text-sec">
                     ${viewingNextPrep
                       ? t(`أي حفظ هنا سيُفعَّل تلقائياً فور بداية الجولة ${nextR} ولن يعود للتشكيلة القديمة أبداً.`, `Any save here will auto-activate as soon as Round ${nextR} starts.`)
-                      : t('تشكيلة الجولة الحالية مجمدة لحساب النقاط الحية، ويمكنك تجهيز الجولة القادمة الآن.', 'Current round lineup is frozen for live scoring. Prepare next round below.')}
+                      : t('تشكيلة الجولة الحالية مجمدة بسبب النقاط الحالية، يمكنك تجهيز الجولة القادمة — وسيتم إدخال لاعبي الاحتياط مكان اللاعبين الذين في حالة راحة تلقائياً لأعلى لاعب نقاط متوفر (دون قيود مراكز).', 'Current round lineup is locked for live scoring; you can prepare for the next round — resting starters are automatically replaced by the highest-scoring available bench player (ignoring positions).')}
                   </div>
                 </div>
                 ${viewingNextPrep ? `
@@ -8852,6 +9032,35 @@
               <div class="flex gap-2">
                 <button onclick="discardDraftChanges()" class="px-3.5 py-2 rounded-xl btn-ghost text-xs font-semibold inline-flex items-center gap-1">${svgIcon('undo', 'w-3.5 h-3.5')}<span>${t('تراجع', 'Undo')}</span></button>
                 <button onclick="confirmDraftSquad()" class="px-5 py-2 rounded-xl btn-primary text-xs sm:text-sm font-bold">${t('حفظ وتأكيد التشكيلة', 'Save & Confirm Squad')}</button>
+              </div>
+            </div>
+          ` : ''}
+
+          ${currentAutoSubs.length > 0 ? `
+            <div id="squad-autosub-banner" class="nba-surface rounded-2xl p-3.5 sm:p-4 space-y-2 border"
+                 style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(15, 23, 42, 0.94) 100%); border-color: rgba(16, 185, 129, 0.42);">
+              <div class="flex items-center gap-2 text-xs font-extrabold text-emerald-300">
+                ${svgIcon('transfers', 'w-4 h-4 shrink-0')}
+                <span>${t('التبديل التلقائي من الاحتياط', 'Automatic Bench Substitution')}</span>
+              </div>
+              <div class="space-y-1.5">
+                ${currentAutoSubs.map(sub => {
+                  const outName = escapeHtml(sub.outPlayer?.name || '');
+                  const inName = escapeHtml(sub.inPlayer?.name || '');
+                  const ptsNum = Number(sub.pts || 0);
+                  const msgAr = sub.reason === 'blank'
+                    ? `تم تبديل ${outName} تلقائياً لأنه في حالة راحة، ودخل مكانه ${inName} لأنه الأعلى نقاط في الاحتياط (+${ptsNum} نقطة)`
+                    : `تم تبديل ${outName} تلقائياً لعدم مشاركته، ودخل مكانه ${inName} لأنه الأعلى نقاط في الاحتياط (+${ptsNum} نقطة)`;
+                  const msgEn = sub.reason === 'blank'
+                    ? `Auto-Sub: ${outName} (Rest) replaced by ${inName} (Highest bench points, +${ptsNum} pts).`
+                    : `Auto-Sub: ${outName} (DNP) replaced by ${inName} (Highest bench points, +${ptsNum} pts).`;
+                  return `
+                    <div class="flex items-start gap-2 text-xs sm:text-[13px] font-semibold text-main leading-relaxed">
+                      <span class="mt-0.5 text-emerald-400 shrink-0">${svgIcon('check', 'w-3.5 h-3.5')}</span>
+                      <span>${isEn() ? msgEn : msgAr}</span>
+                    </div>
+                  `;
+                }).join('')}
               </div>
             </div>
           ` : ''}
@@ -9514,7 +9723,7 @@
       const lineup = appState.draftLineup;
       const rem = getLineupBankBalance(lineup);
       const ti = getTransferImpact(lineup, appState.confirmedLineup);
-      const locked = isCurrentRoundLocked();
+      const locked = isRoundLiveOrFinished();
       const targetRound = locked ? getNextRoundNumber() : getCurrentRoundNumber();
       const availFt = appState.confirmedLineup.freeTransfers || 0;
       const remFtAfterDraft = Math.max(0, availFt - ti.changes);
@@ -10773,6 +10982,13 @@
         l.bankBalance = nextBankBalance;
         l.purchasePrices[pid] = p.price;
       }
+      if (!l.playerJoinedRound || typeof l.playerJoinedRound !== 'object') l.playerJoinedRound = {};
+      const joinRoundForNew = isRoundLiveOrFinished() ? getNextRoundNumber() : getCurrentRoundNumber();
+      const scoreSnap = appState.confirmedLineup?.confirmedRoundSnapshot || appState.confirmedLineup?.lockedRoundSnapshot || null;
+      const inFrozenSnap = Boolean(scoreSnap && !scoreSnap.isEmptyFrozen && ((scoreSnap.starters || []).includes(pid) || (scoreSnap.bench || []).includes(pid) || scoreSnap.rookieSlot === pid));
+      if (!inFrozenSnap || isRoundLiveOrFinished() || isInterRoundPreTipoff()) {
+        l.playerJoinedRound[pid] = joinRoundForNew;
+      }
       ensureCaptainAndViceAssigned(l);
       appState.transfersTargetSlot = null;
       appState.transfersPosFilter = 'ALL';
@@ -10950,14 +11166,18 @@
         const currR = getCurrentRoundNumber();
         const nextR = getNextRoundNumber();
         const nowMs = Date.now();
-        if (!locked) {
+        const freezeNow = isRoundLiveOrFinished();
+        if (!freezeNow) {
           appState.confirmedLineup.captainId = l.captainId;
           appState.confirmedLineup.viceCaptainId = l.viceCaptainId;
           appState.confirmedLineup.appliedRoundNumber = currR;
           appState.confirmedLineup.nextRoundDraft = null;
           appState.confirmedLineup.updatedAtMs = nowMs;
-          appState.confirmedLineup.lockedRoundSnapshot = createLockedSnap(appState.confirmedLineup, currR);
-          appState.confirmedLineup.lockedWeekSnapshot = appState.confirmedLineup.lockedRoundSnapshot;
+          if (!isInterRoundPreTipoff()) {
+            appState.confirmedLineup.confirmedRoundSnapshot = createLockedSnap(appState.confirmedLineup, currR);
+            appState.confirmedLineup.lockedRoundSnapshot = cloneObj(appState.confirmedLineup.confirmedRoundSnapshot);
+            appState.confirmedLineup.lockedWeekSnapshot = cloneObj(appState.confirmedLineup.confirmedRoundSnapshot);
+          }
         } else {
           // عند قفل الديدلاين: احفظ اختيار الكابتن/الاحتياطي في nextRoundDraft المرتبطة بالجولة القادمة (currR + 1)
           const existingDraft = appState.confirmedLineup.nextRoundDraft || {
@@ -10965,7 +11185,9 @@
             starters: [...(l.starters || [])],
             bench: [...(l.bench || [])],
             rookieSlot: l.rookieSlot || null,
+            bankBalance: getLineupBankBalance(l),
             purchasePrices: cloneObj(l.purchasePrices || {}),
+            playerJoinedRound: cloneObj(l.playerJoinedRound || {}),
             queuedNextChip: l.queuedNextChip || appState.confirmedLineup.queuedNextChip || null
           };
           appState.confirmedLineup.nextRoundDraft = {
@@ -10979,8 +11201,8 @@
           appState.confirmedLineup.updatedAtMs = nowMs;
           appState.squadViewMode = 'next';
         }
-        appState.confirmedLineup.roundPoints = evaluateLineupScore(getInspectableLineup(appState.confirmedLineup)).total;
-        appState.confirmedLineup.roundPointsRound = currR;
+        appState.confirmedLineup.roundPoints = getManagerScoringSummary(appState.confirmedLineup).gwPts;
+        appState.confirmedLineup.roundPointsRound = getScoreDisplayRoundNumber();
         appState.draftLineup = buildEditableDraftFromConfirmed(appState.confirmedLineup);
         appState.hasUnsavedChanges = false;
         saveCurrentAccountToStorage();
@@ -11135,6 +11357,13 @@
 
       l.bankBalance = round1(rem);
       l.purchasePrices = { ...(appState.confirmedLineup.purchasePrices || {}), ...newPrices };
+      if (!l.playerJoinedRound || typeof l.playerJoinedRound !== 'object') l.playerJoinedRound = {};
+      const autoJoinR = isRoundLiveOrFinished() ? getNextRoundNumber() : getCurrentRoundNumber();
+      const currSnapAuto = appState.confirmedLineup?.confirmedRoundSnapshot || appState.confirmedLineup?.lockedRoundSnapshot || null;
+      [...l.starters, ...l.bench, l.rookieSlot].filter(Boolean).forEach(pid => {
+        const inSnap = Boolean(currSnapAuto && !currSnapAuto.isEmptyFrozen && ((currSnapAuto.starters || []).includes(pid) || (currSnapAuto.bench || []).includes(pid) || currSnapAuto.rookieSlot === pid));
+        if (!inSnap) l.playerJoinedRound[pid] = autoJoinR;
+      });
       const rankedStarters = l.starters.map(getPlayer).filter(Boolean).sort((a, b) => computeAiPlayerScore(b) - computeAiPlayerScore(a));
       if (!l.captainId || !l.starters.includes(l.captainId)) l.captainId = rankedStarters[0]?.id || null;
       if (!l.viceCaptainId || !l.starters.includes(l.viceCaptainId) || l.viceCaptainId === l.captainId) {
@@ -11268,6 +11497,13 @@
       l.rookieSlot = bestRk ? bestRk.id : l.rookieSlot;
       l.bankBalance = round1(rem);
       l.purchasePrices = { ...(appState.confirmedLineup.purchasePrices || {}), ...newPrices };
+      if (!l.playerJoinedRound || typeof l.playerJoinedRound !== 'object') l.playerJoinedRound = {};
+      const smartJoinR = isRoundLiveOrFinished() ? getNextRoundNumber() : getCurrentRoundNumber();
+      const currSnapSmart = appState.confirmedLineup?.confirmedRoundSnapshot || appState.confirmedLineup?.lockedRoundSnapshot || null;
+      [...l.starters, ...l.bench, l.rookieSlot].filter(Boolean).forEach(pid => {
+        const inSnap = Boolean(currSnapSmart && !currSnapSmart.isEmptyFrozen && ((currSnapSmart.starters || []).includes(pid) || (currSnapSmart.bench || []).includes(pid) || currSnapSmart.rookieSlot === pid));
+        if (!inSnap) l.playerJoinedRound[pid] = smartJoinR;
+      });
 
       const ranked = l.starters.map(getPlayer).filter(Boolean).sort((a, b) => computeAiPlayerScore(b) - computeAiPlayerScore(a));
       const keepLockedCap = l.captainId && getPlayerLockState(l.captainId).isLocked && l.starters.includes(l.captainId);
@@ -11335,8 +11571,10 @@
 
       const currR = getCurrentRoundNumber();
       const nextR = getNextRoundNumber();
+      const scoreR = getScoreDisplayRoundNumber();
       const nowMs = Date.now();
-      const lockedNow = isCurrentRoundLocked();
+      const lockedNow = isRoundLiveOrFinished();
+      const interRoundNow = isInterRoundPreTipoff();
       const wasAlreadyConfirmed = Boolean(appState.confirmedLineup.initialSquadConfirmed);
 
       if (l.rookieSlot) {
@@ -11353,24 +11591,46 @@
         }
       }
 
-      if (lockedNow && wasAlreadyConfirmed) {
-        // الإصلاح الحرج #1 (أثناء قفل الديدلاين):
-        // إبقاء تشكيلة الجولة الحالية (currR) مجمدة كما هي في confirmedLineup وحفظ التعديلات في nextRoundDraft مع targetRoundNumber = currR + 1 لتفعيلها تلقائياً فور بدء الجولة القادمة!
+      if (!l.playerJoinedRound || typeof l.playerJoinedRound !== 'object') l.playerJoinedRound = {};
+
+      if (lockedNow) {
+        // عزل تام لنقاط الجولة الجارية أو المنتهية:
+        // إبقاء لقطة الجولة الحالية (currR) مجمدة كما هي في confirmedRoundSnapshot وحفظ جميع التعديلات/اللاعبين الجدد حصراً في nextRoundDraft للجولة القادمة!
         const baseConf = cloneObj(appState.confirmedLineup);
-        const activeSnap = baseConf.lockedRoundSnapshot || baseConf.lockedWeekSnapshot || createLockedSnap(baseConf, currR);
-        baseConf.starters = [...(activeSnap.starters || baseConf.starters)];
-        baseConf.bench = [...(activeSnap.bench || baseConf.bench)];
-        baseConf.rookieSlot = activeSnap.rookieSlot ?? baseConf.rookieSlot;
-        baseConf.captainId = activeSnap.captainId ?? baseConf.captainId;
-        baseConf.viceCaptainId = activeSnap.viceCaptainId ?? baseConf.viceCaptainId;
-        baseConf.activeChip = activeSnap.activeChip ?? baseConf.activeChip;
-        baseConf.lockedRoundSnapshot = activeSnap;
-        baseConf.lockedWeekSnapshot = activeSnap;
-        baseConf.appliedRoundNumber = Number(activeSnap.roundNumber || baseConf.appliedRoundNumber || currR);
+        const activeSnap = wasAlreadyConfirmed
+          ? (baseConf.confirmedRoundSnapshot || baseConf.lockedRoundSnapshot || baseConf.lockedWeekSnapshot || createLockedSnap(baseConf, currR))
+          : createLockedSnap(createEmptyLineup(), currR, { isEmptyFrozen: true });
+
+        const snapIds = new Set([...(activeSnap.starters || []), ...(activeSnap.bench || []), activeSnap.rookieSlot].filter(Boolean));
+        const nextJoinedMap = cloneObj(l.playerJoinedRound || {});
+        [...l.starters, ...l.bench, l.rookieSlot].filter(Boolean).forEach(pid => {
+          if (!wasAlreadyConfirmed || !snapIds.has(pid) || ti.boughtIds.includes(pid)) {
+            nextJoinedMap[pid] = nextR;
+          } else if (typeof nextJoinedMap[pid] !== 'number') {
+            nextJoinedMap[pid] = Number(activeSnap.roundNumber || currR);
+          }
+        });
+
+        baseConf.initialSquadConfirmed = true;
+        baseConf.firstDeadlineLocked = true;
+        baseConf.starters = [...(activeSnap.starters || [null,null,null,null,null])];
+        baseConf.bench = [...(activeSnap.bench || [null,null,null])];
+        baseConf.rookieSlot = activeSnap.rookieSlot ?? null;
+        baseConf.captainId = activeSnap.captainId ?? null;
+        baseConf.viceCaptainId = activeSnap.viceCaptainId ?? null;
+        baseConf.activeChip = activeSnap.activeChip ?? null;
+        baseConf.confirmedRoundSnapshot = cloneObj(activeSnap);
+        baseConf.lockedRoundSnapshot = cloneObj(activeSnap);
+        baseConf.lockedWeekSnapshot = cloneObj(activeSnap);
+        baseConf.appliedRoundNumber = wasAlreadyConfirmed ? Number(activeSnap.roundNumber || baseConf.appliedRoundNumber || currR) : nextR;
         baseConf.freeTransfers = l.freeTransfers;
         baseConf.totalPoints = l.totalPoints;
+        if (!wasAlreadyConfirmed) {
+          baseConf.bankBalance = getLineupBankBalance(l);
+        }
         baseConf.shopSpentPoints = Number(l.shopSpentPoints ?? baseConf.shopSpentPoints ?? 0);
         baseConf.chipInventory = cloneObj(l.chipInventory || baseConf.chipInventory || { tc: 0, bb: 0, rk: 0, fh: 0 });
+        baseConf.ownedChips = cloneObj(baseConf.chipInventory);
         baseConf.usedRookiesHistory = [...(l.usedRookiesHistory || baseConf.usedRookiesHistory || [])];
         baseConf.queuedNextChip = l.queuedNextChip || null;
         baseConf.nextRoundDraft = {
@@ -11382,6 +11642,7 @@
           viceCaptainId: l.viceCaptainId || null,
           bankBalance: getLineupBankBalance(l),
           purchasePrices: cloneObj(l.purchasePrices || {}),
+          playerJoinedRound: nextJoinedMap,
           queuedNextChip: l.queuedNextChip || null,
           updatedAtMs: nowMs,
           updatedAtIso: new Date(nowMs).toISOString()
@@ -11389,12 +11650,33 @@
         baseConf.updatedAtMs = nowMs;
         baseConf.lastProcessedRound = currR;
         baseConf.lastProcessedWeek = currR;
-        baseConf.roundPoints = evaluateLineupScore(getInspectableLineup(baseConf)).total;
-        baseConf.roundPointsRound = currR;
+        baseConf.roundPoints = getManagerScoringSummary(baseConf).gwPts;
+        baseConf.roundPointsRound = scoreR;
         appState.confirmedLineup = baseConf;
         appState.draftLineup = buildEditableDraftFromConfirmed(baseConf);
       } else {
-        // أثناء فتح الديدلاين (أو أول تأكيد لتشكيلة مدرب جديد): حدّث confirmedLineup مباشرة وفوراً واربطها برقم الجولة الفعلي!
+        // أثناء فتح الديدلاين قبل انطلاق الجولة:
+        // إذا كانت فترة ما بين الجولتين (scoresFromPreviousRound)، تُحفظ لقطة الجولة المنتهية مجمدة كما هي ولا يرث اللاعب الجديد نقاطها أبداً
+        const existingFrozenPrev = interRoundNow
+          ? (appState.confirmedLineup.previousRoundFrozenSnapshot ||
+             (Number(appState.confirmedLineup.confirmedRoundSnapshot?.roundNumber || appState.confirmedLineup.lockedRoundSnapshot?.roundNumber) === scoreR
+               ? (appState.confirmedLineup.confirmedRoundSnapshot || appState.confirmedLineup.lockedRoundSnapshot)
+               : null))
+          : null;
+
+        const prevSnapIds = new Set(existingFrozenPrev ? [...(existingFrozenPrev.starters || []), ...(existingFrozenPrev.bench || []), existingFrozenPrev.rookieSlot].filter(Boolean) : []);
+        [...l.starters, ...l.bench, l.rookieSlot].filter(Boolean).forEach(pid => {
+          if (interRoundNow) {
+            if (!prevSnapIds.has(pid) || ti.boughtIds.includes(pid)) {
+              l.playerJoinedRound[pid] = currR;
+            } else if (typeof l.playerJoinedRound[pid] !== 'number') {
+              l.playerJoinedRound[pid] = scoreR;
+            }
+          } else if (ti.boughtIds.includes(pid) || typeof l.playerJoinedRound[pid] !== 'number') {
+            l.playerJoinedRound[pid] = currR;
+          }
+        });
+
         if (l.activeChip && l.activeChip !== appState.confirmedLineup.activeChip) {
           l.chipCooldowns[l.activeChip] = leagueConfig.rules.cooldowns[l.activeChip] || 3;
         }
@@ -11405,11 +11687,22 @@
         l.updatedAtMs = nowMs;
         l.lastProcessedRound = currR;
         l.lastProcessedWeek = currR;
-        l.lockedRoundSnapshot = createLockedSnap(l, currR);
-        l.lockedWeekSnapshot = l.lockedRoundSnapshot;
+        if (interRoundNow) {
+          const keptPrevSnap = existingFrozenPrev
+            ? cloneObj(existingFrozenPrev)
+            : createLockedSnap(createEmptyLineup(), scoreR, { isEmptyFrozen: true, frozenPoints: 0 });
+          l.previousRoundFrozenSnapshot = keptPrevSnap;
+          l.confirmedRoundSnapshot = cloneObj(keptPrevSnap);
+          l.lockedRoundSnapshot = cloneObj(keptPrevSnap);
+          l.lockedWeekSnapshot = cloneObj(keptPrevSnap);
+        } else {
+          l.confirmedRoundSnapshot = createLockedSnap(l, currR);
+          l.lockedRoundSnapshot = cloneObj(l.confirmedRoundSnapshot);
+          l.lockedWeekSnapshot = cloneObj(l.confirmedRoundSnapshot);
+        }
         l.bankBalance = getLineupBankBalance(l);
-        l.roundPoints = evaluateLineupScore(getInspectableLineup(l)).total;
-        l.roundPointsRound = currR;
+        l.roundPoints = getManagerScoringSummary(l).gwPts;
+        l.roundPointsRound = scoreR;
         appState.confirmedLineup = cloneObj(l);
         appState.draftLineup = buildEditableDraftFromConfirmed(appState.confirmedLineup);
       }
@@ -11432,13 +11725,13 @@
           if (ok) {
             computeRealOwnershipMap();
             refreshLiveOwnershipUiNodes();
-            showToast(lockedNow && wasAlreadyConfirmed
+            showToast(lockedNow
               ? lockedSaveMsg
               : t(`تم تأكيد وحفظ تشكيلتك (${appState.teamName}).`, `Squad confirmed and saved (${appState.teamName}).`), 'success');
           }
         });
       } else {
-        showToast(lockedNow && wasAlreadyConfirmed
+        showToast(lockedNow
           ? lockedSaveMsg
           : t(`تم تأكيد وحفظ تشكيلتك على حسابك (${appState.email})!`, `Squad confirmed & saved (${appState.email})!`), 'success');
       }
@@ -12451,7 +12744,7 @@
             },
             {
               label: t('التبديل التلقائي من الدكة (Auto-Sub)', 'Automatic Bench Substitution'),
-              desc: t('إذا غاب أي لاعب أساسي عن جميع مبارياته في الجولة أو كان مصاباً (0 نقاط)، يدخل مكانه تلقائياً أول لاعب جاهز وشارك من الدكة.', 'If any starter misses all their Round games or is injured (0 pts), the first fit playing bench player automatically subs in.')
+              desc: t('إذا كان أي لاعب أساسي في حالة راحة (Blank / Rest) أو غاب عن جميع مبارياته في الجولة، يدخل مكانه تلقائياً أعلى لاعب نقاط متوفر من الاحتياط (دون أي قيود مراكز)، دون تكرار نفس البديل أو احتساب نقاطه مرتين عند تفعيل «بنش بوست».', 'If any starter is resting (Blank / Rest) or misses all Round games, the highest-scoring available bench player automatically subs in (ignoring positions), without reusing the same substitute or double-counting points when Bench Boost is active.')
             }
           ]
         },
@@ -12741,12 +13034,81 @@
     }
 
     // ========================================================================
-    // 12C. تبويب «مستشار الفانتازي الذكي» (Zero-Cost Real Client-Side AI Analytics)
+    // 12C. تبويب «تحليل التشكيلة والتوصيات» (NBA Analyst Engine)
     // ========================================================================
-    function estimatePlayerProjectedRoundPts(p, roundScope = 'current') {
-      if (!p) return { projected: 0, gamesCount: 0, isB2B: false, isBlank: true, diff: { level: 'medium', labelAr: 'متوسطة', labelEn: 'Medium', color: '#FBBF24' }, form: 0 };
+    function computePlayerSeasonCaliberScore(p) {
+      if (!p) return 0;
+      const ppg = Number(p.ppg || 0);
+      const rpg = Number(p.rpg || 0);
+      const apg = Number(p.apg || 0);
+      const def = Number(p.def || 0);
+      const tpm = Number(p.threePm || 0);
+      const mpg = Number(p.mpg || 0);
+      const price = Number(p.price || 0);
+
+      // متوسط نقاط الفانتازي الموسمية الحقيقي من متوسطات الموسم (PPG / RPG / APG / BLK+STL / 3PM)
+      const estSeasonFpts = calculateFantasyGamePoints(
+        Math.round(ppg),
+        Math.round(rpg),
+        Math.round(apg),
+        Math.round(def * 0.45),
+        Math.round(def * 0.55),
+        Math.round(tpm),
+        (ppg >= 24 || (ppg + rpg * 0.6 + apg * 0.7) >= 34) ? 8.1 : 7.0
+      );
+      const boxImpact = ppg * 1.0 + rpg * 1.15 + apg * 1.45 + def * 2.5 + tpm * 0.65;
+      const minReliability = mpg > 0 ? Math.min(1.06, Math.max(0.45, mpg / 32)) : 0.78;
+      const boxNorm = Math.min(100, (boxImpact / 58) * 100);
+      const fptsNorm = Math.min(100, (estSeasonFpts / 14.5) * 100);
+      const priceNorm = Math.min(100, (price / 46) * 100);
+      const raw = (boxNorm * 0.46 + fptsNorm * 0.34 + priceNorm * 0.20) * minReliability;
+      return Math.round(Math.min(100, Math.max(0, raw)) * 10) / 10;
+    }
+
+    function getSuperstarTierIds() {
+      const scored = NBA_PLAYERS
+        .filter(p => p && !p.isRookie2026)
+        .map(p => ({
+          id: p.id,
+          price: Number(p.price || 0),
+          rankMetric: computePlayerSeasonCaliberScore(p) * 0.72 + Number(p.price || 0) * 1.15
+        }))
+        .sort((a, b) => b.rankMetric - a.rankMetric);
+
+      const tierSet = new Set();
+      scored.forEach((entry, idx) => {
+        if (entry.price >= 28 || idx < 25) tierSet.add(entry.id);
+      });
+      return tierSet;
+    }
+
+    function isSuperstarPlayer(p, tierSet = null) {
+      if (!p) return false;
+      if (Number(p.price || 0) >= 28) return true;
+      const setRef = tierSet || getSuperstarTierIds();
+      return setRef.has(p.id);
+    }
+
+    function isPlayerMedicallyFit100(p) {
+      if (!p || p.status !== 'fit') return false;
+      const note = String(p.injuryNoteEn || p.injuryNote || '').toLowerCase();
+      if (note && /\b(out|doubtful|injured|surgery|indefinitely|suspended|torn|fracture)\b/.test(note)) return false;
+      return true;
+    }
+
+    function estimatePlayerProjectedRoundPts(p, roundScope = 'current', tierSet = null) {
+      if (!p) {
+        return {
+          projected: 0, trueValueScore: 0, seasonCaliberScore: 0, recentConsistencyScore: 0, scheduleScore: 0,
+          gamesCount: 0, isB2B: false, isDouble: false, isBlank: true, isSuperstar: false, mpg: 0,
+          diff: { level: 'medium', labelAr: 'متوسطة', labelEn: 'Medium', color: '#FBBF24' }, form: 0, nextFx: null
+        };
+      }
+
       const bInfo = getPlayerRoundBadgeInfo(p, roundScope);
-      const gamesCount = bInfo.isBlank ? 0 : Math.max(1, Number(bInfo.roundGamesCount || (bInfo.isBackToBack || bInfo.isDoubleRound ? 2 : 1)));
+      const rawGames = bInfo.isBlank ? 0 : Number(bInfo.roundGamesCount || (bInfo.isBackToBack || bInfo.isDoubleRound ? 2 : 1));
+      const gamesCount = bInfo.isBlank ? 0 : Math.max(0, rawGames);
+      const isBlank = Boolean(bInfo.isBlank || gamesCount === 0);
       const nextFixtures = getTeamNext3(p.team);
       const nextFx = nextFixtures[0] || null;
       const diff = nextFx ? getTeamDifficultyInfo(nextFx.opp, nextFx.isHome) : { level: 'medium', labelAr: 'متوسطة', labelEn: 'Medium', color: '#FBBF24' };
@@ -12756,59 +13118,138 @@
       const apg = Number(p.apg || 0);
       const def = Number(p.def || 0);
       const tpm = Number(p.threePm || 0);
-      const estSingleFromAvg = calculateFantasyGamePoints(
+      const mpg = Number(p.mpg || 0);
+      const isSuperstar = isSuperstarPlayer(p, tierSet);
+
+      // 1) الإنتاجية الموسمية ومكانة النجم (وزن 65%)
+      const estSeasonFpts = calculateFantasyGamePoints(
         Math.round(ppg),
         Math.round(rpg),
         Math.round(apg),
         Math.round(def * 0.45),
         Math.round(def * 0.55),
         Math.round(tpm),
-        ppg >= 24 ? 8.1 : 7.0
+        (ppg >= 24 || (ppg + rpg * 0.6 + apg * 0.7) >= 34) ? 8.1 : 7.0
       );
-      const form = computePlayerFormScore(p);
-      const basePerGame = form > 0 ? (estSingleFromAvg * 0.55 + form * 0.45) : Math.max(estSingleFromAvg, Number(p.latestFpts || 0) || 4);
-      const diffMult = diff.level === 'easy' ? 1.12 : (diff.level === 'hard' ? 0.91 : 1.0);
-      const fitMult = p.status === 'injured' ? 0 : (p.status === 'doubtful' ? 0.55 : 1.0);
-      const projected = Math.round(basePerGame * gamesCount * diffMult * fitMult * 10) / 10;
+      const seasonCaliberScore = computePlayerSeasonCaliberScore(p);
 
-      return { projected, gamesCount, isB2B: bInfo.isBackToBack, isDouble: bInfo.isDoubleRound, isBlank: bInfo.isBlank, diff, form: Math.round(form * 10) / 10, nextFx };
+      // 2) استمرارية الأداء الأخيرة عبر عدة مباريات (وزن 20% — دون المبالغة في معاقبة النجم لمباراة واحدة هادئة)
+      const recGames = (window.__PLAYER_RECENT_GAMES__[normalizeName(p.name)] || []).slice(0, 5);
+      const recentAvgRaw = recGames.length
+        ? (recGames.reduce((s, g) => s + Number(g.fpts || 0), 0) / recGames.length)
+        : Number(p.latestFpts || estSeasonFpts || 0);
+      const blendedRecentFpts = recGames.length >= 3
+        ? (recentAvgRaw * 0.58 + estSeasonFpts * 0.42)
+        : (recentAvgRaw * 0.30 + estSeasonFpts * 0.70);
+      // حماية منطقية للاستمرارية حتى لا تهبط قيمة نجم أساسي بسبب مباراة واحدة هادئة
+      const stabilizedRecentFpts = Math.max(blendedRecentFpts, estSeasonFpts * (isSuperstar ? 0.84 : 0.74));
+      const recentConsistencyScore = Math.round(Math.min(100, (stabilizedRecentFpts / 14.5) * 100) * 10) / 10;
+
+      // 3) الجدول القادم وفرص الـ B2B (وزن 15% فقط — تأثير معتدل لصعوبة الخصم)
+      let scheduleScore = 0;
+      if (!isBlank) {
+        if (gamesCount >= 2 || bInfo.isBackToBack || bInfo.isDoubleRound) {
+          scheduleScore = diff.level === 'easy' ? 100 : (diff.level === 'hard' ? 86 : 92);
+        } else {
+          scheduleScore = diff.level === 'easy' ? 68 : (diff.level === 'hard' ? 50 : 58);
+        }
+      }
+
+      const fitMult = p.status === 'injured' ? 0 : (p.status === 'doubtful' ? 0.60 : 1.0);
+      const availabilityMult = isBlank ? 0 : fitMult;
+
+      // القيمة الكروية الحقيقية المركّبة (65% موسم + 20% استمرارية أخيرة + 15% جدول/B2B)
+      const trueValueRaw = seasonCaliberScore * 0.65 + recentConsistencyScore * 0.20 + scheduleScore * 0.15;
+      const trueValueScore = Math.round(trueValueRaw * availabilityMult * 10) / 10;
+
+      // تقدير واقعي لنقاط الفانتازي المتوقعة في الجولة المستهدفة
+      const basePerGame = estSeasonFpts * 0.72 + stabilizedRecentFpts * 0.28;
+      const mildDiffMult = diff.level === 'easy' ? 1.05 : (diff.level === 'hard' ? 0.96 : 1.0);
+      const projected = Math.round(basePerGame * gamesCount * mildDiffMult * fitMult * 10) / 10;
+
+      return {
+        projected,
+        trueValueScore,
+        seasonCaliberScore,
+        recentConsistencyScore,
+        scheduleScore,
+        gamesCount,
+        isB2B: Boolean(bInfo.isBackToBack),
+        isDouble: Boolean(bInfo.isDoubleRound),
+        isBlank,
+        isSuperstar,
+        mpg,
+        diff,
+        form: Math.round(stabilizedRecentFpts * 10) / 10,
+        nextFx
+      };
+    }
+
+    function isPlayerEligibleForAdvisorBuy(p, roundScope, tierSet = null) {
+      if (!p) return null;
+      // 1) جاهزية طبية 100% (استبعاد المصاب OUT / DOUBTFUL / GTD)
+      if (!isPlayerMedicallyFit100(p)) return null;
+      // 2) دقائق فعلية نشطة في الروتيشن (استبعاد لاعبي الدقائق المنخفضة أقل من 22 دقيقة)
+      const mpg = Number(p.mpg || 0);
+      if (mpg < 22) return null;
+      // 3) مباراة مؤكدة في الجولة المستهدفة (استبعاد حالة الراحة Blank تماماً)
+      const metrics = estimatePlayerProjectedRoundPts(p, roundScope, tierSet);
+      if (metrics.isBlank || metrics.gamesCount <= 0) return null;
+      return { player: p, ...metrics };
     }
 
     function computeSmartFantasyAdvice() {
       const l = appState.draftLineup || createEmptyLineup();
-      const locked = isCurrentRoundLocked();
+      const locked = isRoundLiveOrFinished();
       const targetScope = locked ? 'next' : 'current';
       const targetRound = locked ? getNextRoundNumber() : getCurrentRoundNumber();
       const ownedIds = getSelectedPlayerIds(l);
       const usedBudget = getBudgetUsed(l);
       const remBudget = getLineupBankBalance(l);
+      const superstarTier = getSuperstarTierIds();
 
       const starterSlots = (l.starters || [null, null, null, null, null]).map((pid, idx) => {
         const p = getPlayer(pid);
-        const proj = estimatePlayerProjectedRoundPts(p, targetScope);
+        const proj = estimatePlayerProjectedRoundPts(p, targetScope, superstarTier);
         const isLocked = Boolean(p && getPlayerLockState(p.id).isLocked);
         return { slotType: 'starter', slotIndex: idx, pos: POSITIONS[idx], pid, player: p, isLocked, ...proj };
       });
       const benchSlots = (l.bench || [null, null, null]).map((pid, idx) => {
         const p = getPlayer(pid);
-        const proj = estimatePlayerProjectedRoundPts(p, targetScope);
+        const proj = estimatePlayerProjectedRoundPts(p, targetScope, superstarTier);
         const isLocked = Boolean(p && getPlayerLockState(p.id).isLocked);
         return { slotType: 'bench', slotIndex: idx, pos: p ? p.pos : 'ANY', pid, player: p, isLocked, ...proj };
       });
       const rookieP = getPlayer(l.rookieSlot);
-      const rookieProj = estimatePlayerProjectedRoundPts(rookieP, targetScope);
+      const rookieProj = estimatePlayerProjectedRoundPts(rookieP, targetScope, superstarTier);
 
       const filledStarters = starterSlots.filter(s => s.player);
       const filledBench = benchSlots.filter(s => s.player);
       const injuredStarters = filledStarters.filter(s => s.player.status === 'injured');
       const doubtfulStarters = filledStarters.filter(s => s.player.status === 'doubtful');
       const blankStarters = filledStarters.filter(s => s.isBlank);
-      const b2bStarters = filledStarters.filter(s => s.isB2B || s.isDouble);
       const emptyMandatory = (5 - filledStarters.length) + (3 - filledBench.length);
 
-      // 1) توصية الكابتن الأفضل بين الأساسيين
-      const bestCapCandidate = [...filledStarters].sort((a, b) => (b.projected - a.projected) || ((b.isB2B ? 1 : 0) - (a.isB2B ? 1 : 0)))[0] || null;
-      const capSlot = starterSlots.find(s => s.pid === l.captainId) || bestCapCandidate;
+      // 1) توصية الكابتن الذكية: حصراً من أعلى النجوم السوبرستار الجاهزين 100% ولهم مباراة مؤكدة في الجولة القادمة
+      const fitActivePlayingStarters = filledStarters.filter(s =>
+        isPlayerMedicallyFit100(s.player) && !s.isBlank && s.gamesCount > 0 && Number(s.player.mpg || 0) >= 20
+      );
+      const fallbackPlayingStarters = fitActivePlayingStarters.length
+        ? fitActivePlayingStarters
+        : filledStarters.filter(s => isPlayerMedicallyFit100(s.player) && !s.isBlank && s.gamesCount > 0);
+
+      const rankCaptainScore = s => (
+        s.seasonCaliberScore * 0.52 +
+        s.projected * 2.15 +
+        (s.isSuperstar ? 8.5 : 0) +
+        ((s.isB2B || s.isDouble) ? 9.0 : 0)
+      );
+      const bestCapCandidate = [...fallbackPlayingStarters].sort((a, b) =>
+        (rankCaptainScore(b) - rankCaptainScore(a)) ||
+        (b.projected - a.projected) ||
+        (b.seasonCaliberScore - a.seasonCaliberScore)
+      )[0] || null;
+      const capSlot = starterSlots.find(s => s.pid === l.captainId && isPlayerMedicallyFit100(s.player) && !s.isBlank) || bestCapCandidate;
 
       // 2) النقاط المتوقعة للجولة المستهدفة
       const activeChip = locked ? l.queuedNextChip : l.activeChip;
@@ -12829,9 +13270,9 @@
 
       // 3) حساب محاور الرادار السداسي الحقيقية (0–100 لكل محور)
       const axisExpectedPts = Math.min(100, Math.max(15, Math.round((expectedTotal / 78) * 100)));
-      const diffScoreSum = filledStarters.reduce((acc, s) => acc + (s.diff.level === 'easy' ? 96 : s.diff.level === 'medium' ? 72 : 46), 0);
+      const diffScoreSum = filledStarters.reduce((acc, s) => acc + (s.diff.level === 'easy' ? 96 : s.diff.level === 'medium' ? 72 : 52), 0);
       const axisFixtureEase = filledStarters.length ? Math.round(diffScoreSum / filledStarters.length) : 40;
-      const totalB2B = [...filledStarters, ...filledBench].filter(s => s.isB2B || s.isDouble).length;
+      const totalB2B = [...filledStarters, ...filledBench].filter(s => !s.isBlank && (s.isB2B || s.isDouble)).length;
       const axisB2BCoverage = Math.min(100, Math.round(32 + totalB2B * 18 + (filledStarters.length - blankStarters.length) * 6));
       const benchAvgProj = filledBench.length ? (filledBench.reduce((a, b) => a + b.projected, 0) / filledBench.length) : 0;
       const axisBenchPower = Math.min(100, Math.max(15, Math.round((benchAvgProj / 11) * 100)));
@@ -12851,84 +13292,185 @@
       );
       readiness = Math.max(12, Math.min(99, readiness - emptyMandatory * 10));
 
-      // مستوى المخاطر وأبرز ثغرة مكتشفة تلقائياً
+      // مستوى المخاطر وأبرز نقطة انتباه في التشكيلة
       let riskLevel = 'low';
       if (emptyMandatory > 0 || injuredStarters.length > 0 || readiness < 62) riskLevel = 'high';
       else if (doubtfulStarters.length > 0 || blankStarters.length > 0 || readiness < 80) riskLevel = 'medium';
 
-      let weaknessAr = 'تشكيلتك متوازنة ولا توجد ثغرات حرجة حالياً.';
-      let weaknessEn = 'Your squad is balanced with no critical gaps detected.';
+      let weaknessAr = 'تشكيلتك متوازنة وجاهزة للمنافسة دون نقاط ضعف حرجة.';
+      let weaknessEn = 'Your squad is well-balanced and ready with no critical weaknesses.';
       if (emptyMandatory > 0) {
         weaknessAr = `يوجد ${emptyMandatory} خانة فارغة في تشكيلتك تحتاج لتعبئة قبل قفل الجولة ${targetRound}.`;
         weaknessEn = `${emptyMandatory} empty slot(s) must be filled before Round ${targetRound} locks.`;
       } else if (injuredStarters.length > 0) {
-        weaknessAr = `اللاعب الأساسي ${injuredStarters[0].player.name} مصاب (OUT) وسيحقق 0 نقطة ما لم يُستبدل.`;
-        weaknessEn = `Starter ${injuredStarters[0].player.name} is ruled OUT and projects 0 pts unless replaced.`;
+        weaknessAr = `اللاعب الأساسي ${injuredStarters[0].player.name} مصاب (OUT) ولن يشارك ما لم يُستبدل.`;
+        weaknessEn = `Starter ${injuredStarters[0].player.name} is ruled OUT unless replaced.`;
       } else if (blankStarters.length > 0) {
-        weaknessAr = `اللاعب الأساسي ${blankStarters[0].player.name} (${blankStarters[0].player.team}) في راحة (Blank) خلال الجولة ${targetRound}.`;
+        weaknessAr = `اللاعب الأساسي ${blankStarters[0].player.name} (${blankStarters[0].player.team}) في حالة راحة (Blank) خلال الجولة ${targetRound}.`;
         weaknessEn = `Starter ${blankStarters[0].player.name} (${blankStarters[0].player.team}) has a Blank Round ${targetRound}.`;
       } else if (doubtfulStarters.length > 0) {
         weaknessAr = `اللاعب الأساسي ${doubtfulStarters[0].player.name} مشكوك في مشاركته (GTD) للجولة ${targetRound}.`;
         weaknessEn = `Starter ${doubtfulStarters[0].player.name} is Questionable (GTD) for Round ${targetRound}.`;
       } else {
-        const lowestS = [...filledStarters].sort((a, b) => a.projected - b.projected)[0];
-        if (lowestS) {
-          weaknessAr = `مركز ${lowestS.pos} (${lowestS.player.name}) هو الأقل توقعاً للنقاط (${lowestS.projected} PTS) ويمكن ترقيته.`;
-          weaknessEn = `Your ${lowestS.pos} slot (${lowestS.player.name}) has the lowest projection (${lowestS.projected} PTS) and can be upgraded.`;
+        const nonStarStarters = filledStarters.filter(s => !s.isSuperstar).sort((a, b) => a.trueValueScore - b.trueValueScore);
+        const lowestS = nonStarStarters[0] || null;
+        if (lowestS && lowestS.trueValueScore < 68) {
+          weaknessAr = `مركز ${lowestS.pos} (${lowestS.player.name}) هو الأقل إنتاجية بين الأساسيين (${lowestS.player.ppg} PPG) ويمكن ترقيته متى توفرت الميزانية.`;
+          weaknessEn = `Your ${lowestS.pos} slot (${lowestS.player.name}) carries the lowest baseline output (${lowestS.player.ppg} PPG) among starters.`;
         }
       }
 
-      // 5) محرك التوصية الذهبية للتبديل (خروج ⇄ دخول) ضمن الميزانية الحقيقية المتاحة
-      const candidateOutSlots = [...starterSlots, ...benchSlots].filter(s => s.player && !s.isLocked);
-      candidateOutSlots.sort((a, b) => {
-        const penalty = s => (s.player.status === 'injured' ? -100 : s.isBlank ? -60 : s.player.status === 'doubtful' ? -28 : 0) + (s.slotType === 'starter' ? -6 : 0);
-        return (penalty(a) + a.projected) - (penalty(b) + b.projected);
-      });
+      // 5) محرك توصية التبديل الاحترافي (مع فلتر صارم لمرشحي الشراء + حماية كاملة للنجوم السوبرستار)
+      const eligibleMarketPool = NBA_PLAYERS
+        .filter(cand => cand && !ownedIds.has(cand.id))
+        .map(cand => isPlayerEligibleForAdvisorBuy(cand, targetScope, superstarTier))
+        .filter(Boolean);
 
-      let goldenSwap = null;
-      for (const outSlot of candidateOutSlots) {
+      const findBestReplacementForSlot = (outSlot, mode) => {
         const swapBudget = getSwapBudgetInfo(l, outSlot.slotType, outSlot.slotIndex);
         const maxPrice = swapBudget.availableBudgetForSwap;
-        const marketCands = NBA_PLAYERS
-          .filter(cand => {
-            if (ownedIds.has(cand.id)) return false;
-            if (cand.status !== 'fit') return false;
-            if (outSlot.slotType === 'starter' && cand.pos !== outSlot.pos) return false;
-            if (cand.price > maxPrice + 0.001) return false;
-            return true;
-          })
-          .map(cand => {
-            const cProj = estimatePlayerProjectedRoundPts(cand, targetScope);
-            return { player: cand, ...cProj };
-          })
-          .filter(c => !c.isBlank)
-          .sort((a, b) => (b.projected - a.projected) || ((b.isB2B ? 1 : 0) - (a.isB2B ? 1 : 0)) || (b.player.ppg - a.player.ppg));
+        const outIsStar = outSlot.isSuperstar;
 
-        const bestIn = marketCands[0];
-        if (bestIn && bestIn.projected > outSlot.projected + 0.4) {
-          const gain = Math.round((bestIn.projected - outSlot.projected) * 10) / 10;
-          const conf = Math.min(96, Math.max(74, Math.round(74 + gain * 2.4 + (bestIn.isB2B ? 6 : 0) + (outSlot.player.status === 'injured' ? 10 : 0))));
-          const reasonAr = outSlot.player.status === 'injured'
-            ? `${outSlot.player.name} مصاب حالياً، بينما ${bestIn.player.name} جاهز بالكامل${bestIn.isB2B ? ' ولديه باك تو باك (B2B)' : ''} وبسعر يناسب ميزانيتك ($${maxPrice.toFixed(1)}M).`
-            : outSlot.isBlank
-            ? `${outSlot.player.name} في راحة خلال الجولة ${targetRound}، واستبداله بـ ${bestIn.player.name} يمنحك نقاطاً فورية${bestIn.isB2B ? ' من مباراتي B2B' : ''} مع خصم ${bestIn.diff.labelAr}.`
-            : `${bestIn.player.name} يتفوق في الفورمة والجدول (${bestIn.diff.labelAr})${bestIn.isB2B ? ' مع ميزة الباك تو باك (B2B)' : ''} ويدخل بسلاسة ضمن ميزانية التبديل ($${maxPrice.toFixed(1)}M).`;
-          const reasonEn = outSlot.player.status === 'injured'
-            ? `${outSlot.player.name} is injured, whereas ${bestIn.player.name} is fully fit${bestIn.isB2B ? ' with a B2B schedule' : ''} within your $${maxPrice.toFixed(1)}M swap budget.`
-            : outSlot.isBlank
-            ? `${outSlot.player.name} has a Blank Round ${targetRound}; bringing in ${bestIn.player.name} adds immediate production${bestIn.isB2B ? ' across 2 B2B games' : ''} (${bestIn.diff.labelEn} matchup).`
-            : `${bestIn.player.name} leads in recent form and fixture ease (${bestIn.diff.labelEn})${bestIn.isB2B ? ' with B2B upside' : ''} within your $${maxPrice.toFixed(1)}M swap budget.`;
+        const cands = eligibleMarketPool.filter(c => {
+          if (outSlot.slotType === 'starter' && c.player.pos !== outSlot.pos) return false;
+          if (c.player.price > maxPrice + 0.001) return false;
 
-          goldenSwap = {
-            outSlot,
-            buy: bestIn,
-            availableBudget: maxPrice,
-            expectedGain: gain,
-            confidence: conf,
-            reasonAr,
-            reasonEn
-          };
-          break;
+          if (outIsStar) {
+            if (mode === 'injured') {
+              // سوبرستار مصاب: أي نجم/أساسي قوي جاهز 100% ضمن الميزانية (مع تفضيل السوبرستار)
+              return c.seasonCaliberScore >= 55;
+            }
+            if (mode === 'blank') {
+              // سوبرستار في راحة: يُسمح ببيعه فقط مقابل سوبرستار آخر من نفس الفئة لديه مباراة/B2B
+              return c.isSuperstar || (c.player.price >= Math.max(24, outSlot.player.price * 0.72) && c.seasonCaliberScore >= outSlot.seasonCaliberScore - 10);
+            }
+            if (mode === 'star_b2b_swap') {
+              // سوبرستار جاهز وله مباراة: ممنوع تماماً بيعه للاعب أقل فئة! فقط سوبرستار مكافئ أو أعلى بميزة B2B واضحة وفارق كبير
+              const equalOrHigherTier = c.isSuperstar && c.seasonCaliberScore >= (outSlot.seasonCaliberScore - 5);
+              const clearB2BEdge = (c.isB2B || c.isDouble) && !(outSlot.isB2B || outSlot.isDouble);
+              const bigProjGap = c.projected >= (outSlot.projected + 7.5);
+              const valueEdge = c.trueValueScore >= (outSlot.trueValueScore + 4.0);
+              return equalOrHigherTier && clearB2BEdge && bigProjGap && valueEdge;
+            }
+            return false;
+          }
+
+          // لاعب دور / متوسط أو منخفض القيمة (غير سوبرستار)
+          if (mode === 'injured' || mode === 'blank') {
+            return c.trueValueScore >= 45 && c.projected >= 5.0;
+          }
+          // ترقية فعلية واضحة للاعب دور جاهز (بدون اقتراح تبديلات هامشية)
+          return (
+            c.trueValueScore >= (outSlot.trueValueScore + 6.0) &&
+            c.projected >= (outSlot.projected + 2.0) &&
+            c.seasonCaliberScore >= (outSlot.seasonCaliberScore - 2.0)
+          );
+        });
+
+        cands.sort((a, b) => {
+          if (outIsStar && mode === 'injured') {
+            return ((b.isSuperstar ? 1 : 0) - (a.isSuperstar ? 1 : 0)) || (b.trueValueScore - a.trueValueScore) || (b.projected - a.projected);
+          }
+          return (b.trueValueScore - a.trueValueScore) || (b.projected - a.projected) || ((b.isB2B ? 1 : 0) - (a.isB2B ? 1 : 0)) || (b.player.ppg - a.player.ppg);
+        });
+
+        const bestIn = cands[0] || null;
+        if (!bestIn) return null;
+
+        const gain = Math.max(0.5, Math.round((bestIn.projected - outSlot.projected) * 10) / 10);
+        const conf = Math.min(96, Math.max(76, Math.round(
+          76 + Math.min(12, gain * 1.4) + (bestIn.isB2B ? 5 : 0) + (mode === 'injured' ? 8 : mode === 'blank' ? 5 : 0)
+        )));
+
+        const reasonAr = mode === 'injured'
+          ? `${outSlot.player.name} غير متاح طبياً حالياً، بينما ${bestIn.player.name} جاهز 100% بمعدل ${bestIn.player.ppg} نقطة و${bestIn.mpg.toFixed(0)} دقيقة${bestIn.isB2B ? ' ولديه باك تو باك (B2B) في الجولة القادمة' : ''} ضمن ميزانيتك ($${maxPrice.toFixed(1)}M).`
+          : mode === 'blank'
+          ? `${outSlot.player.name} في حالة راحة (0 مباريات) خلال الجولة ${targetRound}، واستبداله بـ ${bestIn.player.name} يمنحك إنتاجية مضمونة (${bestIn.player.ppg} PPG)${bestIn.isB2B ? ' عبر مباراتي B2B' : ''} ضمن ميزانية $${maxPrice.toFixed(1)}M.`
+          : mode === 'star_b2b_swap'
+          ? `صفقة نجم بنجم: ${bestIn.player.name} من نفس فئة النخبة (${bestIn.player.ppg} PPG) ويملك أفضليّة مباراتي B2B في الجولة ${targetRound} بفارق واضح في النقاط المتوقعة.`
+          : `ترقية واضحة لخانة ${outSlot.slotType === 'starter' ? outSlot.pos : 'الاحتياط'}: ${bestIn.player.name} يتفوق في الإنتاجية الموسمية (${bestIn.player.ppg} PPG • ${bestIn.mpg.toFixed(0)} MIN)${bestIn.isB2B ? ' مع ميزة B2B' : ''} ويدخل ضمن ميزانيتك ($${maxPrice.toFixed(1)}M).`;
+
+        const reasonEn = mode === 'injured'
+          ? `${outSlot.player.name} is sidelined medically, while ${bestIn.player.name} is 100% fit averaging ${bestIn.player.ppg} PPG (${bestIn.mpg.toFixed(0)} MIN)${bestIn.isB2B ? ' with a B2B slate' : ''} inside your $${maxPrice.toFixed(1)}M budget.`
+          : mode === 'blank'
+          ? `${outSlot.player.name} has a Blank Round ${targetRound} (0 games); bringing in ${bestIn.player.name} (${bestIn.player.ppg} PPG) secures active production${bestIn.isB2B ? ' across 2 B2B games' : ''} within $${maxPrice.toFixed(1)}M.`
+          : mode === 'star_b2b_swap'
+          ? `Star-for-star upgrade: ${bestIn.player.name} matches elite tier production (${bestIn.player.ppg} PPG) with a high-upside Round ${targetRound} B2B advantage.`
+          : `Clear rotation upgrade for ${outSlot.slotType === 'starter' ? outSlot.pos : 'your bench'}: ${bestIn.player.name} brings stronger season output (${bestIn.player.ppg} PPG • ${bestIn.mpg.toFixed(0)} MIN)${bestIn.isB2B ? ' plus B2B volume' : ''} within $${maxPrice.toFixed(1)}M.`;
+
+        return {
+          outSlot,
+          buy: bestIn,
+          availableBudget: maxPrice,
+          expectedGain: gain,
+          confidence: conf,
+          reasonAr,
+          reasonEn,
+          mode
+        };
+      };
+
+      const unlockedAll = [...starterSlots, ...benchSlots].filter(s => s.player && !s.isLocked);
+      let goldenSwap = null;
+
+      // الأولوية 1: أي لاعب مصاب (OUT ثم DOUBTFUL) وغير مقفل (الأساسي قبل الاحتياط)
+      const tier1Injured = unlockedAll
+        .filter(s => s.player.status === 'injured' || (!s.isSuperstar && s.player.status === 'doubtful'))
+        .sort((a, b) =>
+          ((a.player.status === 'injured' ? 0 : 1) - (b.player.status === 'injured' ? 0 : 1)) ||
+          ((a.slotType === 'starter' ? 0 : 1) - (b.slotType === 'starter' ? 0 : 1)) ||
+          (a.trueValueScore - b.trueValueScore)
+        );
+      for (const s of tier1Injured) {
+        goldenSwap = findBestReplacementForSlot(s, 'injured');
+        if (goldenSwap) break;
+      }
+
+      // الأولوية 2: أي لاعب أساسي في حالة راحة (Blank) وغير مقفل (مع حماية السوبرستار)
+      if (!goldenSwap) {
+        const tier2BlankStarters = starterSlots
+          .filter(s => s.player && !s.isLocked && s.isBlank)
+          .sort((a, b) => ((a.isSuperstar ? 1 : 0) - (b.isSuperstar ? 1 : 0)) || (a.seasonCaliberScore - b.seasonCaliberScore));
+        for (const s of tier2BlankStarters) {
+          goldenSwap = findBestReplacementForSlot(s, 'blank');
+          if (goldenSwap) break;
+        }
+      }
+
+      // الأولوية 3: أضعف لاعب دور (غير سوبرستار) في الأساسيين يمكن ترقيته بوضوح ضمن الميزانية
+      if (!goldenSwap) {
+        const tier3RoleStarters = starterSlots
+          .filter(s => s.player && !s.isLocked && !s.isSuperstar)
+          .sort((a, b) => a.trueValueScore - b.trueValueScore);
+        for (const s of tier3RoleStarters) {
+          goldenSwap = findBestReplacementForSlot(s, 'role_upgrade');
+          if (goldenSwap) break;
+        }
+      }
+
+      // الأولوية 4: استبدال سوبرستار بسوبرستار مكافئ/أعلى بميزة B2B كبيرة (فقط عند عدم وجود مشكلة أهم)
+      if (!goldenSwap) {
+        const tier4StarSwaps = starterSlots
+          .filter(s => s.player && !s.isLocked && s.isSuperstar && !s.isBlank && !(s.isB2B || s.isDouble))
+          .sort((a, b) => a.trueValueScore - b.trueValueScore);
+        for (const s of tier4StarSwaps) {
+          goldenSwap = findBestReplacementForSlot(s, 'star_b2b_swap');
+          if (goldenSwap) break;
+        }
+      }
+
+      // بديل اختياري لتحسين الدكة عند التوصية بالاحتفاظ بالتبديل (Hold)
+      let benchUpgradeHint = null;
+      if (!goldenSwap) {
+        const tierBench = benchSlots
+          .filter(s => s.player && !s.isLocked && !s.isSuperstar)
+          .sort((a, b) => ((a.isBlank ? 0 : 1) - (b.isBlank ? 0 : 1)) || (a.trueValueScore - b.trueValueScore));
+        for (const s of tierBench) {
+          const bSwap = findBestReplacementForSlot(s, s.isBlank ? 'blank' : 'role_upgrade');
+          if (bSwap) {
+            benchUpgradeHint = bSwap;
+            break;
+          }
         }
       }
 
@@ -12941,13 +13483,13 @@
         { labelAr: 'توازن الميزانية', labelEn: 'Budget Balance', val: axisBudgetBalance }
       ];
 
-      // ملخص تحليل التشكيلة
+      // ملخص تحليل التشكيلة بلهجة محلل NBA رصينة وواقعية
       const summaryAr = emptyMandatory > 0
-        ? `قبل انطلاق الجولة ${targetRound}، الأولوية القصوى هي إكمال الخانات الفارغة (${emptyMandatory}) في تشكيلتك عبر سوق الانتقالات أو التعبئة التلقائية.`
-        : `تشكيلتك جاهزة بنسبة ${readiness}% للجولة ${targetRound} بتوقع يتراوح بين ${expMin} و ${expMax} نقطة. ${bestCapCandidate ? `نرشّح ${bestCapCandidate.player.name} لشارة الكابتن${bestCapCandidate.isB2B ? ' للاستفادة من مضاعفة مباراتي الـ B2B' : ''}. ` : ''}${goldenSwap ? `تطبيق التبديل المقترح (${goldenSwap.outSlot.player.name} ← ${goldenSwap.buy.player.name}) يرفع توقعك بنحو +${goldenSwap.expectedGain} نقطة.` : 'خياراتك الحالية متوازنة ولا تحتاج لإنفاق انتقال إضافي إلا عند الضرورة.'}`;
+        ? `قبل انطلاق الجولة ${targetRound}، الأولوية الأولى هي إكمال الخانات الفارغة (${emptyMandatory}) في تشكيلتك عبر سوق الانتقالات أو التعبئة التلقائية.`
+        : `تشكيلتك جاهزة بنسبة ${readiness}% للجولة ${targetRound} بتوقع يتراوح بين ${expMin} و ${expMax} نقطة. ${bestCapCandidate ? `المرشح الأبرز لشارة الكابتن هو ${bestCapCandidate.player.name}${bestCapCandidate.isB2B ? ' للاستفادة من مباراتي الـ B2B' : ' لثبات إنتاجيته العالية'}. ` : ''}${goldenSwap ? `التبديل المقترح (${goldenSwap.outSlot.player.name} ← ${goldenSwap.buy.player.name}) يعالج التشكيلة ويرفع التوقع بنحو +${goldenSwap.expectedGain} نقطة.` : 'تشكيلتك متوازنة وجاهزة للجولة القادمة — يُنصح بالاحتفاظ برصيد التبديل المجاني للجولة التالية.'}`;
       const summaryEn = emptyMandatory > 0
-        ? `Before Round ${targetRound} tips off, your top priority is filling your ${emptyMandatory} empty slot(s) via Transfers or Auto-Fill.`
-        : `Your squad stands at ${readiness}% readiness for Round ${targetRound} projecting ${expMin}–${expMax} PTS. ${bestCapCandidate ? `We recommend captaining ${bestCapCandidate.player.name}${bestCapCandidate.isB2B ? ' to capitalize on B2B upside' : ''}. ` : ''}${goldenSwap ? `Applying the suggested transfer (${goldenSwap.outSlot.player.name} -> ${goldenSwap.buy.player.name}) adds an estimated +${goldenSwap.expectedGain} PTS.` : 'Your core rotation looks well-balanced — consider rolling your free transfer.'}`;
+        ? `Before Round ${targetRound} tips off, your first priority is filling your ${emptyMandatory} empty slot(s) via Transfers or Auto-Fill.`
+        : `Your squad sits at ${readiness}% readiness for Round ${targetRound} projecting ${expMin}–${expMax} PTS. ${bestCapCandidate ? `${bestCapCandidate.player.name} stands out as your top Captain pick${bestCapCandidate.isB2B ? ' with B2B upside' : ' backed by elite season volume'}. ` : ''}${goldenSwap ? `The suggested move (${goldenSwap.outSlot.player.name} -> ${goldenSwap.buy.player.name}) strengthens your rotation by roughly +${goldenSwap.expectedGain} PTS.` : 'Your squad is well-balanced and ready for the next round — holding your free transfer for next round is recommended.'}`;
 
       return {
         targetRound,
@@ -12958,6 +13500,7 @@
         weaknessAr,
         weaknessEn,
         goldenSwap,
+        benchUpgradeHint,
         bestCapCandidate,
         axes,
         summaryAr,
@@ -13237,9 +13780,31 @@
                     ${escapeHtml(isEn() ? gs.reasonEn : gs.reasonAr)}
                   </div>
                 ` : `
-                  <div class="rounded-2xl p-6 text-center nba-soft-panel space-y-2">
-                    <div class="text-sm font-bold text-main">${t('تشكيلتك متوازنة حالياً', 'Your squad is well-balanced')}</div>
-                    <p class="text-xs text-sec">${t('لا يوجد تبديل مقترح يحقق فارقاً واضحاً ضمن ميزانيتك الحالية — يمكنك الاحتفاظ بانتقالك المجاني للجولة القادمة أو إكمال الخانات الفارغة.', 'No high-impact upgrade found within current budget — consider rolling your free transfer or completing empty slots.')}</p>
+                  <div class="rounded-2xl p-5 nba-soft-panel space-y-3 border" style="border-color: rgba(34, 197, 94, 0.30);">
+                    <div class="flex items-start gap-2.5">
+                      <span class="w-8 h-8 rounded-xl inline-flex items-center justify-center shrink-0 text-emerald-400" style="background: rgba(34, 197, 94, 0.16); border: 1px solid rgba(34, 197, 94, 0.35);">
+                        ${svgIcon('check', 'w-4 h-4')}
+                      </span>
+                      <div class="space-y-1">
+                        <div class="text-sm font-bold text-main">${t('الاحتفاظ بالتبديل (Hold Transfer)', 'Hold Free Transfer')}</div>
+                        <p class="text-xs sm:text-sm text-sec leading-relaxed">${t('تشكيلتك متوازنة وجاهزة للجولة القادمة — يُنصح بالاحتفاظ برصيد التبديل المجاني للجولة التالية.', 'Your squad is well-balanced and ready for the next round — holding your free transfer for next round is recommended.')}</p>
+                      </div>
+                    </div>
+                    ${adv.benchUpgradeHint ? `
+                      <div class="pt-2.5 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span class="text-sec">
+                          <strong class="text-main">${t('خيار اختياري لتحسين الدكة:', 'Optional bench upgrade:')} </strong>
+                          <span class="bidi-ltr-name font-bold text-main">${escapeHtml(adv.benchUpgradeHint.outSlot.player.name)}</span>
+                          <span class="mx-1 text-accent">${isEn() ? '→' : '←'}</span>
+                          <span class="bidi-ltr-name font-bold text-emerald-300">${escapeHtml(adv.benchUpgradeHint.buy.player.name)}</span>
+                          <span class="font-num text-emerald-400 font-bold" dir="ltr"> (+${adv.benchUpgradeHint.expectedGain} PTS)</span>
+                        </span>
+                        <button type="button" onclick="applyAdvisorTransferSuggestion('${adv.benchUpgradeHint.outSlot.slotType}', ${adv.benchUpgradeHint.outSlot.slotIndex}, '${adv.benchUpgradeHint.buy.player.id}')"
+                                class="px-3 py-1 rounded-xl btn-ghost text-[11px] font-bold text-sky-300 hover:border-sky-400/60 whitespace-nowrap">
+                          ${t('تطبيق اختياري', 'Apply Optional')}
+                        </button>
+                      </div>
+                    ` : ''}
                   </div>
                 `}
               </div>
@@ -13296,8 +13861,8 @@
                     </div>
                     <p class="text-xs text-sec">
                       ${t(
-                        `أعلى توقع نقاط بين الأساسيين (${capRec.player.ppg} PPG • خصم ${capRec.diff.labelAr}) مما يجعله الخيار الأكثر أماناً وعائداً لمضاعفة 2x.`,
-                        `Highest projected ceiling among your starters (${capRec.player.ppg} PPG • ${capRec.diff.labelEn} matchup), making him the highest-EV 2x pick.`
+                        `أعلى سقف نقاط متوقع بين نجومك الأساسيين الجاهزين (${capRec.player.ppg} PPG • ${Number(capRec.mpg || 0).toFixed(0)} MIN • خصم ${capRec.diff.labelAr})${capRec.isB2B ? ' مع أفضلية مباراتي B2B' : ''} لمضاعفة 2x.`,
+                        `Highest projected ceiling among your fit active starters (${capRec.player.ppg} PPG • ${Number(capRec.mpg || 0).toFixed(0)} MIN • ${capRec.diff.labelEn} matchup)${capRec.isB2B ? ' with B2B volume' : ''} for 2x return.`
                       )}
                     </p>
                   </div>
@@ -13512,8 +14077,10 @@
         }
 
         if (appState.loggedIn && appState.confirmedLineup && appState.confirmedLineup.initialSquadConfirmed) {
-          appState.confirmedLineup.lockedRoundSnapshot = createLockedSnap(appState.confirmedLineup, currR);
-          appState.confirmedLineup.lockedWeekSnapshot = appState.confirmedLineup.lockedRoundSnapshot;
+          appState.confirmedLineup.confirmedRoundSnapshot = createLockedSnap(appState.confirmedLineup, currR);
+          appState.confirmedLineup.lockedRoundSnapshot = cloneObj(appState.confirmedLineup.confirmedRoundSnapshot);
+          appState.confirmedLineup.lockedWeekSnapshot = cloneObj(appState.confirmedLineup.confirmedRoundSnapshot);
+          appState.draftLineup.confirmedRoundSnapshot = cloneObj(appState.confirmedLineup.confirmedRoundSnapshot);
           appState.draftLineup.lockedRoundSnapshot = cloneObj(appState.confirmedLineup.lockedRoundSnapshot);
           appState.draftLineup.lockedWeekSnapshot = cloneObj(appState.confirmedLineup.lockedWeekSnapshot);
           saveCurrentAccountToStorage();
@@ -13538,8 +14105,8 @@
         const prevProc = appState.confirmedLineup.lastProcessedRound;
         const rolloverRes = handleAutoRoundRollover(appState.confirmedLineup);
         if (prevProc !== appState.confirmedLineup.lastProcessedRound || rolloverRes?.promoted) {
-          appState.confirmedLineup.roundPoints = evaluateLineupScore(getActiveScoringLineup(appState.confirmedLineup)).total;
-          appState.confirmedLineup.roundPointsRound = currR;
+          appState.confirmedLineup.roundPoints = getManagerScoringSummary(appState.confirmedLineup).gwPts;
+          appState.confirmedLineup.roundPointsRound = getScoreDisplayRoundNumber();
           if (!appState.hasUnsavedChanges || rolloverRes?.promoted) {
             appState.draftLineup = buildEditableDraftFromConfirmed(appState.confirmedLineup);
             appState.hasUnsavedChanges = false;
