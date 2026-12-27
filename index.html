@@ -193,6 +193,13 @@
       max-width: 100vw;
       overflow-x: hidden;
     }
+    #app-root {
+      max-width: 100%;
+      overflow-x: clip;
+    }
+    .touch-pill {
+      min-height: 36px;
+    }
     body {
       background-color: var(--bg-page);
       background-image: var(--page-glow, none);
@@ -1369,30 +1376,37 @@
           </div>
         </div>
 
+        <div id="picker-slot-banner" class="hidden rounded-xl px-3 py-2 text-[11px] font-bold flex items-center justify-between gap-2 border"></div>
+
         <div id="picker-pos-bar" class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap gap-1">
-            <button onclick="setPickerPosFilter('ALL')" data-pos="ALL" class="picker-pos-btn px-2.5 py-1 rounded-lg btn-accent font-bold text-[11px]">الكل</button>
-            <button onclick="setPickerPosFilter('PG')" data-pos="PG" class="picker-pos-btn px-2.5 py-1 rounded-lg btn-ghost font-semibold text-[11px]">PG</button>
-            <button onclick="setPickerPosFilter('SG')" data-pos="SG" class="picker-pos-btn px-2.5 py-1 rounded-lg btn-ghost font-semibold text-[11px]">SG</button>
-            <button onclick="setPickerPosFilter('SF')" data-pos="SF" class="picker-pos-btn px-2.5 py-1 rounded-lg btn-ghost font-semibold text-[11px]">SF</button>
-            <button onclick="setPickerPosFilter('PF')" data-pos="PF" class="picker-pos-btn px-2.5 py-1 rounded-lg btn-ghost font-semibold text-[11px]">PF</button>
-            <button onclick="setPickerPosFilter('C')" data-pos="C" class="picker-pos-btn px-2.5 py-1 rounded-lg btn-ghost font-semibold text-[11px]">C</button>
+          <div id="picker-pos-buttons" class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="setPickerPosFilter('ALL')" data-pos="ALL" class="picker-pos-btn touch-pill px-3 py-1.5 rounded-full btn-primary font-bold text-xs inline-flex items-center gap-1">الكل</button>
+            <button type="button" onclick="setPickerPosFilter('PG')" data-pos="PG" class="picker-pos-btn touch-pill px-3 py-1.5 rounded-full btn-ghost font-semibold text-xs inline-flex items-center gap-1">PG</button>
+            <button type="button" onclick="setPickerPosFilter('SG')" data-pos="SG" class="picker-pos-btn touch-pill px-3 py-1.5 rounded-full btn-ghost font-semibold text-xs inline-flex items-center gap-1">SG</button>
+            <button type="button" onclick="setPickerPosFilter('SF')" data-pos="SF" class="picker-pos-btn touch-pill px-3 py-1.5 rounded-full btn-ghost font-semibold text-xs inline-flex items-center gap-1">SF</button>
+            <button type="button" onclick="setPickerPosFilter('PF')" data-pos="PF" class="picker-pos-btn touch-pill px-3 py-1.5 rounded-full btn-ghost font-semibold text-xs inline-flex items-center gap-1">PF</button>
+            <button type="button" onclick="setPickerPosFilter('C')" data-pos="C" class="picker-pos-btn touch-pill px-3 py-1.5 rounded-full btn-ghost font-semibold text-xs inline-flex items-center gap-1">C</button>
           </div>
-          <div id="picker-results-count" class="text-[11px] font-semibold text-sec tabular"></div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" id="picker-affordable-btn" onclick="togglePickerAffordableOnly()" class="touch-pill px-3 py-1.5 rounded-full btn-ghost text-xs font-bold inline-flex items-center gap-1.5 transition"></button>
+            <div id="picker-results-count" class="text-[11px] font-semibold text-sec tabular"></div>
+          </div>
         </div>
 
-        <div class="flex flex-wrap gap-1 pt-2 border-t border-[var(--border-subtle)] text-[11px]">
-          <span id="picker-sort-label" class="text-muted font-semibold self-center mx-1">ترتيب:</span>
-          <button onclick="setPickerSort('price')" id="sort-btn-price" class="px-2.5 py-1 rounded-md btn-accent font-bold">السعر ↓</button>
-          <button onclick="setPickerSort('pts')" id="sort-btn-pts" class="px-2.5 py-1 rounded-md btn-ghost font-semibold">النقاط</button>
-          <button onclick="setPickerSort('ownership')" id="sort-btn-ownership" class="px-2.5 py-1 rounded-md btn-ghost font-semibold">الملكية %</button>
-          <button onclick="setPickerSort('mpg')" id="sort-btn-mpg" class="px-2.5 py-1 rounded-md btn-ghost font-semibold">MIN</button>
-          <button onclick="setPickerSort('ppg')" id="sort-btn-ppg" class="px-2.5 py-1 rounded-md btn-ghost font-semibold">PPG</button>
-          <button onclick="setPickerSort('apg')" id="sort-btn-apg" class="px-2.5 py-1 rounded-md btn-ghost font-semibold">APG</button>
-          <button onclick="setPickerSort('rpg')" id="sort-btn-rpg" class="px-2.5 py-1 rounded-md btn-ghost font-semibold">RPG</button>
-          <button onclick="setPickerSort('def')" id="sort-btn-def" class="px-2.5 py-1 rounded-md btn-ghost font-semibold">DEF</button>
-          <button onclick="setPickerSort('threePm')" id="sort-btn-threePm" class="px-2.5 py-1 rounded-md btn-ghost font-semibold">3PM</button>
-          <button onclick="setPickerSort('name')" id="sort-btn-name" class="px-2.5 py-1 rounded-md btn-ghost font-semibold">A-Z</button>
+        <div class="pt-2 border-t border-[var(--border-subtle)] space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <span id="picker-sort-label" class="text-[11px] text-muted font-bold">ترتيب حسب:</span>
+            <button type="button" id="picker-sort-dir-btn" onclick="togglePickerSortDir()" class="touch-pill px-3 py-1.5 rounded-xl btn-ghost text-xs font-extrabold inline-flex items-center gap-1.5 border transition hover:border-[var(--accent)]"></button>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <button type="button" onclick="setPickerSort('pts')" id="sort-btn-pts" class="touch-pill px-3 py-1.5 rounded-xl btn-primary font-bold">نقاط الفانتازي</button>
+            <button type="button" onclick="setPickerSort('price')" id="sort-btn-price" class="touch-pill px-3 py-1.5 rounded-xl btn-ghost font-semibold">السعر</button>
+            <button type="button" onclick="setPickerSort('ppg')" id="sort-btn-ppg" class="touch-pill px-3 py-1.5 rounded-xl btn-ghost font-semibold">PPG</button>
+            <button type="button" onclick="setPickerSort('apg')" id="sort-btn-apg" class="touch-pill px-3 py-1.5 rounded-xl btn-ghost font-semibold">الأسيست (AST)</button>
+            <button type="button" onclick="setPickerSort('rpg')" id="sort-btn-rpg" class="touch-pill px-3 py-1.5 rounded-xl btn-ghost font-semibold">الريباوند (REB)</button>
+            <button type="button" onclick="setPickerSort('mpg')" id="sort-btn-mpg" class="touch-pill px-3 py-1.5 rounded-xl btn-ghost font-semibold">الدقائق (MIN)</button>
+            <button type="button" onclick="setPickerSort('ownership')" id="sort-btn-ownership" class="touch-pill px-3 py-1.5 rounded-xl btn-ghost font-semibold">الملكية</button>
+          </div>
         </div>
       </div>
 
@@ -1430,8 +1444,8 @@
     <div id="support-modal-content" class="nba-surface rounded-3xl w-full max-w-md max-h-[92dvh] modal-scroll-body custom-scroll p-5 sm:p-6 space-y-4"></div>
   </div>
 
-  <!-- نافذة تعديل اسم المدرب واسم الفريق -->
-  <div id="profile-modal" onclick="if(event.target===this) closeProfileModal()" class="hidden fixed inset-0 z-[10055] modal-backdrop flex items-center justify-center p-3 sm:p-4">
+  <!-- نافذة تعديل الملف الشخصي وإعداد الحساب الجديد -->
+  <div id="profile-modal" onclick="if(event.target===this) handleProfileModalDismiss()" class="hidden fixed inset-0 z-[10062] modal-backdrop flex items-center justify-center p-3 sm:p-4">
     <div id="profile-modal-content" class="nba-surface rounded-3xl w-full max-w-md max-h-[92dvh] modal-scroll-body custom-scroll p-5 sm:p-6 space-y-4"></div>
   </div>
 
@@ -1556,6 +1570,66 @@
       return `<span class="${sizeClass} ${radiusClass} inline-flex items-center justify-center shrink-0 select-none" style="background: linear-gradient(150deg, #111827 0%, #070B14 100%); border: 1px solid rgba(249, 115, 22, 0.36); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36);">${inner}</span>`;
     }
 
+    // ========================================================================
+    // الهوية الافتراضية الموحدة للصورة الشخصية + الأسماء المحايدة (بدون سحب من Google/Email)
+    // ========================================================================
+    function getDefaultManagerName() {
+      return t('مدرب', 'Coach');
+    }
+
+    function getDefaultTeamName() {
+      return t('فريقي', 'My Team');
+    }
+
+    function isProviderPhotoURL(url) {
+      const s = String(url || '').trim().toLowerCase();
+      if (!s) return false;
+      return (
+        s.includes('googleusercontent.com') ||
+        s.includes('ggpht.com') ||
+        s.includes('gravatar.com') ||
+        s.includes('graph.facebook.com') ||
+        s.includes('platform-lookaside.fbsbx.com') ||
+        s.includes('pbs.twimg.com')
+      );
+    }
+
+    function getValidCustomAvatar(url) {
+      const s = String(url || '').trim();
+      if (!s || isProviderPhotoURL(s)) return '';
+      if (s.startsWith('data:image/') || s.startsWith('https://') || s.startsWith('http://')) {
+        return s;
+      }
+      return '';
+    }
+
+    function renderDefaultAvatarSVG() {
+      return `<svg viewBox="0 0 64 64" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="32" cy="23" r="10.5" fill="#F8FAFC"/>
+        <path d="M 11 64 V 55 C 11 43.2 20 37.5 32 37.5 C 44 37.5 53 43.2 53 55 V 64 Z" fill="#F8FAFC"/>
+      </svg>`;
+    }
+
+    window.onUserAvatarImgError = function(imgEl) {
+      if (imgEl && imgEl.parentElement) {
+        imgEl.parentElement.innerHTML = renderDefaultAvatarSVG();
+      }
+    };
+
+    function renderUserAvatarHTML(avatarUrl = '', sizeClass = 'w-8 h-8', extraClass = '') {
+      const cleanSrc = getValidCustomAvatar(avatarUrl);
+      if (cleanSrc) {
+        return `<span class="${sizeClass} rounded-full inline-flex items-center justify-center overflow-hidden shrink-0 select-none ${extraClass}"
+                      style="background: #1E293B; border: 1.5px solid rgba(148, 163, 184, 0.34);">
+                  <img src="${escapeHtml(cleanSrc)}" alt="" class="w-full h-full object-cover block" onerror="onUserAvatarImgError(this)" />
+                </span>`;
+      }
+      return `<span class="${sizeClass} rounded-full inline-flex items-center justify-center overflow-hidden shrink-0 select-none ${extraClass}"
+                    style="background: #1E293B; border: 1.5px solid rgba(148, 163, 184, 0.30);">
+                ${renderDefaultAvatarSVG()}
+              </span>`;
+    }
+
     // الأيقونات المتجهية الهندسية البسيطة لبطاقات المتجر الأربع (Inline SVG)
     function renderChipEmblemSVG(code, sizeClass = 'w-12 h-12') {
       const emblems = {
@@ -1625,6 +1699,10 @@
         star: '<polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/>',
         logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
         share: '<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/>',
+        arrowDown: '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
+        arrowUp: '<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>',
+        plusSquare: '<rect x="3" y="3" width="18" height="18" rx="4"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>',
+        moreVertical: '<circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/>',
         settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1Z"/>'
       };
       const body = icons[name] || icons.info;
@@ -2200,6 +2278,8 @@
       uid: null,
       authMode: 'local', // 'firebase' | 'local'
       photoURL: '',
+      customAvatar: '',
+      profileSetupDone: true,
       email: '',
       emailVerified: false,
       managerName: '',
@@ -2221,7 +2301,9 @@
       transfersSearch: '',
       transfersPosFilter: 'ALL',
       transfersTeamFilter: 'ALL',
-      transfersSortKey: 'pts', // 'pts' | 'price' | 'form' | 'ppg' | 'mpg'
+      transfersSortKey: 'pts', // 'pts' | 'price' | 'ppg' | 'apg' | 'rpg' | 'mpg' | 'ownership'
+      transfersSortDir: 'desc', // 'desc' | 'asc'
+      transfersAffordableOnly: false,
       transfersLimit: 40,
       transfersTargetSlot: null, // { slotType, slotIndex } لتحديد الخانة المراد تبديلها مباشرة في السوق
       transfersMobileView: 'both', // 'both' | 'squad' | 'market'
@@ -2255,7 +2337,7 @@
     };
 
     let authFlow = { mode:'signin', pendingEmail:'', managerName:'', teamName:'', leagueCode:'NBA-2026' };
-    let pickerState = { slotType:'starter', slotIndex:0, statusFilter:'all', posFilter:'ALL', sortKey:'price', sortDesc:true, renderLimit:60 };
+    let pickerState = { slotType:'starter', slotIndex:0, statusFilter:'all', posFilter:'ALL', sortKey:'pts', sortDesc:true, affordableOnly:false, renderLimit:60 };
     let pendingNavTab = null;
 
     // ========================================================================
@@ -2679,10 +2761,10 @@
     function renderInstallAppButtonHTML(extraClass = '', compact = true) {
       if (isPwaStandalone()) return '';
       return `
-        <button type="button" onclick="handlePwaInstallClick()" aria-label="${t('تثبيت التطبيق على الجوال', 'Install App on Mobile')}"
-                class="social-pill-btn inline-flex items-center justify-center gap-1.5 ${compact ? 'px-3 py-1.5 rounded-xl text-[11px] sm:text-xs' : 'px-3.5 py-2.5 rounded-xl text-xs'} font-bold whitespace-nowrap shrink-0 ${extraClass}"
-                style="border-color: var(--accent); color: var(--text-main);">
-          ${svgIcon('smartphone', 'w-3.5 h-3.5 text-accent')}<span>${t('تثبيت على الجوال', 'Install App')}</span>
+        <button type="button" onclick="handlePwaInstallClick()" aria-label="${t('تثبيت كتطبيق على الجوال', 'Install as Mobile App')}"
+                class="social-pill-btn touch-pill inline-flex items-center justify-center gap-1.5 ${compact ? 'px-3 py-1.5 rounded-xl text-[11px] sm:text-xs' : 'px-4 py-2.5 rounded-xl text-xs'} font-bold whitespace-nowrap shrink-0 ${extraClass}"
+                style="background: rgba(255, 107, 0, 0.12); border-color: rgba(255, 107, 0, 0.50); color: var(--text-main);">
+          ${svgIcon('smartphone', 'w-3.5 h-3.5 text-accent')}<span>${t('تثبيت كتطبيق', 'Install App')}</span>
         </button>
       `;
     }
@@ -2917,12 +2999,12 @@
       box.innerHTML = `
         <div class="flex items-start justify-between gap-3">
           <div class="flex items-center gap-3">
-            <img src="icon-192.png" alt="NBA Fantasy" class="w-12 h-12 rounded-2xl shadow-md shrink-0 border border-white/15" />
+            ${renderAppLogoSVG('w-12 h-12', true)}
             <div class="space-y-1">
               <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold" style="background: var(--accent-soft); color: var(--accent);">
-                ${t('تطبيق جوال بملء الشاشة (PWA)', 'Full-Screen Mobile App (PWA)')}
+                ${t('تثبيت سريع • بملء الشاشة', 'Quick Install • Full Screen')}
               </span>
-              <h3 class="text-base sm:text-lg font-bold text-main">${t('تثبيت NBA Fantasy على جوالك', 'Install NBA Fantasy on Your Phone')}</h3>
+              <h3 class="text-base sm:text-lg font-extrabold text-main">${t('تثبيت فانتازي NBA كتطبيق', 'Install NBA Fantasy as App')}</h3>
             </div>
           </div>
           <button type="button" onclick="closePwaInstallModal()" aria-label="${t('إغلاق', 'Close')}" class="w-8 h-8 rounded-xl btn-ghost text-xs font-bold shrink-0">✕</button>
@@ -2930,35 +3012,41 @@
 
         <p class="text-xs sm:text-sm text-sec leading-relaxed">
           ${t(
-            'أضف التطبيق إلى شاشتك الرئيسية لتفتحه بضغطة زر بملء الشاشة بدون شريط المتصفح وبأحدث إحصائيات الـ NBA دائماً:',
-            'Add the app to your home screen to launch it full-screen with one tap—no browser bars and always up-to-date NBA stats:'
+            'أضف التطبيق إلى شاشتك الرئيسية لتفتحه بضغطة واحدة بملء الشاشة بدون شريط المتصفح وبسرعة التطبيقات الأصلية:',
+            'Add the app to your home screen to open it full-screen with one tap—no browser bars and instant access:'
           )}
         </p>
 
-        <div class="space-y-2.5">
-          <div class="nba-soft-panel rounded-2xl p-4 space-y-2.5">
-            <div class="flex items-center gap-2 text-xs font-extrabold text-main">
-              ${renderAppleLogoSVG('w-4 h-4')}
-              <span>${t('على آيفون (متصفح Safari):', 'On iPhone (Safari Browser):')}</span>
-            </div>
-            <div class="space-y-2 text-xs sm:text-sm text-sec">
-              <div class="flex items-start gap-2.5">
-                <span class="w-6 h-6 rounded-lg font-extrabold text-xs flex items-center justify-center shrink-0" style="background: var(--accent-soft); color: var(--accent);">1</span>
-                <p class="pt-0.5 leading-relaxed">
-                  ${t(
-                    'اضغط زر المشاركة (Share) بالأسفل في شريط Safari.',
-                    'Tap the Share button at the bottom of Safari.'
-                  )}
-                </p>
+        <div class="space-y-3">
+          <!-- دليل الآيفون (Safari) بخطوتين بصريتين واضحتين بأيقونات SVG -->
+          <div class="nba-soft-panel rounded-2xl p-4 space-y-3 border" style="border-color: rgba(255, 107, 0, 0.30);">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-xs font-extrabold text-main">
+                ${renderAppleLogoSVG('w-4 h-4')}
+                <span>${t('على الآيفون (متصفح Safari)', 'On iPhone (Safari Browser)')}</span>
               </div>
-              <div class="flex items-start gap-2.5">
-                <span class="w-6 h-6 rounded-lg font-extrabold text-xs flex items-center justify-center shrink-0" style="background: var(--accent-soft); color: var(--accent);">2</span>
-                <p class="pt-0.5 leading-relaxed">
-                  ${t(
-                    'اختر «إضافة إلى الصفحة الرئيسية / Add to Home Screen» ثم اضغط «إضافة».',
-                    'Choose "Add to Home Screen", then tap "Add".'
-                  )}
-                </p>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--accent);">${t('خطوتان فقط', '2 Quick Steps')}</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="rounded-xl p-3 flex items-start gap-2.5 border" style="background: var(--bg-card); border-color: var(--border-subtle);">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-accent" style="background: var(--accent-soft); border: 1px solid var(--accent-border);">
+                  ${svgIcon('share', 'w-5 h-5')}
+                </div>
+                <div class="min-w-0 space-y-0.5">
+                  <div class="text-[10.5px] font-extrabold text-accent">${t('الخطوة 1', 'Step 1')}</div>
+                  <p class="text-xs font-bold text-main leading-snug">${t('اضغط زر المشاركة أسفل Safari', 'Tap the Share button at the bottom of Safari')}</p>
+                </div>
+              </div>
+
+              <div class="rounded-xl p-3 flex items-start gap-2.5 border" style="background: var(--bg-card); border-color: var(--border-subtle);">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-pos" style="background: var(--positive-soft); border: 1px solid rgba(34, 197, 94, 0.36);">
+                  ${svgIcon('plusSquare', 'w-5 h-5')}
+                </div>
+                <div class="min-w-0 space-y-0.5">
+                  <div class="text-[10.5px] font-extrabold text-pos">${t('الخطوة 2', 'Step 2')}</div>
+                  <p class="text-xs font-bold text-main leading-snug">${t('اختر "إضافة إلى الصفحة الرئيسية" ثم إضافة', 'Select "Add to Home Screen", then tap Add')}</p>
+                </div>
               </div>
             </div>
           </div>
@@ -2967,26 +3055,26 @@
             <div class="nba-soft-panel rounded-2xl p-4 space-y-2.5">
               <div class="flex items-center gap-2 text-xs font-extrabold text-main">
                 ${svgIcon('smartphone', 'w-4 h-4 text-pos')}
-                <span>${t('على أندرويد (متصفح Chrome):', 'On Android (Chrome Browser):')}</span>
+                <span>${t('على الأندرويد (متصفح Chrome)', 'On Android (Chrome Browser)')}</span>
               </div>
-              <div class="space-y-2 text-xs sm:text-sm text-sec">
-                <div class="flex items-start gap-2.5">
-                  <span class="w-6 h-6 rounded-lg font-extrabold text-xs flex items-center justify-center shrink-0" style="background: var(--positive-soft); color: var(--positive);">1</span>
-                  <p class="pt-0.5 leading-relaxed">
-                    ${t(
-                      'اضغط قائمة النقاط الثلاث (⋮) في أعلى المتصفح.',
-                      'Tap the three-dot menu (⋮) in the top corner of Chrome.'
-                    )}
-                  </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div class="rounded-xl p-3 flex items-start gap-2.5 border" style="background: var(--bg-card); border-color: var(--border-subtle);">
+                  <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-pos" style="background: var(--positive-soft);">
+                    ${svgIcon('moreVertical', 'w-4 h-4')}
+                  </div>
+                  <div class="min-w-0 space-y-0.5">
+                    <div class="text-[10.5px] font-extrabold text-pos">${t('الخطوة 1', 'Step 1')}</div>
+                    <p class="text-xs font-bold text-main leading-snug">${t('اضغط قائمة النقاط الثلاث أعلى Chrome', 'Tap the three-dot menu in Chrome')}</p>
+                  </div>
                 </div>
-                <div class="flex items-start gap-2.5">
-                  <span class="w-6 h-6 rounded-lg font-extrabold text-xs flex items-center justify-center shrink-0" style="background: var(--positive-soft); color: var(--positive);">2</span>
-                  <p class="pt-0.5 leading-relaxed">
-                    ${t(
-                      'اختر «تثبيت التطبيق / Install App» أو «إضافة إلى الشاشة الرئيسية».',
-                      'Tap "Install App" or "Add to Home screen".'
-                    )}
-                  </p>
+                <div class="rounded-xl p-3 flex items-start gap-2.5 border" style="background: var(--bg-card); border-color: var(--border-subtle);">
+                  <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-accent" style="background: var(--accent-soft);">
+                    ${svgIcon('plusSquare', 'w-4 h-4')}
+                  </div>
+                  <div class="min-w-0 space-y-0.5">
+                    <div class="text-[10.5px] font-extrabold text-accent">${t('الخطوة 2', 'Step 2')}</div>
+                    <p class="text-xs font-bold text-main leading-snug">${t('اختر "تثبيت التطبيق" أو "إضافة للشاشة الرئيسية"', 'Tap "Install App" or "Add to Home screen"')}</p>
+                  </div>
                 </div>
               </div>
             </div>
@@ -2994,7 +3082,7 @@
         </div>
 
         <button type="button" onclick="closePwaInstallModal()" class="w-full py-3 rounded-xl btn-primary font-bold text-xs sm:text-sm">
-          ${t('فهمت، شكراً!', 'Got It, Thanks!')}
+          ${t('فهمت، العودة للتطبيق', 'Got It, Back to App')}
         </button>
       `;
     }
@@ -3013,38 +3101,100 @@
       `;
     }
 
+    window.__PROFILE_MODAL_MODE__ = 'edit'; // 'edit' | 'onboarding'
+    window.__PROFILE_DRAFT_AVATAR__ = '';
+
     function renderProfileModalContent() {
       const box = document.getElementById('profile-modal-content');
       if (!box) return;
+      const isOnboarding = window.__PROFILE_MODAL_MODE__ === 'onboarding';
+      const draftAvatar = getValidCustomAvatar(window.__PROFILE_DRAFT_AVATAR__);
+      const mgrVal = isOnboarding
+        ? (appState.managerName && appState.managerName !== 'مدرب' && appState.managerName !== 'Coach' ? appState.managerName : '')
+        : (appState.managerName || '');
+      const teamVal = isOnboarding
+        ? (appState.teamName && appState.teamName !== 'فريقي' && appState.teamName !== 'My Team' ? appState.teamName : '')
+        : (appState.teamName || '');
+
       box.innerHTML = `
         <div class="flex items-start justify-between gap-3">
-          <div>
-            <h3 class="text-lg font-bold text-main">${t('تعديل بيانات المدرب والفريق', 'Edit Manager & Team Profile')}</h3>
-            <p class="text-xs text-sec mt-0.5">${t('سيتم تحديث اسمك واسم فريقك فوراً في الدوريات والترتيب العالمي.', 'Your name and team name will update instantly across leagues & leaderboard.')}</p>
+          <div class="space-y-1">
+            ${isOnboarding ? `
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold"
+                    style="background: var(--accent-soft); color: var(--accent);">
+                ${t('إعداد الملف الشخصي', 'Profile Setup')}
+              </span>
+            ` : ''}
+            <h3 class="text-lg font-bold text-main">
+              ${isOnboarding ? t('خصّص ملفك الشخصي', 'Set Up Your Profile') : t('إعدادات الملف الشخصي', 'Profile Settings')}
+            </h3>
+            <p class="text-xs text-sec mt-0.5">
+              ${isOnboarding
+                ? t('أدخل اسم المدرب واسم الفريق (اختياري) أو تخطَّ لاستخدام الاسم الافتراضي وتعديله لاحقاً.', 'Enter your custom display name and team name (optional), or skip to use neutral defaults and edit anytime.')
+                : t('عدّل اسم المدرب واسم الفريق وصورتك الشخصية في أي وقت — تُحدّث فوراً في الدوريات والترتيب.', 'Update your display name, team name, and avatar anytime — reflected instantly across leagues & leaderboards.')}
+            </p>
           </div>
-          <button type="button" onclick="closeProfileModal()" class="w-8 h-8 rounded-xl btn-ghost text-xs font-bold shrink-0">✕</button>
+          <button type="button" onclick="handleProfileModalDismiss()" aria-label="${t('إغلاق', 'Close')}" class="w-8 h-8 rounded-xl btn-ghost text-xs font-bold shrink-0">✕</button>
         </div>
+
+        <!-- الصورة الشخصية الموحدة + خيار تغيير الصورة الاختياري -->
+        <div class="nba-soft-panel rounded-2xl p-4 flex flex-col items-center gap-3 text-center">
+          <div id="profile-avatar-preview-wrap">
+            ${renderUserAvatarHTML(draftAvatar, 'w-20 h-20', 'shadow-lg ring-2 ring-white/15')}
+          </div>
+          <input id="profile-avatar-file-input" type="file" accept="image/*" onchange="handleProfileAvatarFileSelect(event)" class="hidden" />
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <button type="button" onclick="document.getElementById('profile-avatar-file-input')?.click()"
+                    class="px-3.5 py-1.5 rounded-xl btn-ghost text-xs font-bold inline-flex items-center gap-1.5 hover:border-[var(--accent-border)]">
+              ${svgIcon('edit', 'w-3.5 h-3.5 text-accent')}
+              <span>${t('تغيير الصورة', 'Change Photo')}</span>
+            </button>
+            ${draftAvatar ? `
+              <button type="button" onclick="clearProfileDraftAvatar()"
+                      class="px-3 py-1.5 rounded-xl btn-ghost text-xs font-semibold text-sec hover:text-err inline-flex items-center gap-1">
+                ${svgIcon('trash', 'w-3.5 h-3.5')}
+                <span>${t('الصورة الافتراضية', 'Reset to Default')}</span>
+              </button>
+            ` : ''}
+          </div>
+          <p class="text-[10.5px] text-muted">
+            ${draftAvatar
+              ? t('صورة مخصّصة — يمكنك العودة للصورة الافتراضية في أي وقت.', 'Custom photo selected — you can reset to the default avatar anytime.')
+              : t('الصورة الافتراضية الموحّدة — يمكنك رفع صورة خاصة اختيارياً.', 'Unified default avatar — optionally upload your own custom photo.')}
+          </p>
+        </div>
+
         <div class="space-y-3">
           <div>
-            <label class="text-xs font-semibold text-sec">${t('اسم المدرب', 'Manager Name')}</label>
-            <input id="profile-manager-input" value="${escapeHtml(appState.managerName)}" placeholder="${t('مثلاً: علي', 'e.g. Alex')}"
+            <label class="text-xs font-semibold text-sec">${t('اسم المدرب (اختياري)', 'Display Name (Optional)')}</label>
+            <input id="profile-manager-input" maxlength="32" value="${escapeHtml(mgrVal)}"
+                   placeholder="${t('مثلاً: علي (الافتراضي: مدرب)', 'e.g. Alex (default: Coach)')}"
                    class="w-full mt-1 px-3.5 py-2.5 rounded-xl nba-input text-sm" />
           </div>
           <div>
-            <label class="text-xs font-semibold text-sec">${t('اسم الفريق', 'Team Name')}</label>
-            <input id="profile-team-input" value="${escapeHtml(appState.teamName)}" placeholder="${t('مثلاً: ملوك السلة', 'e.g. Hoop Kings')}"
+            <label class="text-xs font-semibold text-sec">${t('اسم الفريق (اختياري)', 'Team Name (Optional)')}</label>
+            <input id="profile-team-input" maxlength="36" value="${escapeHtml(teamVal)}"
+                   placeholder="${t('مثلاً: ملوك السلة (الافتراضي: فريقي)', 'e.g. Hoop Kings (default: My Team)')}"
                    onkeydown="if(event.key==='Enter') saveProfileEdits()"
                    class="w-full mt-1 px-3.5 py-2.5 rounded-xl nba-input text-sm" />
           </div>
         </div>
-        <div class="flex gap-2 pt-1">
-          <button type="button" onclick="closeProfileModal()" class="flex-1 py-2.5 rounded-xl btn-ghost font-semibold text-xs sm:text-sm">${t('إلغاء', 'Cancel')}</button>
-          <button type="button" onclick="saveProfileEdits()" class="flex-1 py-2.5 rounded-xl btn-primary font-bold text-xs sm:text-sm">${t('حفظ التغييرات', 'Save Changes')}</button>
-        </div>
-        <div class="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
-          <button type="button" onclick="cycleUiTheme(); renderProfileModalContent();" class="px-3 py-2 rounded-xl btn-ghost text-xs font-bold">${t('تبديل المظهر (الثيم)', 'Switch Theme')}</button>
-          <button type="button" onclick="closeProfileModal(); logoutAccount();" class="px-3.5 py-2 rounded-xl text-xs font-extrabold" style="background: var(--danger-soft); color: var(--danger);">${t('تسجيل الخروج', 'Sign Out')}</button>
-        </div>
+
+        ${isOnboarding ? `
+          <div class="flex flex-col sm:flex-row gap-2 pt-1">
+            <button type="button" onclick="skipProfileOnboarding()" class="sm:w-1/3 py-2.5 rounded-xl btn-ghost font-semibold text-xs sm:text-sm">${t('تخطي الآن', 'Skip for Now')}</button>
+            <button type="button" onclick="saveProfileEdits()" class="flex-1 py-2.5 rounded-xl btn-primary font-bold text-xs sm:text-sm">${t('حفظ والمتابعة', 'Save & Continue')}</button>
+          </div>
+        ` : `
+          <div class="flex gap-2 pt-1">
+            <button type="button" onclick="closeProfileModal()" class="flex-1 py-2.5 rounded-xl btn-ghost font-semibold text-xs sm:text-sm">${t('إلغاء', 'Cancel')}</button>
+            <button type="button" onclick="saveProfileEdits()" class="flex-1 py-2.5 rounded-xl btn-primary font-bold text-xs sm:text-sm">${t('حفظ التغييرات', 'Save Changes')}</button>
+          </div>
+          <div class="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
+            <button type="button" onclick="cycleUiTheme(); renderProfileModalContent();" class="px-3 py-2 rounded-xl btn-ghost text-xs font-bold">${t('تبديل المظهر (الثيم)', 'Switch Theme')}</button>
+            <button type="button" onclick="closeProfileModal(); logoutAccount();" class="px-3.5 py-2 rounded-xl text-xs font-extrabold" style="background: var(--danger-soft); color: var(--danger);">${t('تسجيل الخروج', 'Sign Out')}</button>
+          </div>
+        `}
       `;
     }
 
@@ -3075,15 +3225,14 @@
       const pickerSearch = document.getElementById('picker-search-input');
       if (pickerSearch) pickerSearch.placeholder = t('ابحث في كل لاعبي الـ NBA بالاسم أو النادي (LAL, SAS, OKC, DEN)...', 'Search all NBA players by name or team (LAL, SAS, OKC, DEN)...');
       const pickerSortLbl = document.getElementById('picker-sort-label');
-      if (pickerSortLbl) pickerSortLbl.textContent = t('ترتيب:', 'Sort:');
+      if (pickerSortLbl) pickerSortLbl.textContent = t('الترتيب حسب:', 'Sort by:');
 
       const statusLabels = { all: t('الكل', 'All'), fit: t('جاهز', 'Fit'), doubtful: t('مشكوك', 'GTD'), injured: t('مصاب', 'Out') };
       document.querySelectorAll('.picker-status-btn').forEach(b => {
         const k = b.dataset.status;
         if (statusLabels[k]) b.textContent = statusLabels[k];
       });
-      const allPosBtn = document.querySelector('.picker-pos-btn[data-pos="ALL"]');
-      if (allPosBtn) allPosBtn.textContent = t('الكل', 'All');
+      if (typeof updatePickerButtonsUI === 'function') updatePickerButtonsUI();
 
       const teamSel = document.getElementById('picker-team-filter');
       if (teamSel) {
@@ -3215,31 +3364,136 @@
       openPwaInstallModal();
     };
 
-    window.openProfileModal = function() {
+    window.openProfileModal = function(mode = 'edit') {
+      window.__PROFILE_MODAL_MODE__ = mode === 'onboarding' ? 'onboarding' : 'edit';
+      window.__PROFILE_DRAFT_AVATAR__ = getValidCustomAvatar(appState.customAvatar || appState.photoURL);
       renderProfileModalContent();
       document.getElementById('profile-modal')?.classList.remove('hidden');
+      if (mode === 'onboarding') {
+        setTimeout(() => document.getElementById('profile-manager-input')?.focus(), 80);
+      }
     };
 
     window.closeProfileModal = function() {
       document.getElementById('profile-modal')?.classList.add('hidden');
     };
 
-    window.saveProfileEdits = async function() {
-      const mName = (document.getElementById('profile-manager-input')?.value || '').trim();
-      const tName = (document.getElementById('profile-team-input')?.value || '').trim();
-      if (!mName || !tName) {
-        showToast(t('الرجاء إدخال اسم المدرب واسم الفريق.', 'Please enter both manager name and team name.'), 'warning');
+    window.handleProfileModalDismiss = function() {
+      if (window.__PROFILE_MODAL_MODE__ === 'onboarding') {
+        skipProfileOnboarding();
+      } else {
+        closeProfileModal();
+      }
+    };
+
+    window.clearProfileDraftAvatar = function() {
+      const curM = document.getElementById('profile-manager-input')?.value;
+      const curT = document.getElementById('profile-team-input')?.value;
+      window.__PROFILE_DRAFT_AVATAR__ = '';
+      renderProfileModalContent();
+      if (typeof curM === 'string') {
+        const mEl = document.getElementById('profile-manager-input');
+        if (mEl) mEl.value = curM;
+      }
+      if (typeof curT === 'string') {
+        const tEl = document.getElementById('profile-team-input');
+        if (tEl) tEl.value = curT;
+      }
+    };
+
+    window.handleProfileAvatarFileSelect = function(event) {
+      const file = event?.target?.files?.[0];
+      if (!file) return;
+      if (!String(file.type || '').startsWith('image/')) {
+        showToast(t('الرجاء اختيار ملف صورة صالح.', 'Please select a valid image file.'), 'warning');
         return;
       }
-      appState.managerName = mName;
-      appState.teamName = tName;
+      if (file.size > 10 * 1024 * 1024) {
+        showToast(t('حجم الصورة كبير جداً (الحد الأقصى 10MB).', 'Image is too large (max 10MB).'), 'warning');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          try {
+            const size = 160;
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            const minSide = Math.min(img.width, img.height);
+            const sx = Math.max(0, (img.width - minSide) / 2);
+            const sy = Math.max(0, (img.height - minSide) / 2);
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            let dataUrl = canvas.toDataURL('image/jpeg', 0.80);
+            if (dataUrl.length > 48000) {
+              dataUrl = canvas.toDataURL('image/jpeg', 0.62);
+            }
+            window.__PROFILE_DRAFT_AVATAR__ = dataUrl;
+            // الحفاظ على النصوص المدخلة حالياً قبل إعادة الرسم
+            const curM = document.getElementById('profile-manager-input')?.value;
+            const curT = document.getElementById('profile-team-input')?.value;
+            renderProfileModalContent();
+            if (typeof curM === 'string') {
+              const mEl = document.getElementById('profile-manager-input');
+              if (mEl) mEl.value = curM;
+            }
+            if (typeof curT === 'string') {
+              const tEl = document.getElementById('profile-team-input');
+              if (tEl) tEl.value = curT;
+            }
+          } catch (err) {
+            showToast(t('تعذرت معالجة الصورة المختارة.', 'Could not process the selected image.'), 'danger');
+          }
+        };
+        img.onerror = function() {
+          showToast(t('تعذرت قراءة ملف الصورة.', 'Could not read image file.'), 'danger');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.skipProfileOnboarding = async function() {
+      appState.managerName = appState.managerName || getDefaultManagerName();
+      appState.teamName = appState.teamName || getDefaultTeamName();
+      appState.customAvatar = getValidCustomAvatar(window.__PROFILE_DRAFT_AVATAR__ || appState.customAvatar);
+      appState.photoURL = appState.customAvatar;
+      appState.profileSetupDone = true;
+      window.__PROFILE_MODAL_MODE__ = 'edit';
       saveCurrentAccountToStorage();
       closeProfileModal();
       renderAll();
-      if (fbDb && appState.uid) {
+      if (fbDb && appState.uid && appState.authMode === 'firebase') {
+        await syncManagerToFirestore(false);
+      }
+      showToast(t('تم اعتماد الإعداد الافتراضي — يمكنك تعديل ملفك في أي وقت.', 'Using default profile — you can customize it anytime in settings.'), 'info');
+    };
+
+    window.saveProfileEdits = async function() {
+      const mName = (document.getElementById('profile-manager-input')?.value || '').trim() || getDefaultManagerName();
+      const tName = (document.getElementById('profile-team-input')?.value || '').trim() || getDefaultTeamName();
+      const customAv = getValidCustomAvatar(window.__PROFILE_DRAFT_AVATAR__);
+      const wasOnboarding = window.__PROFILE_MODAL_MODE__ === 'onboarding';
+      appState.managerName = mName;
+      appState.teamName = tName;
+      appState.customAvatar = customAv;
+      appState.photoURL = customAv;
+      appState.profileSetupDone = true;
+      window.__PROFILE_MODAL_MODE__ = 'edit';
+      saveCurrentAccountToStorage();
+      closeProfileModal();
+      renderAll();
+      if (fbDb && appState.uid && appState.authMode === 'firebase') {
         await syncManagerToFirestore(true);
       }
-      showToast(t('تم تحديث بيانات فريقك بنجاح!', 'Profile updated successfully!'), 'success');
+      showToast(
+        wasOnboarding
+          ? t('تم حفظ ملفك الشخصي بنجاح.', 'Profile setup saved successfully.')
+          : t('تم تحديث ملفك الشخصي بنجاح.', 'Profile updated successfully.'),
+        'success'
+      );
     };
 
     // ========================================================================
@@ -3332,9 +3586,12 @@
         d.confirmedLineup?.lockedRoundSnapshot?.roundNumber ||
         getCurrentRoundNumberSafe()
       );
+      const cleanAvatar = getValidCustomAvatar(d.customAvatar || d.photoURL);
       return {
         ...d,
         uid,
+        customAvatar: cleanAvatar,
+        photoURL: cleanAvatar,
         shopSpentPoints: Math.max(0, Number(rawSpent || 0)),
         chipInventory: cleanInv,
         ownedChips: cloneObj(cleanInv),
@@ -3353,12 +3610,15 @@
       appState.confirmedLineup.updatedAtMs = nowMs;
       const cleanInv = cloneObj(appState.confirmedLineup.chipInventory || { tc: 0, bb: 0, rk: 0, fh: 0 });
       appState.confirmedLineup.ownedChips = cloneObj(cleanInv);
+      const cleanAvatar = getValidCustomAvatar(appState.customAvatar || appState.photoURL);
       return {
         uid: appState.uid,
         email: appState.email,
-        photoURL: appState.photoURL || '',
-        managerName: appState.managerName || t('مدرب', 'Manager'),
-        teamName: appState.teamName || t('فريق النخبة', 'Elite Squad'),
+        customAvatar: cleanAvatar,
+        photoURL: cleanAvatar,
+        profileSetupDone: Boolean(appState.profileSetupDone),
+        managerName: appState.managerName || getDefaultManagerName(),
+        teamName: appState.teamName || getDefaultTeamName(),
         leagueCode: appState.leagueCode || 'NBA-2026',
         leagueCodes: joined,
         roundPoints: ev.total,
@@ -3408,9 +3668,9 @@
       renderAll();
       const email = (user.email || '').toLowerCase();
       const localCache = getAccountsMap()[email] || null;
-      const defaultFirst = (user.displayName || email.split('@')[0] || 'Manager').split(' ')[0];
       let isBrandNewCloudProfile = false;
       let needsImmediateCloudPush = false;
+      let shouldPromptOnboarding = false;
 
       try {
         let docData = null;
@@ -3422,14 +3682,21 @@
         appState.loggedIn = true;
         appState.uid = user.uid;
         appState.authMode = 'firebase';
-        appState.photoURL = user.photoURL || '';
         appState.email = email;
         appState.emailVerified = true;
 
         if (docData) {
           const safeDoc = sanitizeCloudManagerDoc(docData, user.uid);
-          appState.managerName = safeDoc.managerName || user.displayName || defaultFirst;
-          appState.teamName = safeDoc.teamName || t(`فريق ${defaultFirst}`, `${defaultFirst}'s Squad`);
+          const hadLegacyProviderPhoto = isProviderPhotoURL(docData.photoURL) && !docData.customAvatar;
+          if (hadLegacyProviderPhoto) needsImmediateCloudPush = true;
+
+          appState.customAvatar = getValidCustomAvatar(safeDoc.customAvatar || safeDoc.photoURL || localCache?.customAvatar || '');
+          appState.photoURL = appState.customAvatar;
+          appState.managerName = String(safeDoc.managerName || '').trim() || getDefaultManagerName();
+          appState.teamName = String(safeDoc.teamName || '').trim() || getDefaultTeamName();
+          appState.profileSetupDone = safeDoc.profileSetupDone !== undefined
+            ? Boolean(safeDoc.profileSetupDone)
+            : Boolean(String(safeDoc.managerName || '').trim() || String(safeDoc.teamName || '').trim());
           appState.leagueCode = safeDoc.leagueCode || 'NBA-2026';
           appState.joinedLeagues = Array.from(new Set([...(Array.isArray(safeDoc.leagueCodes) ? safeDoc.leagueCodes : []), appState.leagueCode, 'NBA-2026']));
           appState.uiTheme = safeDoc.uiTheme || appState.uiTheme;
@@ -3484,10 +3751,18 @@
           } else {
             appState.confirmedLineup = cloudLineup;
           }
+          shouldPromptOnboarding = !appState.profileSetupDone;
         } else {
+          // مستخدم جديد: لا نسحب الاسم أو الصورة من Google/Email أبداً — نعتمد قيماً محايدة ونعرض نافذة إعداد الملف الشخصي!
           isBrandNewCloudProfile = true;
-          appState.managerName = authFlow.managerName || localCache?.managerName || user.displayName || defaultFirst;
-          appState.teamName = authFlow.teamName || localCache?.teamName || t(`فريق ${defaultFirst}`, `${defaultFirst}'s Squad`);
+          const typedMgr = String(authFlow.managerName || '').trim();
+          const typedTeam = String(authFlow.teamName || '').trim();
+          appState.customAvatar = getValidCustomAvatar(localCache?.customAvatar || '');
+          appState.photoURL = appState.customAvatar;
+          appState.managerName = typedMgr || String(localCache?.managerName || '').trim() || getDefaultManagerName();
+          appState.teamName = typedTeam || String(localCache?.teamName || '').trim() || getDefaultTeamName();
+          appState.profileSetupDone = Boolean(typedMgr && typedTeam);
+          shouldPromptOnboarding = !appState.profileSetupDone;
           appState.leagueCode = authFlow.leagueCode || localCache?.leagueCode || 'NBA-2026';
           appState.joinedLeagues = Array.from(new Set([appState.leagueCode, 'NBA-2026']));
           if (localCache?.confirmedLineup) {
@@ -3518,11 +3793,14 @@
         appState.loggedIn = true;
         appState.uid = user.uid;
         appState.authMode = 'firebase';
-        appState.photoURL = user.photoURL || '';
+        appState.customAvatar = getValidCustomAvatar(localCache?.customAvatar || '');
+        appState.photoURL = appState.customAvatar;
         appState.email = email;
         appState.emailVerified = true;
-        appState.managerName = localCache?.managerName || user.displayName || defaultFirst;
-        appState.teamName = localCache?.teamName || t(`فريق ${defaultFirst}`, `${defaultFirst}'s Squad`);
+        appState.managerName = String(localCache?.managerName || '').trim() || getDefaultManagerName();
+        appState.teamName = String(localCache?.teamName || '').trim() || getDefaultTeamName();
+        appState.profileSetupDone = Boolean(localCache?.profileSetupDone);
+        shouldPromptOnboarding = !appState.profileSetupDone;
         appState.leagueCode = localCache?.leagueCode || 'NBA-2026';
         appState.joinedLeagues = Array.from(new Set([appState.leagueCode, 'NBA-2026']));
         appState.confirmedLineup = localCache?.confirmedLineup ? { ...createEmptyLineup(), ...localCache.confirmedLineup } : createEmptyLineup();
@@ -3534,10 +3812,12 @@
         appState.hasUnsavedChanges = false;
         saveCurrentAccountToStorage();
       } finally {
+        authFlow.managerName = '';
+        authFlow.teamName = '';
         fbState.authLoading = false;
         renderAll();
-        if (isBrandNewCloudProfile) {
-          showToast(t(`مرحباً يا ${appState.managerName}! يمكنك تعديل اسم فريقك من زر التعديل بجانب الاسم.`, `Welcome ${appState.managerName}! You can customize your team name anytime.`), 'success');
+        if (shouldPromptOnboarding) {
+          openProfileModal('onboarding');
         }
       }
     }
@@ -3833,14 +4113,17 @@
         const key = appState.email.toLowerCase().trim();
         const nowMs = Math.max(Date.now(), Number(appState.confirmedLineup?.updatedAtMs || 0));
         if (appState.confirmedLineup) appState.confirmedLineup.updatedAtMs = nowMs;
+        const cleanAvatar = getValidCustomAvatar(appState.customAvatar || appState.photoURL);
         accounts[key] = {
           email: key,
           uid: appState.uid || null,
           authMode: appState.authMode || 'local',
-          photoURL: appState.photoURL || '',
+          customAvatar: cleanAvatar,
+          photoURL: cleanAvatar,
+          profileSetupDone: Boolean(appState.profileSetupDone),
           emailVerified: true,
-          managerName: appState.managerName,
-          teamName: appState.teamName,
+          managerName: appState.managerName || getDefaultManagerName(),
+          teamName: appState.teamName || getDefaultTeamName(),
           leagueCode: appState.leagueCode,
           joinedLeagues: Array.from(new Set([...(appState.joinedLeagues || []), appState.leagueCode || 'NBA-2026'])),
           uiTheme: appState.uiTheme,
@@ -4014,10 +4297,12 @@
         appState.email = acc.email;
         appState.uid = acc.uid || null;
         appState.authMode = acc.authMode || 'local';
-        appState.photoURL = acc.photoURL || '';
+        appState.customAvatar = getValidCustomAvatar(acc.customAvatar || acc.photoURL);
+        appState.photoURL = appState.customAvatar;
+        appState.profileSetupDone = acc.profileSetupDone !== undefined ? Boolean(acc.profileSetupDone) : true;
         appState.emailVerified = true;
-        appState.managerName = acc.managerName || t('مدرب', 'Manager');
-        appState.teamName = acc.teamName || t('فريق النخبة', 'Elite Squad');
+        appState.managerName = String(acc.managerName || '').trim() || getDefaultManagerName();
+        appState.teamName = String(acc.teamName || '').trim() || getDefaultTeamName();
         appState.leagueCode = acc.leagueCode || 'NBA-2026';
         appState.joinedLeagues = Array.from(new Set([...(Array.isArray(acc.joinedLeagues) ? acc.joinedLeagues : []), appState.leagueCode, 'NBA-2026']));
         appState.uiTheme = acc.uiTheme || appState.uiTheme;
@@ -4780,15 +5065,17 @@
             cm.leagueCode || 'NBA-2026'
           ].map(c => String(c || '').toUpperCase()).filter(Boolean)));
 
+          const cmAvatar = getValidCustomAvatar(cm.customAvatar || cm.photoURL);
           tbl.push({
             id: `cloud_${cm.uid}`,
             uid: cm.uid,
             leagueCode: String(cm.leagueCode || 'NBA-2026').toUpperCase(),
             leagueCodes: codes,
             country: cm.country || 'PRO',
-            photoURL: cm.photoURL || '',
-            managerName: cm.managerName || t('مدرب', 'Manager'),
-            teamName: cm.teamName || t('فريق NBA', 'NBA Squad'),
+            customAvatar: cmAvatar,
+            photoURL: cmAvatar,
+            managerName: String(cm.managerName || '').trim() || getDefaultManagerName(),
+            teamName: String(cm.teamName || '').trim() || getDefaultTeamName(),
             gwPts,
             totalPts,
             isMe: false,
@@ -4802,11 +5089,13 @@
       if (!useRealCloudOnly) {
         GLOBAL_ELITE_MANAGERS.forEach(g => tbl.push({
           id: g.id, leagueCode: 'GLOBAL', leagueCodes: ['GLOBAL'], country: g.country || 'GLB',
+          customAvatar: '', photoURL: '',
           managerName: g.managerName, teamName: g.teamName,
           gwPts: g.roundPoints, totalPts: g.totalPoints, isMe: false, isDemo: true, lineup: g.lineup
         }));
         SAMPLE_RIVALS.forEach(r => tbl.push({
           id: r.id, leagueCode: r.leagueCode || 'NBA-2026', leagueCodes: [r.leagueCode || 'NBA-2026'], country: r.country || 'SA',
+          customAvatar: '', photoURL: '',
           managerName: r.managerName, teamName: r.teamName,
           gwPts: r.roundPoints, totalPts: r.totalPoints, isMe: false, isDemo: true, lineup: r.lineup
         }));
@@ -4822,9 +5111,11 @@
           const scoring = getActiveScoringLineup(l);
           const ev = evaluateLineupScore(scoring);
           const codes = Array.from(new Set([...(Array.isArray(acc.joinedLeagues) ? acc.joinedLeagues : []), acc.leagueCode || 'NBA-2026'].map(c => String(c).toUpperCase())));
+          const accAvatar = getValidCustomAvatar(acc.customAvatar || acc.photoURL);
           tbl.push({
             id: `acc_${em}`, leagueCode: (acc.leagueCode || 'NBA-2026').toUpperCase(), leagueCodes: codes, country: 'PRO',
-            managerName: acc.managerName || t('مدرب', 'Manager'), teamName: acc.teamName || t('فريق', 'Squad'),
+            customAvatar: accAvatar, photoURL: accAvatar,
+            managerName: String(acc.managerName || '').trim() || getDefaultManagerName(), teamName: String(acc.teamName || '').trim() || getDefaultTeamName(),
             gwPts: ev.total, totalPts: (l.totalPoints || 360) + ev.total, isMe: false,
             lineup: getInspectableLineup(l)
           });
@@ -4836,15 +5127,17 @@
         const myScoring = getInspectableLineup(appState.confirmedLineup);
         const myEv = evaluateLineupScore(myScoring);
         const myCodes = Array.from(new Set([...(appState.joinedLeagues || []), appState.leagueCode || 'NBA-2026'].map(c => String(c).toUpperCase())));
+        const myAvatar = getValidCustomAvatar(appState.customAvatar || appState.photoURL);
         tbl.push({
           id: 'me',
           uid: appState.uid || null,
           leagueCode: (appState.leagueCode || 'NBA-2026').toUpperCase(),
           leagueCodes: myCodes,
           country: 'YOU',
-          photoURL: appState.photoURL || '',
-          managerName: appState.managerName,
-          teamName: `${appState.teamName} (${t('أنت', 'You')})`,
+          customAvatar: myAvatar,
+          photoURL: myAvatar,
+          managerName: String(appState.managerName || '').trim() || getDefaultManagerName(),
+          teamName: `${String(appState.teamName || '').trim() || getDefaultTeamName()} (${t('أنت', 'You')})`,
           gwPts: myEv.total,
           totalPts: (appState.confirmedLineup.totalPoints || 360) + myEv.total,
           isMe: true,
@@ -6719,7 +7012,6 @@
       if (owner) allDesktopNav.push({ id: 'admin', label: t('الأدمن', 'Admin'), icon: 'admin' });
 
       const activeThemeObj = UI_THEMES.find(th => th.id === appState.uiTheme) || UI_THEMES[0];
-      const mgrInitial = String(appState.managerName || 'M').trim().slice(0, 1).toUpperCase();
 
       inner.innerHTML = `
         <!-- الصف العلوي النظيف والمريح على الجوال والكمبيوتر (بدون قصّ جانبي على 360px–430px) -->
@@ -6751,11 +7043,9 @@
             <!-- بطاقة المدرب وترتيبه (للكمبيوتر والتابلت) -->
             <button type="button" onclick="openProfileModal()" title="${t('ملف المدرب والإعدادات', 'Manager Profile & Settings')}"
                     class="hidden md:inline-flex items-center gap-2 px-2.5 py-1 rounded-xl nba-soft-panel hover:border-[var(--accent-border)] transition shrink-0 whitespace-nowrap">
-              ${appState.photoURL
-                ? `<img src="${escapeHtml(appState.photoURL)}" alt="" class="w-6 h-6 rounded-full object-cover border border-[var(--accent)] shrink-0" referrerpolicy="no-referrer" />`
-                : `<span class="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-extrabold text-white shrink-0" style="background: var(--accent);">${escapeHtml(mgrInitial)}</span>`}
+              ${renderUserAvatarHTML(appState.customAvatar || appState.photoURL, 'w-7 h-7', 'ring-1 ring-[var(--accent)]/60')}
               <div class="text-start leading-tight whitespace-nowrap">
-                <div class="text-[11px] font-bold text-main max-w-[105px] truncate">${escapeHtml(appState.managerName)}</div>
+                <div class="text-[11px] font-bold text-main max-w-[105px] truncate">${escapeHtml(appState.managerName || getDefaultManagerName())}</div>
                 <div class="text-[10px] font-bold whitespace-nowrap">${rankChip}</div>
               </div>
             </button>
@@ -7293,12 +7583,12 @@
               ${isSignUp ? `
                 <div class="grid grid-cols-2 gap-2">
                   <div>
-                    <label class="text-xs font-semibold text-sec">${t('اسم المدرب', 'Manager Name')}</label>
-                    <input id="auth-manager-input" value="${escapeHtml(authFlow.managerName)}" placeholder="${t('مثلاً: علي', 'e.g. Alex')}" class="w-full mt-1 px-3 py-2.5 rounded-xl nba-input text-xs sm:text-sm"/>
+                    <label class="text-xs font-semibold text-sec">${t('اسم المدرب (اختياري)', 'Display Name (Optional)')}</label>
+                    <input id="auth-manager-input" maxlength="32" value="${escapeHtml(authFlow.managerName)}" placeholder="${t('الافتراضي: مدرب', 'Default: Coach')}" class="w-full mt-1 px-3 py-2.5 rounded-xl nba-input text-xs sm:text-sm"/>
                   </div>
                   <div>
-                    <label class="text-xs font-semibold text-sec">${t('اسم الفريق', 'Team Name')}</label>
-                    <input id="auth-team-input" value="${escapeHtml(authFlow.teamName)}" placeholder="${t('مثلاً: ملوك السلة', 'e.g. Hoop Kings')}" class="w-full mt-1 px-3 py-2.5 rounded-xl nba-input text-xs sm:text-sm"/>
+                    <label class="text-xs font-semibold text-sec">${t('اسم الفريق (اختياري)', 'Team Name (Optional)')}</label>
+                    <input id="auth-team-input" maxlength="36" value="${escapeHtml(authFlow.teamName)}" placeholder="${t('الافتراضي: فريقي', 'Default: My Team')}" class="w-full mt-1 px-3 py-2.5 rounded-xl nba-input text-xs sm:text-sm"/>
                   </div>
                 </div>
                 <div>
@@ -7320,10 +7610,13 @@
                 <div class="text-[11px] font-semibold text-sec">${t('آخر حساب مسجّل على هذا الجهاز:', 'Recent account on this device:')}</div>
                 <div class="space-y-1.5">
                   ${savedAccounts.slice(0, 3).map(acc => `
-                    <button type="button" onclick="quickLoginSavedEmail('${escapeJsArg(acc.email)}')" class="w-full p-2.5 rounded-xl nba-soft-panel hover:border-[var(--border-strong)] flex items-center justify-between ${isEn() ? 'text-left' : 'text-right'} transition">
-                      <div class="min-w-0">
-                        <div class="text-xs font-bold text-main truncate">${escapeHtml(acc.teamName)} (${escapeHtml(acc.managerName)})</div>
-                        <div class="text-[10px] text-sec truncate" dir="ltr">${escapeHtml(acc.email)}</div>
+                    <button type="button" onclick="quickLoginSavedEmail('${escapeJsArg(acc.email)}')" class="w-full p-2.5 rounded-xl nba-soft-panel hover:border-[var(--border-strong)] flex items-center justify-between gap-2.5 ${isEn() ? 'text-left' : 'text-right'} transition">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        ${renderUserAvatarHTML(acc.customAvatar || acc.photoURL, 'w-8 h-8')}
+                        <div class="min-w-0">
+                          <div class="text-xs font-bold text-main truncate">${escapeHtml(acc.teamName || getDefaultTeamName())} (${escapeHtml(acc.managerName || getDefaultManagerName())})</div>
+                          <div class="text-[10px] text-sec truncate" dir="ltr">${escapeHtml(acc.email)}</div>
+                        </div>
                       </div>
                       <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold shrink-0" style="background:var(--accent-soft);color:var(--accent);">${t('دخول سريع', 'Continue')}</span>
                     </button>
@@ -7377,10 +7670,7 @@
       renderAll();
       try {
         if (authFlow.mode === 'signup') {
-          const cred = await fbAuth.createUserWithEmailAndPassword(email, password);
-          if (cred?.user && authFlow.managerName) {
-            try { await cred.user.updateProfile({ displayName: authFlow.managerName }); } catch (e) {}
-          }
+          await fbAuth.createUserWithEmailAndPassword(email, password);
           showToast(t('تم إنشاء حسابك بنجاح.', 'Account created successfully.'), 'success');
         } else {
           await fbAuth.signInWithEmailAndPassword(email, password);
@@ -7432,11 +7722,13 @@
       appState.loggedIn = true;
       appState.uid = acc.uid || null;
       appState.authMode = (fbAuth?.currentUser && acc.uid && fbAuth.currentUser.uid === acc.uid) ? 'firebase' : 'local';
-      appState.photoURL = acc.photoURL || '';
+      appState.customAvatar = getValidCustomAvatar(acc.customAvatar || acc.photoURL);
+      appState.photoURL = appState.customAvatar;
+      appState.profileSetupDone = acc.profileSetupDone !== undefined ? Boolean(acc.profileSetupDone) : true;
       appState.email = acc.email;
       appState.emailVerified = true;
-      appState.managerName = acc.managerName || t('مدرب', 'Manager');
-      appState.teamName = acc.teamName || t('فريق النخبة', 'Elite Squad');
+      appState.managerName = String(acc.managerName || '').trim() || getDefaultManagerName();
+      appState.teamName = String(acc.teamName || '').trim() || getDefaultTeamName();
       appState.leagueCode = acc.leagueCode || 'NBA-2026';
       appState.joinedLeagues = Array.from(new Set([...(Array.isArray(acc.joinedLeagues) ? acc.joinedLeagues : []), appState.leagueCode, 'NBA-2026']));
       appState.uiTheme = acc.uiTheme || appState.uiTheme;
@@ -7478,7 +7770,9 @@
       appState.loggedIn = false;
       appState.uid = null;
       appState.authMode = 'local';
+      appState.customAvatar = '';
       appState.photoURL = '';
+      appState.profileSetupDone = true;
       appState.swapSource = null;
       authFlow.mode = 'signin';
       authFlow.pendingEmail = '';
@@ -7597,7 +7891,6 @@
         .slice(0, 3);
 
       const myPlayerIds = getSelectedPlayerIds(appState.draftLineup);
-      const mgrInitial = String(appState.managerName || 'M').trim().slice(0, 1).toUpperCase();
       const owner = isOwnerAdmin();
       const roundStateAr = liveG > 0 ? 'جارية الآن' : (locked ? 'مقفلة وجارية' : 'مفتوحة للتحضير');
       const roundStateEn = liveG > 0 ? 'LIVE Now' : (locked ? 'Locked & Active' : 'Open for Prep');
@@ -7607,17 +7900,15 @@
           <!-- بطاقة المدرب السريعة على الجوال -->
           <div class="md:hidden nba-surface rounded-2xl p-3.5 flex items-center justify-between gap-2.5">
             <button type="button" onclick="openProfileModal()" class="flex items-center gap-2.5 min-w-0 text-start">
-              ${appState.photoURL
-                ? `<img src="${escapeHtml(appState.photoURL)}" alt="" class="w-10 h-10 rounded-full object-cover border-2 border-[var(--accent)] shrink-0" referrerpolicy="no-referrer" />`
-                : `<span class="w-10 h-10 rounded-full flex items-center justify-center text-sm font-extrabold text-white shrink-0" style="background: linear-gradient(135deg, #FF6B00, #EA580C);">${escapeHtml(mgrInitial)}</span>`}
+              ${renderUserAvatarHTML(appState.customAvatar || appState.photoURL, 'w-10 h-10', 'ring-2 ring-[var(--accent)]/60')}
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="text-sm font-extrabold text-main truncate">${escapeHtml(appState.managerName)}</span>
+                  <span class="text-sm font-extrabold text-main truncate">${escapeHtml(appState.managerName || getDefaultManagerName())}</span>
                   <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold" style="background: rgba(245,158,11,0.16); color: #FBBF24;">
                     ${myRank === 1 ? `${svgIcon('crown', 'w-3 h-3')}<span>${t('#1 المتصدر', '#1 Leader')}</span>` : `<span class="font-num">#${myRank}</span>`}
                   </span>
                 </div>
-                <div class="text-xs text-sec truncate">${escapeHtml(appState.teamName)}</div>
+                <div class="text-xs text-sec truncate">${escapeHtml(appState.teamName || getDefaultTeamName())}</div>
               </div>
             </button>
             <button type="button" onclick="requestTabSwitch('squad')" class="px-3.5 py-2 rounded-xl btn-primary text-xs font-bold shrink-0">
@@ -7663,11 +7954,14 @@
             </div>
 
             ${filledCount < 8 ? `
-              <div class="relative z-10 p-3.5 rounded-2xl flex flex-wrap items-center justify-between gap-2 border" style="background: rgba(255,107,0,0.12); border-color: rgba(255,107,0,0.40);">
-                <div class="text-xs sm:text-sm font-bold text-main">${t(`تشكيلتك غير مكتملة (${filledCount}/8) — أكملها الآن لتبدأ المنافسة`, `Your squad is incomplete (${filledCount}/8) — complete it now`)}</div>
-                <div class="flex gap-2">
-                  <button type="button" onclick="aiSmartAutoFillSquad(); requestTabSwitch('squad');" class="px-3.5 py-2 rounded-xl btn-primary text-xs font-bold inline-flex items-center gap-1.5">${svgIcon('bolt', 'w-3.5 h-3.5')}<span>${t('تعبئة تلقائية', 'Auto-Fill')}</span></button>
-                  <button type="button" onclick="requestTabSwitch('transfers')" class="px-3.5 py-2 rounded-xl btn-ghost text-xs font-bold">${t('الانتقالات', 'Transfers')}</button>
+              <div class="relative z-10 p-3.5 rounded-2xl flex flex-wrap items-center justify-between gap-2.5 border" style="background: rgba(255,107,0,0.12); border-color: rgba(255,107,0,0.40);">
+                <div class="space-y-0.5 min-w-0">
+                  <div class="text-xs sm:text-sm font-bold text-main">${t(`تشكيلتك غير مكتملة (${filledCount}/8) — أكملها الآن لتبدأ المنافسة`, `Your squad is incomplete (${filledCount}/8) — complete it now`)}</div>
+                  <div class="text-[11px] font-semibold text-sec">${renderRemainingBudgetHintText(appState.draftLineup)}</div>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" onclick="autoFillRemainingSlots(); requestTabSwitch('squad');" class="touch-pill px-3.5 py-2 rounded-xl btn-primary text-xs font-bold inline-flex items-center gap-1.5">${svgIcon('bolt', 'w-3.5 h-3.5')}<span>${getAutoFillRemainingLabel(appState.draftLineup)}</span></button>
+                  <button type="button" onclick="requestTabSwitch('transfers')" class="touch-pill px-3.5 py-2 rounded-xl btn-ghost text-xs font-bold">${t('الانتقالات', 'Transfers')}</button>
                 </div>
               </div>
             ` : ''}
@@ -8424,13 +8718,14 @@
 
           ${!viewingCurrentLocked && filledCount < 8 ? `
             <div class="nba-surface rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3" style="border-color: var(--accent-border);">
-              <div>
+              <div class="space-y-1 min-w-0">
                 <div class="text-sm font-bold text-main">${t(`تشكيلتك غير مكتملة (${filledCount}/8)`, `Your Squad is Incomplete (${filledCount}/8)`)}</div>
-                <div class="text-xs text-sec">${t('أكملها من سوق الانتقالات أو استخدم التعبئة التلقائية.', 'Complete it in Transfers or use Auto-Fill.')}</div>
+                <div class="text-xs font-semibold ${getSquadRemainingBudgetGuide(appState.draftLineup).isTight ? 'text-warn' : 'text-pos'}">${renderRemainingBudgetHintText(appState.draftLineup)}</div>
+                <div class="text-[11px] text-sec">${t('أكمل الخانات الفارغة من سوق الانتقالات أو املأها تلقائياً مع الحفاظ على لاعبيك الحاليين.', 'Fill remaining slots from Transfers or auto-fill them while keeping your current picks.')}</div>
               </div>
-              <div class="flex gap-2">
-                <button onclick="aiSmartAutoFillSquad()" class="px-3.5 py-2 rounded-xl btn-primary text-xs font-bold inline-flex items-center gap-1.5">${svgIcon('bolt', 'w-3.5 h-3.5')}<span>${t('تعبئة تلقائية', 'Auto-Fill')}</span></button>
-                <button onclick="requestTabSwitch('transfers')" class="px-3.5 py-2 rounded-xl btn-ghost text-xs font-bold">${t('سوق الانتقالات', 'Transfer Market')}</button>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="autoFillRemainingSlots()" class="touch-pill px-3.5 py-2 rounded-xl btn-primary text-xs font-bold inline-flex items-center gap-1.5">${svgIcon('bolt', 'w-3.5 h-3.5')}<span>${getAutoFillRemainingLabel(appState.draftLineup)}</span></button>
+                <button type="button" onclick="requestTabSwitch('transfers')" class="touch-pill px-3.5 py-2 rounded-xl btn-ghost text-xs font-bold">${t('سوق الانتقالات', 'Transfer Market')}</button>
               </div>
             </div>
           ` : ''}
@@ -8515,6 +8810,58 @@
     // ========================================================================
     // 9B. واجهة «سوق الانتقالات» (Transfers Market الغني بالمعلومات + حساب ميزانية التبديل الدقيق)
     // ========================================================================
+    function getSquadRemainingBudgetGuide(lineup = appState.draftLineup) {
+      const l = lineup || createEmptyLineup();
+      const emptyStarters = (l.starters || []).filter(id => !id || !getPlayer(id)).length;
+      const emptyBench = (l.bench || []).filter(id => !id || !getPlayer(id)).length;
+      const emptyTotal = emptyStarters + emptyBench;
+      const used = getBudgetUsed(l);
+      const rem = Math.max(0, Math.round((BUDGET_LIMIT - used) * 10) / 10);
+      const avgPerSlot = emptyTotal > 0 ? (Math.round((rem / emptyTotal) * 10) / 10) : rem;
+      const isTight = emptyTotal > 0 && avgPerSlot < 4.5;
+      return { emptyStarters, emptyBench, emptyTotal, rem, avgPerSlot, isTight };
+    }
+
+    function renderRemainingBudgetHintText(lineup = appState.draftLineup) {
+      const g = getSquadRemainingBudgetGuide(lineup);
+      if (g.emptyTotal <= 0) return '';
+      const arSlotWord = g.emptyTotal === 1 ? 'خانة واحدة' : (g.emptyTotal === 2 ? 'خانتان' : `${g.emptyTotal} خانات`);
+      const enSlotWord = g.emptyTotal === 1 ? '1 slot left' : `${g.emptyTotal} slots left`;
+      return t(
+        `متبقي ${arSlotWord} • متوسط $${g.avgPerSlot.toFixed(1)}M لكل لاعب`,
+        `${enSlotWord} • avg $${g.avgPerSlot.toFixed(1)}M/slot`
+      );
+    }
+
+    function getAutoFillRemainingLabel(lineup = appState.draftLineup) {
+      const g = getSquadRemainingBudgetGuide(lineup);
+      if (g.emptyStarters === 0 && g.emptyBench > 0) {
+        return t('تعبئة الدكة تلقائياً', 'Auto-Fill Bench');
+      }
+      return t('تعبئة تلقائية للخانات الفارغة', 'Auto-Fill Empty Slots');
+    }
+
+    const MARKET_SORT_OPTIONS = [
+      { key: 'pts',       ar: 'نقاط الفانتازي', en: 'Fantasy PTS' },
+      { key: 'price',     ar: 'السعر',          en: 'Price' },
+      { key: 'ppg',       ar: 'PPG',            en: 'PPG' },
+      { key: 'apg',       ar: 'الأسيست (AST)',  en: 'AST' },
+      { key: 'rpg',       ar: 'الريباوند (REB)', en: 'REB' },
+      { key: 'mpg',       ar: 'الدقائق (MIN)',  en: 'MIN' },
+      { key: 'ownership', ar: 'الملكية',        en: 'Ownership' }
+    ];
+
+    function getMarketSortMetric(p, sortKey, ownershipMap) {
+      if (!p) return 0;
+      if (sortKey === 'price') return Number(p.price || 0);
+      if (sortKey === 'ppg') return Number(p.ppg || 0);
+      if (sortKey === 'apg') return Number(p.apg || 0);
+      if (sortKey === 'rpg') return Number(p.rpg || 0);
+      if (sortKey === 'mpg') return Number(p.mpg || 0);
+      if (sortKey === 'ownership') return Number(ownershipMap?.pctByPlayer?.[p.id] || 0);
+      return Number(p.pts || 0) > 0 ? Number(p.pts) : Number(p.latestFpts || 0);
+    }
+
     window.setTransfersSearch = function(val) {
       appState.transfersSearch = String(val || '');
       appState.transfersLimit = 40;
@@ -8522,6 +8869,17 @@
       if (listEl) listEl.innerHTML = renderTransfersMarketListHTML();
     };
     window.setTransfersPosFilter = function(pos) {
+      const ts = appState.transfersTargetSlot;
+      if (ts && ts.slotType === 'starter') {
+        const reqPos = POSITIONS[ts.slotIndex];
+        if (pos !== reqPos) {
+          showToast(t(
+            `الخانة المحددة مخصصة لمركز ${reqPos} فقط — اختر خانة دكة لاختيار أي مركز.`,
+            `Selected starter slot is locked to ${reqPos} only — select a Bench slot to pick any position.`
+          ), 'info');
+          return;
+        }
+      }
       appState.transfersPosFilter = pos;
       appState.transfersLimit = 40;
       renderAll();
@@ -8538,6 +8896,16 @@
     };
     window.setTransfersSortKey = function(k) {
       appState.transfersSortKey = k;
+      appState.transfersLimit = 40;
+      renderAll();
+    };
+    window.toggleTransfersSortDir = function() {
+      appState.transfersSortDir = appState.transfersSortDir === 'asc' ? 'desc' : 'asc';
+      appState.transfersLimit = 40;
+      renderAll();
+    };
+    window.toggleTransfersAffordableOnly = function() {
+      appState.transfersAffordableOnly = !appState.transfersAffordableOnly;
       appState.transfersLimit = 40;
       renderAll();
     };
@@ -8570,6 +8938,7 @@
       appState.transfersTargetSlot = { slotType, slotIndex };
       if (slotType === 'starter') appState.transfersPosFilter = POSITIONS[slotIndex];
       else appState.transfersPosFilter = 'ALL';
+      appState.transfersAffordableOnly = slotType !== 'rookie';
       appState.hasUnsavedChanges = true;
       renderAll();
 
@@ -8590,7 +8959,11 @@
       if (!same) {
         if (slotType === 'starter') appState.transfersPosFilter = POSITIONS[slotIndex];
         else appState.transfersPosFilter = 'ALL';
-        // على الجوال: إذا كان المستخدم يعرض التشكيلة فقط، افتح له قائمة السوق أو الكل بسلاسة ليرى البدلاء فوراً
+        // تفعيل فلتر «ضمن ميزانيتي فقط» تلقائياً عند الضغط على أي خانة فارغة (خصوصاً الدكة)
+        if (!pid && slotType !== 'rookie') {
+          appState.transfersAffordableOnly = true;
+        }
+        // على الجوال: إظهار قائمة السوق بسلاسة فور تحديد الخانة
         if (window.innerWidth < 1280 && appState.transfersMobileView === 'squad') {
           appState.transfersMobileView = 'both';
         }
@@ -8875,38 +9248,64 @@
       const posF = appState.transfersPosFilter || 'ALL';
       const teamF = appState.transfersTeamFilter || 'ALL';
       const sortK = appState.transfersSortKey || 'pts';
+      const sortDir = appState.transfersSortDir === 'asc' ? 'asc' : 'desc';
+      const affordableOnly = Boolean(appState.transfersAffordableOnly);
       const locked = isCurrentRoundLocked();
       const badgeScope = locked ? 'next' : 'current';
       const targetSlot = appState.transfersTargetSlot;
       const activeSwapInfo = targetSlot ? getSwapBudgetInfo(l, targetSlot.slotType, targetSlot.slotIndex) : null;
+      const remBank = Math.max(0, Math.round((BUDGET_LIMIT - getBudgetUsed(l)) * 10) / 10);
+      const maxAffordableBudget = activeSwapInfo ? activeSwapInfo.availableBudgetForSwap : remBank;
 
       let list = NBA_PLAYERS.filter(p => {
         if (targetSlot?.slotType === 'rookie' && !p.isRookie2026) return false;
         const pPosNorm = String(p.pos || '').trim().toUpperCase();
         if (posF !== 'ALL' && pPosNorm !== posF) return false;
         if (teamF !== 'ALL' && String(p.team || '').toUpperCase() !== teamF) return false;
+        if (affordableOnly && targetSlot?.slotType !== 'rookie' && !ownedSet.has(p.id) && p.price > maxAffordableBudget + 0.001) return false;
         if (q && !`${p.name} ${p.team} ${TEAM_AR[p.team] || ''} ${TEAM_EN[p.team] || ''} ${p.pos} ${p.number}`.toLowerCase().includes(q)) return false;
         return true;
       });
 
       list.sort((a, b) => {
-        if (sortK === 'price') return (b.price - a.price) || (b.pts - a.pts);
-        if (sortK === 'form') return (computePlayerFormScore(b) - computePlayerFormScore(a)) || (b.pts - a.pts);
-        if (sortK === 'ownership') return ((ownershipMap.pctByPlayer[b.id] || 0) - (ownershipMap.pctByPlayer[a.id] || 0)) || (b.pts - a.pts) || (b.price - a.price);
-        if (sortK === 'ownership_asc') return ((ownershipMap.pctByPlayer[a.id] || 0) - (ownershipMap.pctByPlayer[b.id] || 0)) || (b.pts - a.pts) || (b.price - a.price);
-        if (sortK === 'ppg') return (b.ppg - a.ppg) || (b.pts - a.pts);
-        if (sortK === 'mpg') return (b.mpg - a.mpg) || (b.pts - a.pts);
-        return (Number(b.pts || 0) - Number(a.pts || 0)) || (Number(b.latestFpts || 0) - Number(a.latestFpts || 0)) || (b.price - a.price);
+        const va = getMarketSortMetric(a, sortK, ownershipMap);
+        const vb = getMarketSortMetric(b, sortK, ownershipMap);
+        const primary = sortDir === 'asc' ? (va - vb) : (vb - va);
+        if (primary !== 0) return primary;
+        const fa = getMarketSortMetric(a, 'pts', ownershipMap);
+        const fb = getMarketSortMetric(b, 'pts', ownershipMap);
+        if (fb !== fa) return fb - fa;
+        return b.price - a.price;
       });
 
       if (!list.length) {
-        return `<div class="nba-surface rounded-2xl p-8 text-center text-xs sm:text-sm text-sec">${t('لا يوجد لاعبون يطابقون معايير البحث الحالية.', 'No players match your current filters.')}</div>`;
+        return `
+          <div class="nba-surface rounded-2xl p-6 text-center space-y-3">
+            <div class="text-xs sm:text-sm font-bold text-main">
+              ${affordableOnly
+                ? t(`لا يوجد لاعبون متاحون ضمن ميزانية $${maxAffordableBudget.toFixed(1)}M بهذه الفلاتر.`, `No players available within $${maxAffordableBudget.toFixed(1)}M for these filters.`)
+                : t('لا يوجد لاعبون يطابقون معايير البحث الحالية.', 'No players match your current filters.')}
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              ${affordableOnly ? `
+                <button type="button" onclick="toggleTransfersAffordableOnly()" class="touch-pill px-4 py-2 rounded-xl btn-ghost text-xs font-bold">
+                  ${t('عرض جميع اللاعبين', 'Show All Players')}
+                </button>
+              ` : ''}
+              ${getSquadRemainingBudgetGuide(l).emptyTotal > 0 ? `
+                <button type="button" onclick="autoFillRemainingSlots()" class="touch-pill px-4 py-2 rounded-xl btn-primary text-xs font-bold inline-flex items-center gap-1.5">
+                  ${svgIcon('bolt', 'w-3.5 h-3.5')}<span>${getAutoFillRemainingLabel(l)}</span>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
       }
 
       const shown = list.slice(0, appState.transfersLimit || 40);
       return `
         <div class="space-y-2.5">
-          <div class="flex items-center justify-between text-[11px] text-sec px-1 tabular">
+          <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] text-sec px-1 tabular">
             <span>${t(`النتائج: ${list.length} لاعب NBA`, `Showing ${list.length} NBA players`)}</span>
             ${activeSwapInfo ? `<span class="font-extrabold text-pos">${t(`المتاح للتبديل: $${activeSwapInfo.availableBudgetForSwap.toFixed(1)}M`, `Swap Budget: $${activeSwapInfo.availableBudgetForSwap.toFixed(1)}M`)}</span>` : ''}
           </div>
@@ -8939,63 +9338,63 @@
                    ondragstart="onMarketPlayerDragStart(event, '${p.id}')"
                    ondragend="onMarketPlayerDragEnd(event)"
                    onclick="openPlayerDetailModal('${p.id}', { mode: 'view', slotType: 'starter', slotIndex: 0 })"
-                   class="market-drag-card nba-surface nba-card-interactive rounded-2xl p-3 flex items-center justify-between gap-2 cursor-grab select-none transition ${overBudgetForTarget ? 'opacity-65' : ''}">
-                <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+                   class="market-drag-card nba-surface nba-card-interactive rounded-2xl p-2.5 sm:p-3 flex items-center justify-between gap-2 cursor-grab select-none transition ${overBudgetForTarget ? 'opacity-65' : ''}">
+                <div class="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
                   <!-- أيقونة السحب (⋮⋮) -->
                   <span title="${t('اسحب اللاعب وأفلته فوق تشكيلتك', 'Drag & drop onto your squad')}"
                         class="text-muted/70 hover:text-accent text-sm leading-none shrink-0 font-extrabold tracking-tighter px-0.5 hidden sm:inline-block select-none">⋮⋮</span>
 
-                  <!-- صورة اللاعب بخلفية ملونة بلون ناديه + شعار النادي الشفاف بدون دائرة بيضاء -->
-                  <div class="relative shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-2xl p-0.5 flex items-center justify-center shadow-md"
+                  <!-- صورة اللاعب بخلفية ملونة بلون ناديه + شعار النادي -->
+                  <div class="relative shrink-0 w-11 h-11 sm:w-13 sm:h-13 rounded-2xl p-0.5 flex items-center justify-center shadow-md"
                        style="background: linear-gradient(135deg, ${c1} 0%, ${c2} 100%);">
-                    ${renderPlayerPhotoHTML(p, 'w-full h-full rounded-[14px] pointer-events-none', 'border-transparent')}
+                    ${renderPlayerPhotoHTML(p, 'w-full h-full rounded-[13px] pointer-events-none', 'border-transparent')}
                     <span class="absolute -bottom-1 -right-1 inline-flex items-center justify-center pointer-events-none">
-                      ${renderTeamLogoHTML(p.team, 'w-5 h-5')}
+                      ${renderTeamLogoHTML(p.team, 'w-4 h-4 sm:w-5 sm:h-5')}
                     </span>
                   </div>
 
                   <div class="min-w-0 flex-1 space-y-1">
                     <div class="flex items-center gap-1.5 flex-wrap">
                       <span class="bidi-ltr-name text-xs sm:text-sm font-extrabold text-main hover:text-accent transition truncate max-w-full">${escapeHtml(p.name)}</span>
-                      <span class="text-[10px] sm:text-[11px] font-bold text-sec tabular">${p.team} • ${p.pos}</span>
-                      <span class="text-xs sm:text-sm font-extrabold text-pos tabular" dir="ltr">$${p.price.toFixed(1)}M</span>
+                      <span class="text-[10px] sm:text-[11px] font-bold text-sec tabular shrink-0">${p.team} • ${p.pos}</span>
+                      <span class="text-xs sm:text-sm font-extrabold text-pos tabular shrink-0" dir="ltr">$${p.price.toFixed(1)}M</span>
                       ${b2bTag}${injTag}
                     </div>
-                    <!-- سطر الإحصائيات المختصرة الواضحة تحت اسم اللاعب مباشرة -->
-                    <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[10px] sm:text-[11px] text-sec tabular">
-                      <span><strong class="text-main">${p.ppg}</strong> ${t('نقطة', 'PTS')}</span>
-                      <span><strong class="text-main">${p.mpg}</strong> ${t('دقيقة', 'MIN')}</span>
-                      <span><strong class="text-main">${p.apg}</strong> ${t('تمريرة', 'AST')}</span>
-                      <span><strong class="text-main">${p.rpg}</strong> ${t('متابعة', 'REB')}</span>
-                      <span title="${t(`مملوك من ${ownershipMap.countByPlayer[p.id] || 0} من أصل ${ownershipMap.totalManagers} مدرب`, `Owned by ${ownershipMap.countByPlayer[p.id] || 0} of ${ownershipMap.totalManagers} managers`)}">${t('ملكية:', 'Own:')} <strong class="text-sky-400 font-num">${ownershipMap.pctByPlayer[p.id] ?? 0}%</strong></span>
+                    <!-- سطر الإحصائيات المختصرة الواضحة بدون تكدس على الشاشات الضيقة -->
+                    <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] sm:text-[11px] text-sec tabular">
                       <span class="font-bold text-accent inline-flex items-center gap-0.5">${svgIcon('bolt', 'w-3 h-3')}<span class="font-num text-xs">${fptsShown}</span> ${t('فانتازي', 'FPTS')}</span>
+                      <span><strong class="text-main">${p.ppg}</strong> PPG</span>
+                      <span><strong class="text-main">${p.apg}</strong> AST</span>
+                      <span><strong class="text-main">${p.rpg}</strong> REB</span>
+                      <span><strong class="text-main">${p.mpg}</strong> MIN</span>
+                      <span title="${t(`مملوك من ${ownershipMap.countByPlayer[p.id] || 0} من أصل ${ownershipMap.totalManagers} مدرب`, `Owned by ${ownershipMap.countByPlayer[p.id] || 0} of ${ownershipMap.totalManagers} managers`)}">${t('ملكية:', 'Own:')} <strong class="text-sky-400 font-num">${ownershipMap.pctByPlayer[p.id] ?? 0}%</strong></span>
                     </div>
                   </div>
                 </div>
 
-                <div class="shrink-0 flex items-center gap-1.5">
+                <div class="shrink-0 flex items-center gap-1 sm:gap-1.5">
                   <button type="button"
                           title="${t('معاينة بطاقة وإحصائيات اللاعب', 'View Player Card & Stats')}"
                           aria-label="${t('معاينة بطاقة اللاعب', 'Player Info')}"
                           onclick="event.stopPropagation(); openPlayerDetailModal('${p.id}', { mode: 'view', slotType: 'starter', slotIndex: 0 })"
-                          class="w-8 h-8 rounded-xl btn-ghost hover:border-[var(--accent)] hover:text-accent inline-flex items-center justify-center text-sm font-extrabold shrink-0 transition">
-                    ⓘ
+                          class="w-8 h-8 rounded-xl btn-ghost hover:border-[var(--accent)] hover:text-accent inline-flex items-center justify-center shrink-0 transition">
+                    ${svgIcon('info', 'w-3.5 h-3.5')}
                   </button>
                   ${isOwned ? `
-                    <span class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-extrabold border whitespace-nowrap"
+                    <span class="touch-pill inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-extrabold border whitespace-nowrap"
                           style="background: var(--bg-input); border-color: rgba(34, 197, 94, 0.35); color: #4ADE80;">
-                      ✓ ${t('في تشكيلتك', 'In Squad')}
+                      ✓ ${t('في تشكيلتك', 'Owned')}
                     </span>
                   ` : overBudgetForTarget ? `
-                    <span class="inline-flex items-center px-2.5 py-1.5 rounded-xl text-[10px] font-bold whitespace-nowrap"
+                    <span class="touch-pill inline-flex items-center px-2 py-1.5 rounded-xl text-[10px] font-bold whitespace-nowrap"
                           style="background: var(--danger-soft); color: var(--danger);">
                       ${t('فوق الميزانية', 'Over Cap')}
                     </span>
                   ` : `
                     <button type="button" onclick="event.stopPropagation(); handleMarketBuyClick('${p.id}')"
-                            class="px-3 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold text-white whitespace-nowrap transition hover:brightness-110 active:scale-95"
+                            class="touch-pill px-2.5 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-white whitespace-nowrap transition hover:brightness-110 active:scale-95"
                             style="background: linear-gradient(135deg, #22C55E 0%, #16A34A 100%); box-shadow: 0 4px 14px rgba(34, 197, 94, 0.32);">
-                      ${t('+ شراء +', '+ Buy +')}
+                      ${t('+ شراء', '+ Buy')}
                     </button>
                   `}
                 </div>
@@ -9004,7 +9403,7 @@
           }).join('')}
 
           ${list.length > shown.length ? `
-            <button type="button" onclick="loadMoreTransfersMarket()" class="w-full py-3 rounded-2xl btn-ghost text-xs font-extrabold hover:border-[var(--accent-border)]">
+            <button type="button" onclick="loadMoreTransfersMarket()" class="touch-pill w-full py-3 rounded-2xl btn-ghost text-xs font-extrabold hover:border-[var(--accent-border)]">
               ${t(`عرض المزيد من اللاعبين (${list.length - shown.length} متبقي)`, `Load More Players (${list.length - shown.length} remaining)`)}
             </button>
           ` : ''}
@@ -9030,43 +9429,59 @@
       const posF = appState.transfersPosFilter || 'ALL';
       const teamF = appState.transfersTeamFilter || 'ALL';
       const sortK = appState.transfersSortKey || 'pts';
+      const sortDir = appState.transfersSortDir === 'asc' ? 'asc' : 'desc';
+      const affordableOnly = Boolean(appState.transfersAffordableOnly);
       const mobView = appState.transfersMobileView || 'both';
-      const emptyStartersCount = (lineup.starters || []).filter(id => !id).length;
-      const emptyBenchCount = (lineup.bench || []).filter(id => !id).length;
-      const totalEmptyMandatory = emptyStartersCount + emptyBenchCount;
+      const guide = getSquadRemainingBudgetGuide(lineup);
+      const totalEmptyMandatory = guide.emptyTotal;
+      const lockedPos = targetSlot?.slotType === 'starter' ? POSITIONS[targetSlot.slotIndex] : null;
+      const isBenchTarget = targetSlot?.slotType === 'bench';
+      const isRookieTarget = targetSlot?.slotType === 'rookie';
+      const activeBudgetCap = swapInfo ? swapInfo.availableBudgetForSwap : Math.max(0, rem);
 
       return `
         <div class="space-y-3.5">
-          <!-- بطاقة علوية بإطار برتقالي تجمع الميزانية المتبقية + التبديلات المجانية المتبقية + عداد الديدلاين الذكي -->
+          <!-- بطاقة علوية بإطار برتقالي تجمع الميزانية المتبقية + مؤشر متوسط الميزانية للخانات المتبقية + التبديلات المجانية -->
           <section class="neon-hero-card rounded-3xl p-4 sm:p-5 space-y-3.5">
             <div class="relative z-10 flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-start gap-2.5">
+              <div class="flex items-start gap-2.5 min-w-0">
                 <span class="w-8 h-8 rounded-xl inline-flex items-center justify-center text-accent shrink-0 mt-0.5" style="background: var(--accent-soft); border: 1px solid var(--accent-border);">
                   ${svgIcon('transfers', 'w-4 h-4')}
                 </span>
-                <div>
+                <div class="min-w-0">
                   <h1 class="editorial-heading text-main">${t(`سوق الانتقالات • الجولة ${targetRound}`, `Transfer Market • Round ${targetRound}`)}</h1>
-                  <p class="editorial-sub mt-0.5">${t(`اضغط أو احذف لاعباً لتجميع ميزانيتك، أو اسحب وأفلت مباشرة من ${NBA_PLAYERS.length} لاعب NBA`, `Tap or remove any player to pool budget, or drag & drop from ${NBA_PLAYERS.length} NBA players`)}</p>
+                  <p class="editorial-sub mt-0.5">${t(`اضغط على أي خانة لتعبئتها أو استبدالها، أو اختر من ${NBA_PLAYERS.length} لاعب NBA`, `Tap any slot to fill or swap, or pick from ${NBA_PLAYERS.length} NBA players`)}</p>
                 </div>
               </div>
-              <div class="flex items-center gap-2 shrink-0">
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
                 ${appState.hasUnsavedChanges ? `
-                  <button type="button" onclick="discardDraftChanges()" class="px-3 py-2 rounded-xl btn-ghost text-xs font-bold inline-flex items-center gap-1.5">
+                  <button type="button" onclick="discardDraftChanges()" class="touch-pill px-3 py-2 rounded-xl btn-ghost text-xs font-bold inline-flex items-center gap-1.5">
                     ${svgIcon('undo', 'w-3.5 h-3.5')}<span>${t('استعادة التشكيلة', 'Restore Squad')}</span>
                   </button>
                 ` : ''}
-                <button type="button" onclick="aiSmartAutoFillSquad()" class="px-3.5 py-2 rounded-xl btn-primary text-xs font-bold inline-flex items-center gap-1.5">
-                  ${svgIcon('bolt', 'w-3.5 h-3.5')}<span>${t('تعبئة تلقائية', 'Auto-Fill')}</span>
-                </button>
+                ${totalEmptyMandatory > 0 ? `
+                  <button type="button" onclick="autoFillRemainingSlots()" class="touch-pill px-3.5 py-2 rounded-xl btn-primary text-xs font-bold inline-flex items-center gap-1.5">
+                    ${svgIcon('bolt', 'w-3.5 h-3.5')}<span>${getAutoFillRemainingLabel(lineup)}</span>
+                  </button>
+                ` : `
+                  <button type="button" onclick="aiSmartAutoFillSquad()" class="touch-pill px-3.5 py-2 rounded-xl btn-ghost text-xs font-bold inline-flex items-center gap-1.5 hover:border-[var(--accent-border)]">
+                    ${svgIcon('bolt', 'w-3.5 h-3.5 text-accent')}<span>${t('إعادة بناء تلقائية', 'Rebuild Auto-Fill')}</span>
+                  </button>
+                `}
               </div>
             </div>
 
             <div class="relative z-10 grid grid-cols-2 sm:grid-cols-3 gap-2.5 tabular">
-              <div class="nba-soft-panel rounded-2xl p-3 text-center">
+              <div class="nba-soft-panel rounded-2xl p-3 text-center flex flex-col justify-center">
                 <div class="text-[11px] text-sec font-semibold">${t('الميزانية المتبقية', 'Remaining Budget')}</div>
                 <div class="font-num text-3xl sm:text-4xl font-extrabold ${rem < 0 ? 'text-err' : 'text-pos'} mt-0.5 leading-none" dir="ltr">$${rem.toFixed(1)}M</div>
+                ${totalEmptyMandatory > 0 ? `
+                  <div class="text-[10.5px] font-bold mt-1 leading-snug ${guide.isTight ? 'text-warn' : 'text-sec'}">
+                    ${renderRemainingBudgetHintText(lineup)}
+                  </div>
+                ` : ''}
               </div>
-              <div class="nba-soft-panel rounded-2xl p-3 text-center">
+              <div class="nba-soft-panel rounded-2xl p-3 text-center flex flex-col justify-center">
                 <div class="text-[11px] text-sec font-semibold">${t('التبديلات المجانية المتبقية', 'Free Transfers Left')}</div>
                 <div class="font-num text-3xl sm:text-4xl font-extrabold text-accent mt-0.5 leading-none">${ftMainLabel}</div>
               </div>
@@ -9081,39 +9496,55 @@
             </div>
           </section>
 
+          ${totalEmptyMandatory > 0 ? `
+            <div class="nba-surface rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2.5 border" style="border-color: var(--accent-border);">
+              <div class="space-y-0.5 min-w-0">
+                <div class="text-xs sm:text-sm font-extrabold text-main flex items-center gap-1.5">
+                  ${svgIcon('bolt', 'w-4 h-4 text-accent')}
+                  <span>${guide.emptyStarters === 0
+                    ? t(`تشكيلتك الأساسية مكتملة! متبقي ${guide.emptyBench} في الدكة`, `Starters complete! ${guide.emptyBench} bench slot(s) left`)
+                    : t(`متبقي ${totalEmptyMandatory} خانات فارغة لإكمال تشكيلتك`, `${totalEmptyMandatory} empty slot(s) remaining to complete your squad`)}</span>
+                </div>
+                <div class="text-[11px] font-semibold ${guide.isTight ? 'text-warn' : 'text-sec'}">${renderRemainingBudgetHintText(lineup)}</div>
+              </div>
+              <button type="button" onclick="autoFillRemainingSlots()" class="touch-pill px-4 py-2 rounded-xl btn-primary text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0">
+                ${svgIcon('bolt', 'w-3.5 h-3.5')}<span>${getAutoFillRemainingLabel(lineup)}</span>
+              </button>
+            </div>
+          ` : ''}
+
           ${appState.hasUnsavedChanges ? `
             <div class="nba-surface rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2.5"
                  style="border-color: ${totalEmptyMandatory > 0 ? 'var(--warning)' : 'var(--positive)'}; background: ${totalEmptyMandatory > 0 ? 'var(--warning-soft)' : 'var(--positive-soft)'};">
               <div class="flex items-center gap-2 text-xs sm:text-sm font-bold ${totalEmptyMandatory > 0 ? 'text-warn' : 'text-pos'}">
-                ${svgIcon(totalEmptyMandatory > 0 ? 'alert' : 'check', 'w-4 h-4')}
+                ${svgIcon(totalEmptyMandatory > 0 ? 'alert' : 'check', 'w-4 h-4 shrink-0')}
                 <span>${totalEmptyMandatory > 0
-                  ? t(`لديك ${totalEmptyMandatory} خانة فارغة بعد الحذف — أكمل تعبئتها قبل الحفظ أو اضغط استعادة التشكيلة.`, `${totalEmptyMandatory} empty slot(s) remaining — fill them before saving or restore squad.`)
+                  ? t(`لديك ${totalEmptyMandatory} خانة فارغة — أكمل تعبئتها قبل الحفظ أو استخدم التعبئة التلقائية.`, `${totalEmptyMandatory} empty slot(s) remaining — fill them before saving or use Auto-Fill.`)
                   : t(`لديك تعديلات انتقالات (${ti.changes > 0 ? `${ti.changes} انتقال` : 'تشكيلة محدثة'}) — احفظها الآن.`, `Pending transfer edits (${ti.changes > 0 ? `${ti.changes} transfer(s)` : 'Updated Squad'}) — save now.`)}</span>
               </div>
-              <div class="flex gap-2">
-                <button type="button" onclick="discardDraftChanges()" class="px-3.5 py-2 rounded-xl btn-ghost text-xs font-bold inline-flex items-center gap-1.5">
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="discardDraftChanges()" class="touch-pill px-3.5 py-2 rounded-xl btn-ghost text-xs font-bold inline-flex items-center gap-1.5">
                   ${svgIcon('undo', 'w-3.5 h-3.5')}<span>${t('تراجع / استعادة التشكيلة', 'Undo / Restore')}</span>
                 </button>
-                <button type="button" onclick="confirmDraftSquad()" class="px-5 py-2 rounded-xl btn-primary text-xs sm:text-sm font-bold">${t('تأكيد الانتقالات وحفظ', 'Confirm & Save')}</button>
+                <button type="button" onclick="confirmDraftSquad()" class="touch-pill px-5 py-2 rounded-xl btn-primary text-xs sm:text-sm font-bold">${t('تأكيد الانتقالات وحفظ', 'Confirm & Save')}</button>
               </div>
             </div>
           ` : ''}
 
-          <!-- زر تبديل سريع على الجوال والتابلت بين الكل / تشكيلتي للاستبدال / قائمة السوق -->
+          <!-- زر تبديل سريع على الجوال والتابلت بين الكل / تشكيلتي / قائمة السوق -->
           <div class="xl:hidden seg-wrap w-full grid grid-cols-3">
             <button type="button" onclick="setTransfersMobileView('both')" class="seg-btn ${mobView === 'both' ? 'active' : ''}">${t('الكل', 'Both')}</button>
             <button type="button" onclick="setTransfersMobileView('squad')" class="seg-btn ${mobView === 'squad' ? 'active' : ''} inline-flex items-center justify-center gap-1">${svgIcon('court', 'w-3.5 h-3.5')}<span>${t('تشكيلتي', 'My Squad')}</span></button>
             <button type="button" onclick="setTransfersMobileView('market')" class="seg-btn ${mobView === 'market' ? 'active' : ''} inline-flex items-center justify-center gap-1">${svgIcon('shop', 'w-3.5 h-3.5')}<span>${t('قائمة السوق', 'Market')}</span></button>
           </div>
 
-          <!-- التخطيط الموسّع المريح: على الكمبيوتر الواسع (xl+) 58% للملعب النيون الكبير وتشكيلتك + 42% لقائمة السوق مع دعم السحب والإفلات وحذف اللاعبين -->
+          <!-- التخطيط الموسّع المريح: الملعب + سوق الانتقالات -->
           <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start select-none">
-            <!-- عمود الملعب النيون الكبير والتشكيلة المرئية الكاملة (بنفس فخامة ووضوح تبويب تشكيلتي!) -->
             <div id="transfers-visual-squad-wrap" class="xl:col-span-7 space-y-3 select-none ${mobView === 'market' ? 'hidden xl:block' : ''}">
               <div class="flex flex-wrap items-center justify-between gap-2 px-1">
                 <div class="flex items-center gap-2">
                   <span class="text-accent inline-flex">${svgIcon('court', 'w-4 h-4')}</span>
-                  <h2 class="text-xs sm:text-sm font-bold text-main">${t('تشكيلتك المرئية — اضغط للاستبدال أو احذف لاعباً (×) أو اسحب وأفلت', 'Your Squad — Tap to Replace, Remove (×), or Drag & Drop')}</h2>
+                  <h2 class="text-xs sm:text-sm font-bold text-main">${t('تشكيلتك المرئية — اضغط على أي خانة للتعبئة أو الاستبدال', 'Your Squad — Tap any slot to fill or replace')}</h2>
                 </div>
                 ${targetSlot ? `
                   <button type="button" onclick="selectTransferTargetSlot('${targetSlot.slotType}', ${targetSlot.slotIndex})"
@@ -9125,7 +9556,7 @@
               ${render3DCourtBlock(lineup, 'transfers', locked ? 'next' : 'current')}
             </div>
 
-            <!-- عمود سوق الانتقالات والبحث والفلترة وقائمة اللاعبين -->
+            <!-- عمود سوق الانتقالات والبحث وأزرار الترتيب والفلاتر المكشوفة -->
             <div id="transfers-market-section" class="xl:col-span-5 xl:sticky xl:top-24 space-y-3 ${mobView === 'squad' ? 'hidden xl:block' : ''}">
               ${swapInfo ? `
                 <div class="px-3.5 py-3 rounded-2xl text-xs font-bold space-y-2 border shadow-md"
@@ -9133,10 +9564,14 @@
                   <div class="flex items-center justify-between gap-2">
                     <span class="truncate inline-flex items-center gap-1.5">${svgIcon('transfers', 'w-3.5 h-3.5 shrink-0')}<span class="truncate">${swapInfo.outgoingPlayer
                       ? `${t('جاري استبدال:', 'Replacing:')} ${bidiNameHTML(swapInfo.outgoingPlayer.name)}`
-                      : t(`تعبئة خانة فارغة (${targetSlot?.slotType === 'starter' ? POSITIONS[targetSlot.slotIndex] : (targetSlot?.slotType === 'rookie' ? 'روكي' : 'دكة')})`, `Filling Empty Slot`)}</span></span>
-                    <span class="font-num px-2.5 py-0.5 rounded-lg text-base font-extrabold shrink-0" style="background: rgba(34,197,94,0.24);" dir="ltr">$${swapInfo.availableBudgetForSwap.toFixed(1)}M</span>
+                      : isBenchTarget
+                      ? t(`اختيار لاعب للدكة (BN${targetSlot.slotIndex + 1}) • جميع المراكز متاحة`, `Selecting Bench (BN${targetSlot.slotIndex + 1}) • All Positions Open`)
+                      : isRookieTarget
+                      ? t('اختيار روكي مجاني ($0.0M) • جميع مراكز الروكيز متاحة', 'Free Rookie ($0.0M) • All Rookie Positions Open')
+                      : t(`تعبئة خانة أساسية (${lockedPos}) • مقفلة على ${lockedPos}`, `Filling Starter (${lockedPos}) • Locked to ${lockedPos}`)}</span></span>
+                    <span class="font-num px-2.5 py-0.5 rounded-lg text-base font-extrabold shrink-0" style="background: rgba(34,197,94,0.24);" dir="ltr">${isRookieTarget ? '$0.0M' : `$${swapInfo.availableBudgetForSwap.toFixed(1)}M`}</span>
                   </div>
-                  ${swapInfo.outgoingPlayer && targetSlot?.slotType !== 'rookie' ? `
+                  ${swapInfo.outgoingPlayer && !isRookieTarget ? `
                     <div class="text-[11px] font-semibold text-emerald-200/90 tabular">
                       ${t(`المتاح للتبديل = $${swapInfo.remainingBank.toFixed(1)}M (البنك) + $${swapInfo.outgoingPlayerSellPrice.toFixed(1)}M (سعر اللاعب)`,
                           `Available = $${swapInfo.remainingBank.toFixed(1)}M (bank) + $${swapInfo.outgoingPlayerSellPrice.toFixed(1)}M (sell)`)}
@@ -9145,7 +9580,7 @@
                   ${swapInfo.outgoingPlayer ? `
                     <div class="pt-1 flex items-center justify-end">
                       <button type="button" onclick="removeTransferPlayerSlot('${targetSlot.slotType}', ${targetSlot.slotIndex})"
-                              class="px-3 py-1.5 rounded-xl text-[11px] font-bold inline-flex items-center gap-1.5 transition hover:brightness-110"
+                              class="touch-pill px-3 py-1.5 rounded-xl text-[11px] font-bold inline-flex items-center gap-1.5 transition hover:brightness-110"
                               style="background: rgba(239, 68, 68, 0.18); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.45);">
                         ${svgIcon('trash', 'w-3.5 h-3.5')}
                         <span>${t('إزالة اللاعب من التشكيلة واسترجاع سعره', 'Remove Player & Refund Price')}</span>
@@ -9155,53 +9590,94 @@
                 </div>
               ` : ''}
 
-              <!-- شريط البحث + أزرار الفلترة الدائرية + قائمة الترتيب (ثابت وواضح) -->
+              <!-- شريط البحث + فلاتر المراكز الواضحة (مفتوحة للدكة / مقفلة للأساسي) + أزرار الترتيب المكشوفة + زر الأعلى/الأقل + ضمن ميزانيتي -->
               <div class="nba-surface rounded-3xl p-3.5 space-y-3">
-                <div class="flex flex-wrap items-center gap-2">
-                  <div class="relative flex-1 min-w-[160px]">
-                    <input id="transfers-search-input" value="${escapeHtml(appState.transfersSearch || '')}"
-                           oninput="setTransfersSearch(this.value)"
-                           placeholder="${t('ابحث بالاسم أو النادي (Luka, Jokic, LAL)...', 'Search player or team (Luka, Jokic, LAL)...')}"
-                           class="w-full px-3.5 py-2.5 rounded-2xl nba-input text-xs sm:text-sm" />
-                  </div>
-                  <select onchange="setTransfersSortKey(this.value)" class="px-3 py-2.5 rounded-2xl nba-input text-xs font-bold">
-                    <option value="pts" ${sortK === 'pts' ? 'selected' : ''}>${t('أعلى النقاط', 'Highest Pts')}</option>
-                    <option value="price" ${sortK === 'price' ? 'selected' : ''}>${t('السعر', 'Price')}</option>
-                    <option value="ownership" ${sortK === 'ownership' ? 'selected' : ''}>${t('الأعلى ملكية %', 'Most Owned %')}</option>
-                    <option value="ownership_asc" ${sortK === 'ownership_asc' ? 'selected' : ''}>${t('الأقل ملكية %', 'Differentials %')}</option>
-                    <option value="form" ${sortK === 'form' ? 'selected' : ''}>${t('الفورمة', 'Form')}</option>
-                    <option value="ppg" ${sortK === 'ppg' ? 'selected' : ''}>${t('معدل النقاط', 'PPG')}</option>
-                    <option value="mpg" ${sortK === 'mpg' ? 'selected' : ''}>${t('الدقائق', 'MIN')}</option>
-                  </select>
+                <div class="relative">
+                  <input id="transfers-search-input" value="${escapeHtml(appState.transfersSearch || '')}"
+                         oninput="setTransfersSearch(this.value)"
+                         placeholder="${t('ابحث بالاسم أو النادي (Luka, Jokic, LAL)...', 'Search player or team (Luka, Jokic, LAL)...')}"
+                         class="w-full px-3.5 py-2.5 rounded-2xl nba-input text-xs sm:text-sm" />
                 </div>
 
-                <!-- أزرار فلترة دائرية مرتبة بـ flex-wrap حتى لا يُقصّ زر الفرق على الجوال أبداً -->
+                <!-- توضيح حالة الخانة النشطة (الدكة مفتوحة بالكامل vs الأساسي محدد بمركز) -->
+                ${isBenchTarget ? `
+                  <div class="px-3 py-2 rounded-xl text-[11px] font-bold flex items-center gap-1.5 border"
+                       style="background: rgba(34, 197, 94, 0.10); border-color: rgba(34, 197, 94, 0.35); color: #4ADE80;">
+                    ${svgIcon('check', 'w-3.5 h-3.5 shrink-0')}
+                    <span>${t('اختيار لاعب للدكة • جميع المراكز متاحة', 'Selecting for Bench • All Positions Available')}</span>
+                  </div>
+                ` : lockedPos ? `
+                  <div class="px-3 py-2 rounded-xl text-[11px] font-bold flex items-center gap-1.5 border"
+                       style="background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent);">
+                    ${svgIcon('lock', 'w-3.5 h-3.5 shrink-0')}
+                    <span>${t(`خانة أساسية (${lockedPos}) • مقفلة على هذا المركز فقط`, `Starter Slot (${lockedPos}) • Locked to ${lockedPos} Only`)}</span>
+                  </div>
+                ` : ''}
+
+                <!-- شريط فلاتر المراكز المكشوف دائماً (الكل | PG | SG | SF | PF | C | الفرق) + زر ضمن ميزانيتي فقط -->
                 <div class="flex flex-wrap items-center gap-1.5">
-                  ${['ALL', 'PG', 'SG', 'SF', 'PF', 'C'].map(pos => `
-                    <button type="button" onclick="setTransfersPosFilter('${pos}')"
-                            class="shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold transition ${posF === pos ? 'btn-primary' : 'btn-ghost'}">
-                      ${pos === 'ALL' ? t('الكل', 'All') : pos}
-                    </button>
-                  `).join('')}
+                  ${['ALL', 'PG', 'SG', 'SF', 'PF', 'C'].map(pos => {
+                    const isLockedOut = Boolean(lockedPos && pos !== lockedPos);
+                    const isActivePos = lockedPos ? (pos === lockedPos) : (posF === pos);
+                    return `
+                      <button type="button" onclick="setTransfersPosFilter('${pos}')"
+                              title="${isLockedOut ? t(`مقفل: الخانة مخصصة لمركز ${lockedPos} فقط`, `Locked: slot requires ${lockedPos} only`) : ''}"
+                              class="touch-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1 transition ${isActivePos ? 'btn-primary' : (isLockedOut ? 'btn-ghost opacity-45' : 'btn-ghost')}">
+                        ${isLockedOut ? svgIcon('lock', 'w-3 h-3 opacity-80') : ''}
+                        <span>${pos === 'ALL' ? t('الكل', 'All') : pos}</span>
+                      </button>
+                    `;
+                  }).join('')}
                   <button type="button" onclick="toggleTransfersTeamMenu()"
-                          class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold inline-flex items-center gap-1 transition ${teamF !== 'ALL' || appState.transfersShowTeamMenu ? 'btn-primary' : 'btn-ghost'}">
+                          class="touch-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold inline-flex items-center gap-1 transition ${teamF !== 'ALL' || appState.transfersShowTeamMenu ? 'btn-primary' : 'btn-ghost'}">
                     ${svgIcon('basketball', 'w-3.5 h-3.5')}<span>${teamF === 'ALL' ? t('الفرق', 'Teams') : teamF}</span>
                   </button>
+                  ${!isRookieTarget ? `
+                    <button type="button" onclick="toggleTransfersAffordableOnly()"
+                            class="touch-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 border transition"
+                            style="${affordableOnly
+                              ? 'background: rgba(34, 197, 94, 0.18); border-color: rgba(34, 197, 94, 0.60); color: #4ADE80;'
+                              : 'background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-sec);'}">
+                      ${svgIcon(affordableOnly ? 'check' : 'coin', 'w-3.5 h-3.5')}
+                      <span>${t(`ضمن ميزانيتي فقط`, `Within Budget`)} <span class="font-num" dir="ltr">($${activeBudgetCap.toFixed(1)}M)</span></span>
+                    </button>
+                  ` : ''}
                 </div>
 
                 ${appState.transfersShowTeamMenu ? `
                   <div class="pt-2 border-t border-[var(--border-subtle)] flex flex-wrap gap-1.5">
-                    <button type="button" onclick="setTransfersTeamFilter('ALL')" class="px-2.5 py-1 rounded-xl text-[11px] font-bold ${teamF === 'ALL' ? 'btn-primary' : 'btn-ghost'}">${t('كل الفرق (30)', 'All 30 Teams')}</button>
+                    <button type="button" onclick="setTransfersTeamFilter('ALL')" class="touch-pill px-2.5 py-1 rounded-xl text-[11px] font-bold ${teamF === 'ALL' ? 'btn-primary' : 'btn-ghost'}">${t('كل الفرق (30)', 'All 30 Teams')}</button>
                     ${Object.keys(TEAM_COLORS).sort().map(code => `
-                      <button type="button" onclick="setTransfersTeamFilter('${code}')" class="px-2 py-1 rounded-xl text-[11px] font-bold inline-flex items-center gap-1 ${teamF === code ? 'btn-primary' : 'btn-ghost'}">
+                      <button type="button" onclick="setTransfersTeamFilter('${code}')" class="touch-pill px-2 py-1 rounded-xl text-[11px] font-bold inline-flex items-center gap-1 ${teamF === code ? 'btn-primary' : 'btn-ghost'}">
                         ${renderTeamLogoHTML(code, 'w-4 h-4')}<span>${code}</span>
                       </button>
                     `).join('')}
                   </div>
                 ` : ''}
+
+                <!-- شريط أزرار الترتيب المكشوفة أمام المستخدم + زر التبديل السريع (الأعلى أولاً ⇄ الأقل أولاً) -->
+                <div class="pt-2.5 border-t border-[var(--border-subtle)] space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-[11px] font-bold text-muted">${t('الترتيب حسب:', 'Sort by:')}</span>
+                    <button type="button" onclick="toggleTransfersSortDir()"
+                            class="touch-pill px-3 py-1.5 rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5 border transition hover:brightness-110"
+                            style="background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent);">
+                      ${svgIcon(sortDir === 'desc' ? 'arrowDown' : 'arrowUp', 'w-3.5 h-3.5')}
+                      <span>${sortDir === 'desc' ? t('الأعلى أولاً', 'Highest First') : t('الأقل أولاً', 'Lowest First')}</span>
+                    </button>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    ${MARKET_SORT_OPTIONS.map(opt => `
+                      <button type="button" onclick="setTransfersSortKey('${opt.key}')"
+                              class="touch-pill shrink-0 px-2.5 sm:px-3 py-1.5 rounded-xl text-[11.5px] sm:text-xs font-bold transition ${sortK === opt.key ? 'btn-primary shadow-sm' : 'btn-ghost'}">
+                        ${isEn() ? opt.en : opt.ar}
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
               </div>
 
-              <!-- قائمة اللاعبين الغنية بالمعلومات (قابلة للسحب والإفلات + زر معاينة ⓘ) -->
+              <!-- قائمة اللاعبين الغنية بالمعلومات (قابلة للسحب والإفلات + زر معاينة) -->
               <div id="transfers-market-list-container" class="xl:max-h-[72vh] xl:overflow-y-auto custom-scroll xl:pe-1 select-none">
                 ${renderTransfersMarketListHTML()}
               </div>
@@ -9524,6 +10000,7 @@
       pickerState.slotIndex = slotIndex;
       pickerState.statusFilter = 'all';
       pickerState.posFilter = slotType === 'starter' ? POSITIONS[slotIndex] : 'ALL';
+      pickerState.affordableOnly = !existingPid && slotType !== 'rookie';
       pickerState.renderLimit = 60;
 
       const titleEl = document.getElementById('picker-title');
@@ -9536,9 +10013,9 @@
           ? t(`اختر لاعباً أساسياً — مركز ${POSITIONS[slotIndex]}`, `Select Starter — ${POSITIONS[slotIndex]}`)
           : slotType === 'rookie'
           ? t('اختر روكي مجاني ($0.0M) — بدون تكرار', 'Select Free Rookie ($0.0M) — No Repeats')
-          : t(`اختر لاعب دكة (BN${slotIndex + 1}) — كل المراكز`, `Select Bench Player (BN${slotIndex + 1}) — All Positions`);
+          : t(`اختر لاعب دكة (BN${slotIndex + 1}) — جميع المراكز متاحة`, `Select Bench Player (BN${slotIndex + 1}) — All Positions Open`);
       }
-      if (posBar) posBar.classList.toggle('hidden', slotType === 'starter');
+      if (posBar) posBar.classList.remove('hidden');
       if (teamSel) {
         teamSel.innerHTML = `<option value="ALL">${t('كل الفرق (30)', 'All Teams (30)')}</option>` +
           Object.keys(TEAM_COLORS).sort().map(code => `<option value="${code}">${code} — ${getTeamName(code)}</option>`).join('');
@@ -9551,10 +10028,37 @@
 
     window.closePlayerPicker = function() { document.getElementById('player-picker-modal')?.classList.add('hidden'); };
     window.setPickerStatusFilter = function(st) { pickerState.statusFilter = st; pickerState.renderLimit = 60; updatePickerButtonsUI(); renderPlayerPickerRows(); };
-    window.setPickerPosFilter = function(pos) { if (pickerState.slotType === 'starter') return; pickerState.posFilter = pos; pickerState.renderLimit = 60; updatePickerButtonsUI(); renderPlayerPickerRows(); };
+    window.setPickerPosFilter = function(pos) {
+      if (pickerState.slotType === 'starter') {
+        const reqPos = POSITIONS[pickerState.slotIndex];
+        if (pos !== reqPos) {
+          showToast(t(
+            `هذه الخانة مخصصة لمركز ${reqPos} فقط — اختر خانة دكة لاختيار أي مركز.`,
+            `This starter slot is locked to ${reqPos} only — pick a Bench slot for any position.`
+          ), 'info');
+          return;
+        }
+      }
+      pickerState.posFilter = pos;
+      pickerState.renderLimit = 60;
+      updatePickerButtonsUI();
+      renderPlayerPickerRows();
+    };
     window.setPickerSort = function(k) {
-      if (pickerState.sortKey === k) pickerState.sortDesc = !pickerState.sortDesc;
-      else { pickerState.sortKey = k; pickerState.sortDesc = (k !== 'name'); }
+      pickerState.sortKey = k;
+      pickerState.renderLimit = 60;
+      updatePickerButtonsUI();
+      renderPlayerPickerRows();
+    };
+    window.togglePickerSortDir = function() {
+      pickerState.sortDesc = !pickerState.sortDesc;
+      pickerState.renderLimit = 60;
+      updatePickerButtonsUI();
+      renderPlayerPickerRows();
+    };
+    window.togglePickerAffordableOnly = function() {
+      pickerState.affordableOnly = !pickerState.affordableOnly;
+      pickerState.renderLimit = 60;
       updatePickerButtonsUI();
       renderPlayerPickerRows();
     };
@@ -9563,19 +10067,58 @@
     function updatePickerButtonsUI() {
       document.querySelectorAll('.picker-status-btn').forEach(b => {
         const act = b.dataset.status === pickerState.statusFilter;
-        b.className = `picker-status-btn px-2.5 py-1.5 rounded-lg text-[11px] ${act ? 'btn-accent font-bold' : 'btn-ghost font-semibold'}`;
+        b.className = `picker-status-btn touch-pill px-2.5 py-1.5 rounded-lg text-[11px] ${act ? 'btn-primary font-bold' : 'btn-ghost font-semibold'}`;
       });
+      const reqPos = pickerState.slotType === 'starter' ? POSITIONS[pickerState.slotIndex] : null;
+      const bannerEl = document.getElementById('picker-slot-banner');
+      if (bannerEl) {
+        if (pickerState.slotType === 'bench') {
+          bannerEl.classList.remove('hidden');
+          bannerEl.style.cssText = 'background: rgba(34, 197, 94, 0.10); border-color: rgba(34, 197, 94, 0.35); color: #4ADE80;';
+          bannerEl.innerHTML = `<span class="inline-flex items-center gap-1.5">${svgIcon('check', 'w-3.5 h-3.5 shrink-0')}<span>${t('اختيار لاعب للدكة • جميع المراكز متاحة', 'Selecting for Bench • All Positions Available')}</span></span>`;
+        } else if (reqPos) {
+          bannerEl.classList.remove('hidden');
+          bannerEl.style.cssText = 'background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent);';
+          bannerEl.innerHTML = `<span class="inline-flex items-center gap-1.5">${svgIcon('lock', 'w-3.5 h-3.5 shrink-0')}<span>${t(`خانة أساسية (${reqPos}) • مقفلة على هذا المركز فقط`, `Starter Slot (${reqPos}) • Locked to ${reqPos} Only`)}</span></span>`;
+        } else {
+          bannerEl.classList.add('hidden');
+        }
+      }
       document.querySelectorAll('.picker-pos-btn').forEach(b => {
-        const act = b.dataset.pos === pickerState.posFilter;
-        b.className = `picker-pos-btn px-2.5 py-1 rounded-lg text-[11px] ${act ? 'btn-accent font-bold' : 'btn-ghost font-semibold'}`;
+        const pos = b.dataset.pos;
+        const isLockedOut = Boolean(reqPos && pos !== reqPos);
+        const act = reqPos ? (pos === reqPos) : (pos === pickerState.posFilter);
+        b.className = `picker-pos-btn touch-pill px-3 py-1.5 rounded-full text-xs inline-flex items-center gap-1 transition ${act ? 'btn-primary font-extrabold' : (isLockedOut ? 'btn-ghost opacity-45 font-semibold' : 'btn-ghost font-bold')}`;
+        const label = pos === 'ALL' ? t('الكل', 'All') : pos;
+        b.innerHTML = `${isLockedOut ? svgIcon('lock', 'w-3 h-3 opacity-80') : ''}<span>${label}</span>`;
       });
-      const lbls = { price: t('السعر', 'Price'), pts: t('النقاط', 'PTS'), ownership: t('الملكية %', 'Own %'), mpg:'MIN', ppg:'PPG', apg:'APG', rpg:'RPG', def:'DEF', threePm:'3PM', name:'A-Z' };
-      Object.keys(lbls).forEach(k => {
-        const b = document.getElementById(`sort-btn-${k}`);
+      const affBtn = document.getElementById('picker-affordable-btn');
+      if (affBtn) {
+        if (pickerState.slotType === 'rookie') {
+          affBtn.classList.add('hidden');
+        } else {
+          affBtn.classList.remove('hidden');
+          const swapBudget = getSwapBudgetInfo(appState.draftLineup, pickerState.slotType, pickerState.slotIndex);
+          const cap = swapBudget.availableBudgetForSwap;
+          affBtn.style.cssText = pickerState.affordableOnly
+            ? 'background: rgba(34, 197, 94, 0.18); border: 1px solid rgba(34, 197, 94, 0.60); color: #4ADE80;'
+            : 'background: var(--bg-input); border: 1px solid var(--border-subtle); color: var(--text-sec);';
+          affBtn.innerHTML = `${svgIcon(pickerState.affordableOnly ? 'check' : 'coin', 'w-3.5 h-3.5')}<span>${t('ضمن ميزانيتي فقط', 'Within Budget')} <span class="font-num" dir="ltr">($${cap.toFixed(1)}M)</span></span>`;
+        }
+      }
+      const dirBtn = document.getElementById('picker-sort-dir-btn');
+      if (dirBtn) {
+        dirBtn.style.cssText = 'background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent);';
+        dirBtn.innerHTML = `${svgIcon(pickerState.sortDesc ? 'arrowDown' : 'arrowUp', 'w-3.5 h-3.5')}<span>${pickerState.sortDesc ? t('الأعلى أولاً', 'Highest First') : t('الأقل أولاً', 'Lowest First')}</span>`;
+      }
+      const sortLbl = document.getElementById('picker-sort-label');
+      if (sortLbl) sortLbl.textContent = t('الترتيب حسب:', 'Sort by:');
+      MARKET_SORT_OPTIONS.forEach(opt => {
+        const b = document.getElementById(`sort-btn-${opt.key}`);
         if (!b) return;
-        const act = pickerState.sortKey === k;
-        b.className = `px-2.5 py-1 rounded-md text-[11px] ${act ? 'btn-accent font-bold' : 'btn-ghost font-semibold'}`;
-        b.textContent = act ? `${lbls[k]} ${pickerState.sortDesc ? '↓' : '↑'}` : lbls[k];
+        const act = pickerState.sortKey === opt.key;
+        b.className = `touch-pill px-2.5 sm:px-3 py-1.5 rounded-xl text-[11.5px] sm:text-xs transition ${act ? 'btn-primary font-bold shadow-sm' : 'btn-ghost font-semibold'}`;
+        b.textContent = isEn() ? opt.en : opt.ar;
       });
     }
 
@@ -9590,7 +10133,6 @@
       const teamF = document.getElementById('picker-team-filter')?.value || 'ALL';
       const selected = getSelectedPlayerIds(appState.draftLineup);
 
-      // الإصلاح الحرج #2: حساب الميزانية المتاحة للتبديل = المتبقي في البنك + سعر بيع اللاعب المراد استبداله
       const swapBudget = getSwapBudgetInfo(appState.draftLineup, pickerState.slotType, pickerState.slotIndex);
       const availBudget = swapBudget.availableBudgetForSwap;
 
@@ -9610,7 +10152,8 @@
             `Replacing ${swapBudget.outgoingPlayer.name} ($${swapBudget.outgoingPlayerSellPrice.toFixed(1)}M) + Bank ($${swapBudget.remainingBank.toFixed(1)}M) = $${availBudget.toFixed(1)}M available`
           );
         } else {
-          subtitleEl.textContent = t('اضغط على أي لاعب لعرض تفاصيل الجولة والـ 3 مباريات القادمة ثم الشراء', 'Tap any player to view round breakdown & next 3 fixtures before buying');
+          const hint = renderRemainingBudgetHintText(appState.draftLineup);
+          subtitleEl.textContent = hint || t('اضغط على أي لاعب لعرض تفاصيل الجولة والـ 3 مباريات القادمة ثم الشراء', 'Tap any player to view round breakdown & next 3 fixtures before buying');
         }
       }
 
@@ -9620,26 +10163,30 @@
         if (pickerState.posFilter !== 'ALL' && p.pos !== pickerState.posFilter) return false;
         if (teamF !== 'ALL' && p.team !== teamF) return false;
         if (pickerState.statusFilter !== 'all' && p.status !== pickerState.statusFilter) return false;
+        if (pickerState.affordableOnly && pickerState.slotType !== 'rookie' && p.price > availBudget + 0.001) return false;
         if (q && !`${p.name} ${p.team} ${TEAM_AR[p.team] || ''} ${TEAM_EN[p.team] || ''} ${p.pos} ${p.number}`.toLowerCase().includes(q)) return false;
         return true;
       });
 
       const ownershipMap = computeRealOwnershipMap();
       list.sort((a, b) => {
-        const k = pickerState.sortKey;
-        if (k === 'name') return pickerState.sortDesc ? b.name.localeCompare(a.name) : a.name.localeCompare(b.name);
-        if (k === 'form') return pickerState.sortDesc ? (computePlayerFormScore(b) - computePlayerFormScore(a)) : (computePlayerFormScore(a) - computePlayerFormScore(b));
-        if (k === 'ownership') {
-          const oa = ownershipMap.pctByPlayer[a.id] || 0;
-          const ob = ownershipMap.pctByPlayer[b.id] || 0;
-          return pickerState.sortDesc ? (ob - oa || b.price - a.price) : (oa - ob || b.price - a.price);
-        }
-        return pickerState.sortDesc ? ((b[k] || 0) - (a[k] || 0)) : ((a[k] || 0) - (b[k] || 0));
+        const va = getMarketSortMetric(a, pickerState.sortKey, ownershipMap);
+        const vb = getMarketSortMetric(b, pickerState.sortKey, ownershipMap);
+        const primary = pickerState.sortDesc ? (vb - va) : (va - vb);
+        if (primary !== 0) return primary;
+        return (b.pts - a.pts) || (b.price - a.price);
       });
 
       if (countEl) countEl.textContent = t(`المتاح: ${list.length} لاعب`, `Available: ${list.length} players`);
       if (!list.length) {
-        body.innerHTML = `<div class="p-8 text-center text-sec text-sm">${t('لا يوجد لاعبون يطابقون البحث.', 'No matching players found.')}</div>`;
+        body.innerHTML = `
+          <div class="p-8 text-center text-sec text-sm space-y-3">
+            <div>${pickerState.affordableOnly
+              ? t(`لا يوجد لاعبون ضمن ميزانية $${availBudget.toFixed(1)}M بهذه الفلاتر.`, `No players within $${availBudget.toFixed(1)}M for these filters.`)
+              : t('لا يوجد لاعبون يطابقون البحث.', 'No matching players found.')}</div>
+            ${pickerState.affordableOnly ? `<button type="button" onclick="togglePickerAffordableOnly()" class="touch-pill px-4 py-2 rounded-xl btn-ghost text-xs font-bold">${t('عرض جميع اللاعبين', 'Show All Players')}</button>` : ''}
+          </div>
+        `;
         return;
       }
 
@@ -10124,6 +10671,7 @@
       }
       ensureCaptainAndViceAssigned(l);
       appState.transfersTargetSlot = null;
+      appState.transfersPosFilter = 'ALL';
       appState.hasUnsavedChanges = true;
       closePlayerDetailModal();
       closePlayerPicker();
@@ -10379,6 +10927,135 @@
       const hf = p.status === 'doubtful' ? 0.72 : 1.0;
       return (p.ppg + p.rpg * 1.15 + p.apg * 1.45 + p.def * 2.6 + p.threePm * 1.1 + p.pts * 1.25) * hf;
     }
+
+    // تعبئة تلقائية ذكية للخانات الفارغة فقط (تحافظ 100% على جميع اللاعبين الذين اختارهم المستخدم!)
+    window.autoFillRemainingSlots = function() {
+      const l = appState.draftLineup;
+      if (!l) return;
+      const guide = getSquadRemainingBudgetGuide(l);
+      if (guide.emptyTotal === 0 && l.rookieSlot) {
+        showToast(t('تشكيلتك مكتملة بالفعل (8/8 + روكي).', 'Your squad is already complete (8/8 + Rookie).'), 'info');
+        return;
+      }
+      // إذا كانت التشكيلة فارغة تماماً (0/8)، استخدم المحرك المتوازن الشامل
+      const filledTotal = 8 - guide.emptyTotal;
+      if (filledTotal === 0) {
+        aiSmartAutoFillSquad();
+        return;
+      }
+
+      const used = getSelectedPlayerIds(l);
+      let rem = Math.round((BUDGET_LIMIT - getBudgetUsed(l)) * 10) / 10;
+      const newPrices = { ...(l.purchasePrices || {}) };
+      const allFit = NBA_PLAYERS.filter(p => p.status === 'fit' && !used.has(p.id));
+      const allAvail = NBA_PLAYERS.filter(p => !used.has(p.id));
+      const cheapestNonRk = (allFit.filter(p => !p.isRookie2026).sort((a, b) => a.price - b.price)[0]?.price)
+        || (allAvail.sort((a, b) => a.price - b.price)[0]?.price)
+        || 2.5;
+
+      const emptyStarterIdxs = [0, 1, 2, 3, 4].filter(i => !l.starters[i] || !getPlayer(l.starters[i]));
+      const emptyBenchIdxs = [0, 1, 2].filter(i => !l.bench[i] || !getPlayer(l.bench[i]));
+      let filledCountNow = 0;
+
+      // 1) تعبئة الخانات الأساسية الفارغة فقط حسب المركز مع حجز ميزانية آمنة لبقية الخانات الفارغة
+      emptyStarterIdxs.forEach((idx, order) => {
+        const pos = POSITIONS[idx];
+        const remainingOtherSlots = (emptyStarterIdxs.length - order - 1) + emptyBenchIdxs.length;
+        const reserve = Math.round(remainingOtherSlots * cheapestNonRk * 10) / 10;
+        const maxForThis = Math.round((rem - reserve) * 10) / 10;
+        // توزيع ذكي للميزانية عند وجود أكثر من خانة أساسية فارغة
+        const fairShare = remainingOtherSlots > 0
+          ? Math.max(cheapestNonRk, Math.min(maxForThis, Math.round(((rem - emptyBenchIdxs.length * Math.min(5.0, cheapestNonRk + 1.5)) / Math.max(1, emptyStarterIdxs.length - order)) * 1.25 * 10) / 10))
+          : maxForThis;
+        const pick = NBA_PLAYERS
+          .filter(p => !used.has(p.id) && p.status === 'fit' && !p.isRookie2026 && p.pos === pos && p.price <= fairShare + 0.001)
+          .sort((a, b) => computeAiPlayerScore(b) - computeAiPlayerScore(a))[0]
+          || NBA_PLAYERS
+          .filter(p => !used.has(p.id) && p.status === 'fit' && p.pos === pos && p.price <= maxForThis + 0.001)
+          .sort((a, b) => computeAiPlayerScore(b) - computeAiPlayerScore(a))[0]
+          || NBA_PLAYERS
+          .filter(p => !used.has(p.id) && p.pos === pos && p.price <= maxForThis + 0.001)
+          .sort((a, b) => a.price - b.price)[0];
+        if (pick) {
+          l.starters[idx] = pick.id;
+          used.add(pick.id);
+          rem = Math.round((rem - pick.price) * 10) / 10;
+          newPrices[pick.id] = pick.price;
+          filledCountNow++;
+        }
+      });
+
+      // 2) تعبئة خانات الدكة الفارغة بأفضل قيمة غير مصابين ضمن الميزانية المتبقية
+      emptyBenchIdxs.forEach((bIdx, order) => {
+        const remainingBenchAfter = emptyBenchIdxs.length - order - 1;
+        const reserve = Math.round(remainingBenchAfter * cheapestNonRk * 10) / 10;
+        const maxForThis = Math.round((rem - reserve) * 10) / 10;
+        const targetCap = remainingBenchAfter > 0
+          ? Math.max(cheapestNonRk, Math.min(maxForThis, Math.round((rem / (remainingBenchAfter + 1)) * 1.15 * 10) / 10))
+          : maxForThis;
+
+        const pick = NBA_PLAYERS
+          .filter(p => !used.has(p.id) && p.status === 'fit' && !p.isRookie2026 && p.price <= targetCap + 0.001)
+          .sort((a, b) => (computeAiPlayerScore(b) / Math.max(2, b.price * 0.65)) - (computeAiPlayerScore(a) / Math.max(2, a.price * 0.65)))[0]
+          || NBA_PLAYERS
+          .filter(p => !used.has(p.id) && p.status === 'fit' && p.price <= maxForThis + 0.001)
+          .sort((a, b) => computeAiPlayerScore(b) - computeAiPlayerScore(a))[0]
+          || NBA_PLAYERS
+          .filter(p => !used.has(p.id) && p.price <= maxForThis + 0.001)
+          .sort((a, b) => a.price - b.price)[0];
+        if (pick) {
+          l.bench[bIdx] = pick.id;
+          used.add(pick.id);
+          rem = Math.round((rem - pick.price) * 10) / 10;
+          newPrices[pick.id] = pick.price;
+          filledCountNow++;
+        }
+      });
+
+      // 3) تعبئة خانة الروكي المجانية إن كانت فارغة
+      if (!l.rookieSlot || !getPlayer(l.rookieSlot)) {
+        const bestRk = NBA_PLAYERS
+          .filter(p => p.isRookie2026 && p.status === 'fit' && !used.has(p.id) && !(l.usedRookiesHistory || []).includes(p.id))
+          .sort((a, b) => computeAiPlayerScore(b) - computeAiPlayerScore(a))[0]
+          || NBA_PLAYERS.find(p => p.isRookie2026 && !used.has(p.id));
+        if (bestRk) {
+          l.rookieSlot = bestRk.id;
+          used.add(bestRk.id);
+          filledCountNow++;
+        }
+      }
+
+      l.purchasePrices = { ...(appState.confirmedLineup.purchasePrices || {}), ...newPrices };
+      const rankedStarters = l.starters.map(getPlayer).filter(Boolean).sort((a, b) => computeAiPlayerScore(b) - computeAiPlayerScore(a));
+      if (!l.captainId || !l.starters.includes(l.captainId)) l.captainId = rankedStarters[0]?.id || null;
+      if (!l.viceCaptainId || !l.starters.includes(l.viceCaptainId) || l.viceCaptainId === l.captainId) {
+        l.viceCaptainId = rankedStarters.find(p => p.id !== l.captainId)?.id || null;
+      }
+
+      const afterGuide = getSquadRemainingBudgetGuide(l);
+      if (filledCountNow === 0 && afterGuide.emptyTotal > 0) {
+        showToast(t(
+          `الميزانية المتبقية ($${Math.max(0, rem).toFixed(1)}M) غير كافية لإكمال ${afterGuide.emptyTotal} خانات — استبدل لاعباً غالياً لتوفير ميزانية أو استخدم «إعادة بناء تلقائية».`,
+          `Remaining budget ($${Math.max(0, rem).toFixed(1)}M) is too low for ${afterGuide.emptyTotal} slot(s) — swap an expensive player or use full Auto-Fill.`
+        ), 'warning');
+        return;
+      }
+
+      appState.transfersTargetSlot = null;
+      appState.hasUnsavedChanges = true;
+      renderAll();
+      if (afterGuide.emptyTotal > 0) {
+        showToast(t(
+          `تمت تعبئة ${filledCountNow} خانات ضمن الميزانية المتبقية — لا يزال لديك ${afterGuide.emptyTotal} خانة تحتاج لتوفير ميزانية إضافية.`,
+          `Filled ${filledCountNow} slot(s) within budget — ${afterGuide.emptyTotal} slot(s) still need extra budget.`
+        ), 'warning');
+      } else {
+        showToast(t(
+          `تمت تعبئة الخانات الفارغة تلقائياً (${filledCountNow} لاعب) — يمكنك تعديل أي لاعب قبل الحفظ.`,
+          `Auto-filled ${filledCountNow} empty slot(s) — feel free to tweak any pick before saving.`
+        ), 'success');
+      }
+    };
 
     window.aiSmartAutoFillSquad = function() {
       const l = appState.draftLineup;
@@ -11048,8 +11725,8 @@
       box.innerHTML = `
         <div class="flex items-start justify-between gap-2 mb-4">
           <div class="min-w-0">
-            <div class="flex flex-wrap items-center gap-2">
-              ${mgr.photoURL ? `<img src="${escapeHtml(mgr.photoURL)}" alt="" class="w-8 h-8 rounded-full border border-[var(--border-strong)] object-cover shrink-0" referrerpolicy="no-referrer" />` : ''}
+            <div class="flex flex-wrap items-center gap-2.5">
+              ${renderUserAvatarHTML(mgr.customAvatar || mgr.photoURL, 'w-10 h-10')}
               <h3 class="text-lg font-bold text-main truncate">${escapeHtml(mgr.teamName)}</h3>
               ${badgeText ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold text-white" style="background: var(--nba-red);">${escapeHtml(badgeText)}</span>` : ''}
               ${mgr.isCloud ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background: var(--positive-soft); color: var(--positive);">${t('تشكيلة متزامنة', 'Synced Squad')}</span>` : ''}
@@ -11168,16 +11845,18 @@
               <div class="relative z-10 nba-soft-panel rounded-2xl p-4 space-y-2.5 border" style="border-color: var(--accent-border);">
                 <div class="text-[11px] font-extrabold text-accent text-center">${t('مواجهتك المباشرة في الكأس', 'Your Live Cup Matchup')}</div>
                 <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-3 tabular">
-                  <div class="text-center space-y-1">
-                    <div class="text-xs sm:text-sm font-extrabold text-main truncate">${escapeHtml(myCupMatch.p1.teamName)}</div>
+                  <div class="flex flex-col items-center text-center space-y-1 min-w-0">
+                    ${renderUserAvatarHTML(myCupMatch.p1.customAvatar || myCupMatch.p1.photoURL, 'w-10 h-10')}
+                    <div class="text-xs sm:text-sm font-extrabold text-main truncate max-w-full">${escapeHtml(myCupMatch.p1.teamName)}</div>
                     <div class="text-2xl sm:text-3xl font-extrabold ${myCupMatch.p1.gwPts >= (myCupMatch.p2?.gwPts || 0) ? 'text-pos' : 'text-main'}">${myCupMatch.p1.gwPts}</div>
-                    <div class="text-[10px] text-sec truncate">${escapeHtml(myCupMatch.p1.managerName)}</div>
+                    <div class="text-[10px] text-sec truncate max-w-full">${escapeHtml(myCupMatch.p1.managerName)}</div>
                   </div>
                   <div class="px-2.5 py-1 rounded-xl text-xs font-extrabold" style="background: var(--bg-input); color: var(--accent);">VS</div>
-                  <div class="text-center space-y-1">
-                    <div class="text-xs sm:text-sm font-extrabold text-main truncate">${myCupMatch.p2 ? escapeHtml(myCupMatch.p2.teamName) : t('تأهل مباشر (BYE)', 'Direct Advance (BYE)')}</div>
+                  <div class="flex flex-col items-center text-center space-y-1 min-w-0">
+                    ${myCupMatch.p2 ? renderUserAvatarHTML(myCupMatch.p2.customAvatar || myCupMatch.p2.photoURL, 'w-10 h-10') : renderUserAvatarHTML('', 'w-10 h-10', 'opacity-45')}
+                    <div class="text-xs sm:text-sm font-extrabold text-main truncate max-w-full">${myCupMatch.p2 ? escapeHtml(myCupMatch.p2.teamName) : t('تأهل مباشر (BYE)', 'Direct Advance (BYE)')}</div>
                     <div class="text-2xl sm:text-3xl font-extrabold ${myCupMatch.p2 && myCupMatch.p2.gwPts > myCupMatch.p1.gwPts ? 'text-pos' : 'text-sec'}">${myCupMatch.p2 ? myCupMatch.p2.gwPts : '—'}</div>
-                    <div class="text-[10px] text-sec truncate">${myCupMatch.p2 ? escapeHtml(myCupMatch.p2.managerName) : '✓'}</div>
+                    <div class="text-[10px] text-sec truncate max-w-full">${myCupMatch.p2 ? escapeHtml(myCupMatch.p2.managerName) : '✓'}</div>
                   </div>
                 </div>
               </div>
@@ -11189,13 +11868,19 @@
             <div class="space-y-2">
               ${cupMatches.map((m, idx) => `
                 <div class="nba-soft-panel rounded-2xl p-3 flex items-center justify-between gap-2 text-xs tabular ${(m.p1?.isMe || m.p2?.isMe) ? 'league-me-row' : ''}">
-                  <div class="flex-1 min-w-0 font-bold text-main truncate">${escapeHtml(m.p1.teamName)}</div>
+                  <div class="flex-1 min-w-0 flex items-center gap-2">
+                    ${renderUserAvatarHTML(m.p1.customAvatar || m.p1.photoURL, 'w-6 h-6')}
+                    <span class="font-bold text-main truncate">${escapeHtml(m.p1.teamName)}</span>
+                  </div>
                   <div class="px-2.5 py-1 rounded-xl font-extrabold shrink-0" style="background: var(--bg-input);">
                     <span class="text-pos">${m.p1.gwPts}</span>
                     <span class="text-muted mx-1">-</span>
                     <span class="text-accent">${m.p2 ? m.p2.gwPts : 'BYE'}</span>
                   </div>
-                  <div class="flex-1 min-w-0 font-bold text-main truncate text-end">${m.p2 ? escapeHtml(m.p2.teamName) : t('تأهل تلقائي', 'BYE')}</div>
+                  <div class="flex-1 min-w-0 flex items-center justify-end gap-2">
+                    <span class="font-bold text-main truncate text-end">${m.p2 ? escapeHtml(m.p2.teamName) : t('تأهل تلقائي', 'BYE')}</span>
+                    ${m.p2 ? renderUserAvatarHTML(m.p2.customAvatar || m.p2.photoURL, 'w-6 h-6') : ''}
+                  </div>
                 </div>
               `).join('')}
             </div>
@@ -11270,13 +11955,13 @@
                          style="background: ${rankNum <= 3 ? `${rankBadgeCol}20` : 'var(--bg-elevated)'}; color: ${rankBadgeCol}; border: 1px solid ${rankNum <= 3 ? `${rankBadgeCol}55` : 'transparent'};">
                       #${rankNum}
                     </div>
-                    ${r.photoURL ? `<img src="${escapeHtml(r.photoURL)}" alt="" class="w-8 h-8 rounded-full border border-[var(--border-subtle)] object-cover shrink-0 hidden sm:block" referrerpolicy="no-referrer" />` : ''}
+                    ${renderUserAvatarHTML(r.customAvatar || r.photoURL, 'w-8 h-8')}
                     <div class="min-w-0">
                       <div class="text-xs sm:text-sm font-bold truncate flex items-center gap-1.5 ${r.isMe ? 'text-accent' : 'text-main'}">
                         <span class="truncate">${escapeHtml(r.teamName)}</span>
                         ${r.isMe ? `<span class="text-amber-400 inline-flex" title="${t('أنت', 'You')}">${svgIcon('crown', 'w-3.5 h-3.5')}</span>` : (rankNum === 1 ? `<span class="text-amber-400 inline-flex">${svgIcon('crown', 'w-3.5 h-3.5')}</span>` : '')}
                       </div>
-                      <div class="text-[11px] text-sec truncate">${r.photoURL ? '' : `<span class="font-num font-bold text-muted me-1">${escapeHtml(r.country || 'PRO')}</span>`}${escapeHtml(r.managerName)}</div>
+                      <div class="text-[11px] text-sec truncate">${escapeHtml(r.managerName)}</div>
                     </div>
                   </div>
                   <div class="flex items-center gap-5 sm:gap-6 tabular shrink-0">
