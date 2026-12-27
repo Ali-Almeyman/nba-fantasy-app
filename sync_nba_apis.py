@@ -447,6 +447,7 @@ def fetch_nba_standings_gp_stats(sources_ok):
     try:
         data = fetch_json("https://site.api.espn.com/apis/v2/sports/basketball/nba/standings", timeout=12)
         team_gps = {}
+        team_win_pct = {}
         for conf in (data.get("children") or []):
             if not isinstance(conf, dict):
                 continue
@@ -462,9 +463,13 @@ def fetch_nba_standings_gp_stats(sources_ok):
                 for s in (ent.get("stats") or []):
                     if isinstance(s, dict) and s.get("name"):
                         smap[s["name"]] = safe_float(s.get("value"), 0.0)
-                gp = int(round(smap.get("wins", 0.0) + smap.get("losses", 0.0)))
+                wins = smap.get("wins", 0.0)
+                losses = smap.get("losses", 0.0)
+                gp = int(round(wins + losses))
                 if gp >= 0:
                     team_gps[code] = gp
+                if gp > 0:
+                    team_win_pct[code] = round(wins / gp, 3)
         if len(team_gps) >= 20:
             vals = sorted(team_gps.values())
             avg_gp = sum(vals) / len(vals)
@@ -478,10 +483,11 @@ def fetch_nba_standings_gp_stats(sources_ok):
                 "minGp": vals[0],
                 "maxGp": vals[-1],
                 "teamsCount": len(vals),
+                "teamWinPct": team_win_pct,
             }
     except Exception:
         pass
-    return {"ok": False, "avgGp": 0.0, "medianGp": 0.0, "minGp": 0, "maxGp": 0, "teamsCount": 0}
+    return {"ok": False, "avgGp": 0.0, "medianGp": 0.0, "minGp": 0, "maxGp": 0, "teamsCount": 0, "teamWinPct": {}}
 
 
 def build_season_rounds_from_espn(now_et_date):
@@ -581,6 +587,7 @@ def build_fallback_round_info(now_utc=None):
         "standingsMedianGp": 0.0,
         "teamRoundSchedule": {},
         "nextTeamRoundSchedule": {},
+        "nextRoundTeamSchedule": {},
         "upcomingRounds": [],
         "deadline": {
             "open": not is_locked,
@@ -955,7 +962,25 @@ def _is_event_finished(ev_rec):
     return False
 
 
-def _build_team_round_schedule(round_events, is_round_locked=False):
+def _compute_opp_difficulty(opp_code, is_home=True, team_win_pct=None):
+    pct_map = team_win_pct if isinstance(team_win_pct, dict) else {}
+    wp = pct_map.get(opp_code)
+    if wp is None:
+        if opp_code in ("OKC", "BOS", "CLE", "DEN", "MIN", "NYK", "HOU", "SAS", "LAL", "MEM", "MIL"):
+            wp = 0.62
+        elif opp_code in ("WAS", "UTA", "CHA", "BKN", "NOP", "POR", "TOR", "CHI"):
+            wp = 0.35
+        else:
+            wp = 0.50
+    adj = wp + (0.04 if not is_home else -0.02)
+    if adj >= 0.58:
+        return "hard"
+    if adj <= 0.43:
+        return "easy"
+    return "medium"
+
+
+def _build_team_round_schedule(round_events, is_round_locked=False, team_win_pct=None):
     """
     بناء جدول جميع فرق الـ NBA الـ 30 داخل جولة اليومين وكشف:
     1) باك تو باك (⚡ B2B): مباراتان في اليومين المتتاليين (الفرق = يوم واحد)
@@ -1007,7 +1032,9 @@ def _build_team_round_schedule(round_events, is_round_locked=False):
                 b2b_date_set.add(unique_dates[i + 1])
 
         clean_games = []
+        opponents = []
         for idx_g, g in enumerate(games, 1):
+            diff_lvl = _compute_opp_difficulty(g["opp"], g["isHome"], team_win_pct)
             clean_games.append({
                 "gameNum": idx_g,
                 "evId": g["evId"],
@@ -1018,6 +1045,7 @@ def _build_team_round_schedule(round_events, is_round_locked=False):
                 "time": g["time"],
                 "opp": g["opp"],
                 "isHome": g["isHome"],
+                "difficulty": diff_lvl,
                 "status": g["status"],
                 "state": g["state"],
                 "isFinal": _is_event_finished(g),
@@ -1025,14 +1053,23 @@ def _build_team_round_schedule(round_events, is_round_locked=False):
                 "notes": g["notes"],
                 "isB2BGame": g["dateEtObj"] in b2b_date_set,
             })
+            opponents.append({
+                "opp": g["opp"],
+                "isHome": g["isHome"],
+                "difficulty": diff_lvl,
+                "dateEt": g["dateEt"],
+                "isoKsa": g["isoKsa"],
+            })
 
         schedule[t_code] = {
+            "gamesCount": round_games_count,
             "roundGamesCount": round_games_count,
             "isBlank": is_blank,
             "isBackToBack": is_b2b,
             "isDoubleRound": is_double,
             "allGamesFinal": all_games_final,
             "isTeamLocked": is_team_locked,
+            "opponents": opponents,
             "badgeType": "blank" if is_blank else ("b2b" if is_b2b else ("double" if is_double else "single")),
             "badgeAr": "😴 راحة" if is_blank else ("⚡ باك تو باك" if is_b2b else ("🔥 دبل (مباراتين)" if is_double else "")),
             "badgeEn": "😴 Blank" if is_blank else ("⚡ B2B" if is_b2b else ("🔥 2G Double" if is_double else "")),
@@ -1268,9 +1305,10 @@ def fetch_schedule_and_boxscores(
         ndr_ar = format_date_range_ar(n0, n1)
         ndr_en = format_date_range_en(n0, n1)
 
-    # جداول الـ 30 فريقاً مع كشف B2B و Blank وحالة القفل الصارم لكل فريق
-    curr_team_schedule = _build_team_round_schedule(curr_events, is_round_locked=is_curr_locked)
-    next_team_schedule = _build_team_round_schedule(next_events, is_round_locked=False)
+    # جداول الـ 30 فريقاً مع كشف B2B و Blank وحالة القفل الصارم والخصوم لكل جولة منفصلة تماماً
+    team_win_pct = standings_gp.get("teamWinPct") or {}
+    curr_team_schedule = _build_team_round_schedule(curr_events, is_round_locked=is_curr_locked, team_win_pct=team_win_pct)
+    next_team_schedule = _build_team_round_schedule(next_events, is_round_locked=False, team_win_pct=team_win_pct)
 
     # كشف هل مباراة محددة لفريق جزء من B2B على مستوى الجدول الكامل (يومين متتاليين)
     def is_team_game_b2b_global(team_code, d_obj):
@@ -1326,6 +1364,7 @@ def fetch_schedule_and_boxscores(
         "standingsMedianGp": standings_gp.get("medianGp", 0.0),
         "teamRoundSchedule": curr_team_schedule,
         "nextTeamRoundSchedule": next_team_schedule,
+        "nextRoundTeamSchedule": next_team_schedule,
         "upcomingRounds": upcoming_rounds_meta,
         "deadline": {
             "open": not is_curr_locked,
@@ -2027,6 +2066,7 @@ def main():
             "injuriesSyncOk": injuries_sync_ok,
             "currentRoundNumber": round_info["roundNumber"],
             "nextRoundNumber": round_info["nextRoundNumber"],
+            "nextRoundTeamSchedule": next_team_sched,
             "roundInfo": round_payload_clean,
             "weekInfo": {
                 "weekNumber": round_info["roundNumber"],

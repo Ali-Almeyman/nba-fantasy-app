@@ -686,6 +686,23 @@
       box-shadow: 0 4px 14px rgba(212, 175, 55, 0.28);
     }
 
+    /* نبض وتوهج زر تثبيت التشكيلة عند قبول اقتراح من المستشار الذكي */
+    @keyframes confirmBtnGlowPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(255, 107, 0, 0.72), 0 0 24px rgba(34, 197, 94, 0.55);
+        transform: scale(1);
+      }
+      50% {
+        box-shadow: 0 0 0 10px rgba(255, 107, 0, 0), 0 0 34px rgba(255, 107, 0, 0.85);
+        transform: scale(1.03);
+      }
+    }
+    .confirm-btn-highlight-pulse {
+      animation: confirmBtnGlowPulse 0.95s ease-in-out 3;
+      outline: 2px solid #FDBA74;
+      outline-offset: 2px;
+    }
+
     /* أزرار فاخرة متوهجة */
     .btn-primary {
       background: linear-gradient(135deg, #FF6B00 0%, #EA580C 100%);
@@ -1466,9 +1483,9 @@
     <div id="profile-modal-content" class="nba-surface rounded-3xl w-full max-w-md max-h-[92dvh] modal-scroll-body custom-scroll p-5 sm:p-6 space-y-4"></div>
   </div>
 
-  <!-- نافذة إرشادات تثبيت التطبيق على الجوال (PWA Install Guide Modal) -->
-  <div id="pwa-install-modal" onclick="if(event.target===this) closePwaInstallModal()" class="hidden fixed inset-0 z-[10056] modal-backdrop flex items-center justify-center p-3 sm:p-4">
-    <div id="pwa-install-modal-content" class="nba-surface rounded-3xl w-full max-w-md max-h-[92dvh] modal-scroll-body custom-scroll p-5 sm:p-6 space-y-4"></div>
+  <!-- نافذة مقطع التثبيت التفاعلي للآيفون والجوال (Modern iOS Safari Animated Clip Modal) -->
+  <div id="pwa-install-modal" onclick="if(event.target===this) closePwaInstallModal()" class="hidden fixed inset-0 z-[10060] modal-backdrop flex items-center justify-center p-2.5 sm:p-4">
+    <div id="pwa-install-modal-content" class="nba-surface rounded-3xl w-full max-w-3xl max-h-[92dvh] modal-scroll-body custom-scroll p-4 sm:p-6 space-y-4"></div>
   </div>
 
   <!-- نافذة تعيين الكابتن والكابتن الاحتياطي السريعة -->
@@ -2504,43 +2521,54 @@
     function getTeamRoundSchedule(teamCode, which = 'current') {
       const code = ESPN_NORM[String(teamCode || '').toUpperCase()] || String(teamCode || '').toUpperCase();
       const ri = leagueConfig.roundInfo || {};
-      const map = which === 'next' ? (ri.nextTeamRoundSchedule || {}) : (ri.teamRoundSchedule || {});
+      const map = which === 'next'
+        ? (ri.nextRoundTeamSchedule || ri.nextTeamRoundSchedule || window.__NEXT_ROUND_TEAM_SCHEDULE__ || {})
+        : (ri.teamRoundSchedule || {});
       return map[code] || null;
     }
 
     function getPlayerRoundBadgeInfo(p, which = 'current') {
-      if (!p) return { roundGamesCount: 0, isBlank: false, isBackToBack: false, isDoubleRound: false, badgeType: 'single' };
+      if (!p) return { roundGamesCount: 0, isBlank: false, isBackToBack: false, isDoubleRound: false, opponents: [], badgeType: 'single' };
       const sched = getTeamRoundSchedule(p.team, which);
       if (sched) {
-        const isBlank = Boolean(sched.isBlank || Number(sched.roundGamesCount || 0) === 0);
+        const gCount = Number(sched.gamesCount ?? sched.roundGamesCount ?? (Array.isArray(sched.opponents) ? sched.opponents.length : (Array.isArray(sched.games) ? sched.games.length : 0)));
+        const isBlank = Boolean(sched.isBlank || gCount === 0);
+        const opps = Array.isArray(sched.opponents)
+          ? sched.opponents
+          : (Array.isArray(sched.games) ? sched.games.map(g => ({ opp: g.opp, isHome: Boolean(g.isHome), difficulty: g.difficulty || null, dateEt: g.dateEt || '' })) : []);
         return {
-          roundGamesCount: Number(sched.roundGamesCount || 0),
+          roundGamesCount: gCount,
           isBlank,
-          isBackToBack: Boolean(sched.isBackToBack),
-          isDoubleRound: Boolean(sched.isDoubleRound),
+          isBackToBack: Boolean(sched.isBackToBack) && gCount >= 2,
+          isDoubleRound: Boolean(sched.isDoubleRound) && gCount >= 2 && !sched.isBackToBack,
+          opponents: opps,
           badgeType: sched.badgeType || (isBlank ? 'blank' : (sched.isBackToBack ? 'b2b' : (sched.isDoubleRound ? 'double' : 'single')))
         };
       }
       if (which === 'next') {
-        const isB = Boolean(p.nextIsBackToBack);
-        const isD = Boolean(p.nextIsDoubleRound) && !isB;
-        const isBlk = Boolean(p.nextIsBlankRound);
+        const gCount = Number(p.nextRoundGamesCount || 0);
+        const isBlk = Boolean(p.nextIsBlankRound || gCount === 0);
+        const isB = Boolean(p.nextIsBackToBack) && gCount >= 2;
+        const isD = Boolean(p.nextIsDoubleRound) && gCount >= 2 && !isB;
         return {
-          roundGamesCount: Number(p.nextRoundGamesCount || 0),
+          roundGamesCount: gCount,
           isBlank: isBlk,
           isBackToBack: isB,
           isDoubleRound: isD,
+          opponents: [],
           badgeType: isBlk ? 'blank' : (isB ? 'b2b' : (isD ? 'double' : 'single'))
         };
       }
-      const isB = Boolean(p.isBackToBack);
-      const isD = Boolean(p.isDoubleRound) && !isB;
-      const isBlk = Boolean(p.isBlankRound);
+      const gCount = Number(p.roundGamesCount || 0);
+      const isBlk = Boolean(p.isBlankRound || gCount === 0);
+      const isB = Boolean(p.isBackToBack) && gCount >= 2;
+      const isD = Boolean(p.isDoubleRound) && gCount >= 2 && !isB;
       return {
-        roundGamesCount: Number(p.roundGamesCount || 0),
+        roundGamesCount: gCount,
         isBlank: isBlk,
         isBackToBack: isB,
         isDoubleRound: isD,
+        opponents: [],
         badgeType: isBlk ? 'blank' : (isB ? 'b2b' : (isD ? 'double' : 'single'))
       };
     }
@@ -2853,6 +2881,7 @@
     }
 
     window.__DEFERRED_INSTALL_PROMPT__ = null;
+    const IOS_INSTALL_CLIP_DISMISSED_KEY = 'nba_fpl_ios_install_clip_dismissed';
 
     function isPwaStandalone() {
       return Boolean(
@@ -2864,6 +2893,30 @@
     function isIosDevice() {
       const ua = navigator.userAgent || '';
       return /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+
+    function isMobileBrowserDevice() {
+      const ua = navigator.userAgent || '';
+      return isIosDevice() || /Android|webOS|Mobile|iPhone|iPad|iPod/i.test(ua);
+    }
+
+    function isInAppSocialBrowser() {
+      const ua = navigator.userAgent || '';
+      return /Twitter|X\/|Instagram|Snapchat|FBAN|FBAV/i.test(ua);
+    }
+
+    const iosClipState = {
+      mode: 'safari', // 'safari' | 'x'
+      stepIndex: 0,
+      isPlaying: true,
+      timerId: null
+    };
+
+    function stopIosInstallClipTimer() {
+      if (iosClipState.timerId) {
+        clearInterval(iosClipState.timerId);
+        iosClipState.timerId = null;
+      }
     }
 
     window.addEventListener('beforeinstallprompt', (e) => {
@@ -2994,33 +3047,33 @@
     };
 
     function renderDisclaimerRulesSummaryHTML() {
+      const badgePill = (val, tone = 'neutral') => {
+        const tones = {
+          pos: 'background: rgba(34,197,94,0.14); color: #4ADE80; border-color: rgba(34,197,94,0.38);',
+          gold: 'background: rgba(245,158,11,0.16); color: #FBBF24; border-color: rgba(245,158,11,0.42);',
+          red: 'background: rgba(239,68,68,0.15); color: #F87171; border-color: rgba(239,68,68,0.40);',
+          sky: 'background: rgba(56,189,248,0.15); color: #38BDF8; border-color: rgba(56,189,248,0.40);',
+          neutral: 'background: var(--bg-card); color: var(--text-main); border-color: var(--border-subtle);'
+        };
+        return `<span dir="ltr" class="font-num tabular inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg text-xs font-extrabold border shrink-0 whitespace-nowrap" style="${tones[tone] || tones.neutral}">${val}</span>`;
+      };
+      const row = (label, desc, val, tone) => `
+        <div class="flex items-center justify-between gap-2.5 py-2 border-b border-[var(--border-subtle)] last:border-b-0">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-main">${label}</div>
+            <div class="text-[11px] text-sec leading-snug">${desc}</div>
+          </div>
+          ${badgePill(val, tone)}
+        </div>
+      `;
       return `
-        <div class="space-y-2.5 text-xs leading-relaxed text-sec">
-          <div class="nba-soft-panel rounded-2xl p-3.5 space-y-1.5">
-            <div class="font-bold text-main flex items-center gap-1.5">${svgIcon('basketball', 'w-4 h-4 text-accent')}<span>${t('نظام الجولات (يومين فقط) + B2B والراحة + قفل اللاعبين', '2-Day Clean Rounds, B2B, Blank & Strict Player Lock')}</span></div>
-            <ul class="space-y-1 list-disc list-inside">
-              <li><strong>${t('جولات يومين بدون تداخل (1–82):', 'Clean 2-Day Rounds (1–82):')}</strong> ${t('كل جولة تتكون من يومي مباريات متتاليين فقط، ويُحسب رقم الجولة الفعلي من متوسط مباريات الـ 30 فريقاً. الفريق الوحيد بمباراتين هو الباك تو باك (B2B) وتُجمع نقاطهما، ومن لا مباراة له يُوسم بـ (راحة / Blank).', 'Each Round spans strictly 2 consecutive game days (zero overlap), numbered from the 30 teams’ GP (1–82). Only true Back-to-Backs (B2B) play twice (summed), while idle teams show Blank.')}</li>
-              <li><strong>${t('قفل اللاعبين الصارم حتى نهاية المباراة:', 'Strict Player Lock Until FINAL:')}</strong> ${t('بعد قفل الديدلاين، يُقفل كل لاعب في تشكيلتك ولفريقه مباراة في الجولة ويُمنع بيعه أو تبديله أو تغيير شارته بدون أي استثناء (حتى لو أُصيب أو DNP) حتى تنتهي مباراته رسمياً (FINAL) فينفك قفله تلقائياً. لاعبو فرق الراحة (Blank) غير مقفلين.', 'After deadline lock, any squad player with a Round game is strictly locked from transfers, swaps, or captain changes (no exceptions even for sudden injury/DNP) until their game ends (FINAL). Blank-team players stay unlocked.')}</li>
-              <li><strong>${t('النقاط الحية المباشرة وعدم التصفير المبكر:', 'Real-Time Live Scoring & No Premature Reset:')}</strong> ${t('تبقى نقاط الجولة المنتهية ظاهرة للمعاينة ولا تتصفر إلا عند انطلاق أول مباراة في الجولة الجديدة، ثم تتحدث لحظياً كل 45 ثانية من ESPN.', 'Finished Round points remain visible until the new Round’s first game tips off, then update live every 45s from ESPN.')}</li>
-            </ul>
-          </div>
-
-          <div class="nba-soft-panel rounded-2xl p-3.5 space-y-1.5">
-            <div class="font-bold text-main flex items-center gap-1.5">${svgIcon('standings', 'w-4 h-4 text-accent')}<span>${t('احتساب النقاط والبونص', 'Scoring Formula & Bonuses')}</span></div>
-            <ul class="space-y-1 list-disc list-inside">
-              <li><strong>${t('النقاط (PTS):', 'Points (PTS):')}</strong> ${t('كل 10 نقاط = +1، وأي باقي فوق العشرات = +1 (1-10 = 1، 11-20 = 2، 21-30 = 3).', 'Every 10 PTS = +1, plus +1 for any remainder (1-10 = 1, 11-20 = 2, 21-30 = 3).')}</li>
-              <li><strong>${t('الريباوند والأسيست والدفاع:', 'REB, AST & Defense:')}</strong> ${t('REB: 1-4 = +1 ثم +1 لكل 5 • AST: 1-4 = +1 ثم +2 لكل 5 • BLK = +1 • STL = +1.', 'REB: 1-4 = +1 then +1 per 5 • AST: 1-4 = +1 then +2 per 5 • BLK = +1 • STL = +1.')}</li>
-              <li><strong>${t('البونص:', 'Bonuses:')}</strong> ${t('5+ ثلاثيات = +2 • تقييم المباراة 8.0+/10 = +2.', '5+ 3PM = +2 • Match Rating 8.0+/10 = +2.')}</li>
-            </ul>
-          </div>
-
-          <div class="nba-soft-panel rounded-2xl p-3.5 space-y-1.5">
-            <div class="font-bold text-main flex items-center gap-1.5">${svgIcon('shop', 'w-4 h-4 text-amber-400')}<span>${t('الديدلاين، متجر البطاقات، وروكي أوف ذا يير ×2', 'Deadline, Chip Shop & ROTY 2x')}</span></div>
-            <ul class="space-y-1 list-disc list-inside">
-              <li><strong>${t('قفل الديدلاين:', 'Deadline Lock:')}</strong> ${t('يُقفل قبل انطلاق أول مباراة في الجولة بـ 15 دقيقة، وأي تعديل خلال الجولة يُحفظ تلقائياً في «تحضير الجولة القادمة».', 'Locks 15 minutes before the first game of the Round; edits during a live Round save to "Next Round Prep".')}</li>
-              <li>${t('الميزانية $120.0M (5 أساسيين + 3 دكة + روكي مجاني $0.0M) • الكابتن (C) = 2x • الاحتياطي (V) والتبديل التلقائي (Auto-Sub).', '$120.0M budget (5 starters + 3 bench + free Rookie $0.0M) • Captain (C) = 2x • Vice (V) & Auto-Sub.')}</li>
-              <li>${t('متجر البطاقات بالنقاط: مضاعفة ثلاثية 400 • بنش بوست 200 • روكي أوف ذا يير 50 (×2 للروكي) • تبديلات بلا حدود 800.', 'Points Chip Shop: Triple Multiplier 400 • Bench Boost 200 • Rookie of the Year 50 (2x Rookie) • Free Hit 800.')}</li>
-            </ul>
+        <div class="space-y-2.5">
+          <div class="nba-soft-panel rounded-2xl px-3.5 py-1.5">
+            ${row(t('الميزانية وتكوين الفريق', 'Budget & Squad'), t('خمسة أساسيين وثلاثة احتياط بالإضافة إلى لاعب روكي مجاني.', '5 starters, 3 bench players, plus 1 free rookie slot.'), '$120M', 'sky')}
+            ${row(t('الكابتن والتبديل التلقائي', 'Captain & Auto-Sub'), t('تضاعف نقاط الكابتن، ويدخل أعلى لاعب نقاط من الاحتياط مكان الغائب أو الذي في راحة.', 'Captain earns double points; highest-scoring bench player auto-subs for absent or resting starters.'), '×2', 'gold')}
+            ${row(t('إغلاق الديدلاين والقفل', 'Deadline & Player Lock'), t('يغلق قبل أول مباراة، ويُقفل كل لاعب لديه مباراة حتى تنتهي مباراته رسمياً.', 'Locks before tip-off; playing squad members lock until their game ends officially.'), '15m', 'neutral')}
+            ${row(t('التبديلات المجانية والخصم', 'Free Transfers & Cost'), t('تبديل مجاني كل جولة بحد أقصى تبديلين، وأي تبديل إضافي يخصم نقاطاً.', '1 free transfer per round (max 2 stored); extra transfers incur a point deduction.'), '-50', 'red')}
+            ${row(t('متجر البطاقات', 'Chip Shop'), t('مضاعفة ثلاثية، بنش بوست، روكي أوف ذا يير، وتبديلات بلا حدود من نقاطك دون نقص الترتيب.', 'Triple Multiplier, Bench Boost, Rookie of the Year, and Free Hit using earned points without affecting rank.'), '4', 'pos')}
           </div>
         </div>
       `;
@@ -3117,98 +3170,547 @@
       `;
     }
 
+    function getIosInstallClipSteps(mode = iosClipState.mode) {
+      const en = isEn();
+      const stepX = en
+        ? { key: 'open_safari', title: 'Open the link in Safari first', desc: 'Inside X in-app browser, tap the Safari compass icon at the bottom right.' }
+        : { key: 'open_safari', title: 'افتح الرابط في Safari أولاً', desc: 'من متصفح تويتر X، اضغط أيقونة بوصلة Safari أسفل الشاشة.' };
+      const safariSteps = en ? [
+        { key: 'safari_dots', title: 'Tap the 3-dots circle (•••) at bottom-left', desc: 'Tap the translucent circular 3-dots button next to the Safari bar.' },
+        { key: 'safari_share', title: 'Tap "Share" from the popup menu', desc: 'Select Share from the quick glass menu that pops up.' },
+        { key: 'sheet_more', title: 'Tap "More (•••)" at the bottom of the sheet', desc: 'Below contacts, apps, Copy, Reading List & Bookmark, tap More (•••).' },
+        { key: 'add_home', title: 'Select "Add to Home Screen"', desc: 'Tap Add to Home Screen at the bottom of the expanded menu.' },
+        { key: 'confirm_add', title: 'Tap "Add" at the top corner', desc: 'Confirm the app name and icon to place it on your Home Screen.' },
+        { key: 'done', title: 'Done! Opens full-screen', desc: 'Launch NBA Fantasy anytime from your Home Screen like a native app.' }
+      ] : [
+        { key: 'safari_dots', title: 'اضغط الثلاث نقاط الدائرية (•••) أسفل اليسار', desc: 'الزر الدائري الشفاف أسفل يسار متصفح Safari الحديث.' },
+        { key: 'safari_share', title: 'اضغط على «مشاركة» من القائمة', desc: 'ستظهر قائمة زجاجية سريعة، اختر منها زر «مشاركة».' },
+        { key: 'sheet_more', title: 'اضغط على الثلاث نقاط «المزيد (•••)»', desc: 'أسفل قائمة الأشخاص والتطبيقات والنسخ، اضغط زر «المزيد».' },
+        { key: 'add_home', title: 'اختر «إضافة إلى الصفحة الرئيسية» بالأسفل', desc: 'ستظهر الخيارات الإضافية بالأسفل، اضغط «إضافة إلى الصفحة الرئيسية».' },
+        { key: 'confirm_add', title: 'اضغط «إضافة» في الزاوية العلوية', desc: 'تأكيد الاسم والأيقونة لتثبيتها مباشرة على شاشة الآيفون.' },
+        { key: 'done', title: 'جاهز! افتحه الآن كتطبيق مستقل', desc: 'ستجد أيقونة «فانتازي NBA» على شاشتك الرئيسية بملء الشاشة.' }
+      ];
+      return mode === 'x' ? [stepX, ...safariSteps] : safariSteps;
+    }
+
+    function applyIosInstallClipScene() {
+      const modal = document.getElementById('pwa-install-modal');
+      if (!modal || modal.classList.contains('hidden')) return;
+
+      const steps = getIosInstallClipSteps(iosClipState.mode);
+      if (iosClipState.stepIndex >= steps.length) iosClipState.stepIndex = 0;
+      const current = steps[iosClipState.stepIndex];
+      const en = isEn();
+
+      const phoneStepNum = document.getElementById('clip-phone-step-num');
+      const phoneCaption = document.getElementById('clip-phone-caption');
+      if (phoneStepNum) phoneStepNum.textContent = String(iosClipState.stepIndex + 1);
+      if (phoneCaption) phoneCaption.textContent = current.title;
+
+      // شريط التقدم العلوي بأسلوب Stories
+      const bars = document.getElementById('clip-progress-bars');
+      if (bars) {
+        bars.innerHTML = steps.map((_, idx) => `
+          <div class="h-1 flex-1 rounded-full overflow-hidden bg-white/15">
+            <div class="h-full rounded-full transition-all duration-500 ${
+              idx < iosClipState.stepIndex ? 'w-full bg-orange-400' : idx === iosClipState.stepIndex ? 'w-full bg-orange-500' : 'w-0 bg-transparent'
+            }"></div>
+          </div>
+        `).join('');
+      }
+
+      // تحديث قائمة الخطوات التفاعلية
+      const listEl = document.getElementById('clip-steps-list');
+      if (listEl) {
+        listEl.innerHTML = steps.map((s, idx) => {
+          const active = idx === iosClipState.stepIndex;
+          return `
+            <button type="button" onclick="selectIosClipStep(${idx})"
+                    class="w-full ${en ? 'text-left' : 'text-right'} px-3 py-2 rounded-2xl border transition-all duration-300 flex items-start gap-2.5 ${
+                      active
+                        ? 'border-orange-500/60 shadow-md'
+                        : 'border-white/10 hover:border-white/20'
+                    }"
+                    style="${active ? 'background: rgba(249, 115, 22, 0.14);' : 'background: rgba(15, 23, 42, 0.55);'}">
+              <span class="w-5 h-5 rounded-full text-[11px] font-extrabold font-num flex items-center justify-center shrink-0 mt-0.5 ${
+                active ? 'bg-orange-500 text-white' : 'bg-slate-800 text-slate-400'
+              }">${idx + 1}</span>
+              <span class="flex-1 min-w-0">
+                <span class="block text-xs font-bold ${active ? 'text-white' : 'text-slate-200'} leading-snug">${escapeHtml(s.title)}</span>
+                <span class="block text-[11px] text-slate-400 mt-0.5 leading-snug">${escapeHtml(s.desc)}</span>
+              </span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      // تحديث زر التشغيل/الإيقاف
+      const playLbl = document.getElementById('clip-play-label');
+      const playIco = document.getElementById('clip-play-icon');
+      if (playLbl) playLbl.textContent = iosClipState.isPlaying ? t('إيقاف مؤقت', 'Pause') : t('تشغيل المقطع', 'Play');
+      if (playIco) {
+        playIco.innerHTML = iosClipState.isPlaying
+          ? '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>'
+          : '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>';
+      }
+
+      const xBar = document.getElementById('clip-x-bar');
+      const safariBar = document.getElementById('clip-safari-bar');
+      const safariDotsBtn = document.getElementById('clip-safari-dots-btn');
+      const safariDotsMenu = document.getElementById('clip-safari-dots-menu');
+      const shareSheet = document.getElementById('clip-ios-share-sheet');
+      const moreSheet = document.getElementById('clip-ios-more-sheet');
+      const confirmSheet = document.getElementById('clip-ios-confirm-sheet');
+      const homeScreen = document.getElementById('clip-ios-home-screen');
+      const installedIcon = document.getElementById('clip-installed-icon');
+      const cursor = document.getElementById('clip-touch-cursor');
+      if (!xBar || !safariBar || !safariDotsBtn || !safariDotsMenu || !shareSheet || !moreSheet || !confirmSheet || !homeScreen || !installedIcon || !cursor) return;
+
+      // إعادة ضبط جميع المشاهد
+      xBar.classList.add('translate-y-full', 'opacity-0');
+      safariBar.classList.remove('translate-y-full', 'opacity-0');
+
+      safariDotsBtn.classList.remove('ring-2', 'ring-orange-400', 'text-orange-300');
+      safariDotsBtn.style.background = 'rgba(255, 255, 255, 0.16)';
+      safariDotsBtn.style.boxShadow = '0 6px 18px rgba(0, 0, 0, 0.35)';
+
+      safariDotsMenu.classList.add('scale-90', 'opacity-0', 'pointer-events-none');
+      safariDotsMenu.classList.remove('scale-100', 'opacity-100');
+
+      shareSheet.classList.add('translate-y-full', 'opacity-0');
+      moreSheet.classList.add('translate-y-full', 'opacity-0');
+      confirmSheet.classList.add('translate-y-full', 'opacity-0');
+      homeScreen.classList.add('opacity-0', 'pointer-events-none', 'scale-95');
+      installedIcon.classList.add('scale-50');
+      installedIcon.classList.remove('scale-100');
+      cursor.classList.remove('opacity-0');
+
+      if (current.key === 'open_safari') {
+        safariBar.classList.add('translate-y-full', 'opacity-0');
+        xBar.classList.remove('translate-y-full', 'opacity-0');
+        cursor.style.left = '87%';
+        cursor.style.top = '91%';
+      } else if (current.key === 'safari_dots') {
+        safariDotsBtn.classList.add('ring-2', 'ring-orange-400', 'text-orange-300');
+        safariDotsBtn.style.background = 'rgba(249, 115, 22, 0.30)';
+        safariDotsBtn.style.boxShadow = '0 0 22px rgba(249, 115, 22, 0.65)';
+        cursor.style.left = '12%';
+        cursor.style.top = '90%';
+      } else if (current.key === 'safari_share') {
+        safariDotsMenu.classList.remove('scale-90', 'opacity-0', 'pointer-events-none');
+        safariDotsMenu.classList.add('scale-100', 'opacity-100');
+        cursor.style.left = '34%';
+        cursor.style.top = '64%';
+      } else if (current.key === 'sheet_more') {
+        shareSheet.classList.remove('translate-y-full', 'opacity-0');
+        cursor.style.left = '50%';
+        cursor.style.top = '88%';
+      } else if (current.key === 'add_home') {
+        moreSheet.classList.remove('translate-y-full', 'opacity-0');
+        cursor.style.left = '50%';
+        cursor.style.top = '83%';
+      } else if (current.key === 'confirm_add') {
+        confirmSheet.classList.remove('translate-y-full', 'opacity-0');
+        cursor.style.left = en ? '84%' : '16%';
+        cursor.style.top = '29%';
+      } else if (current.key === 'done') {
+        safariBar.classList.add('translate-y-full', 'opacity-0');
+        homeScreen.classList.remove('opacity-0', 'pointer-events-none', 'scale-95');
+        setTimeout(() => {
+          const ic = document.getElementById('clip-installed-icon');
+          if (ic) {
+            ic.classList.remove('scale-50');
+            ic.classList.add('scale-100');
+          }
+        }, 120);
+        cursor.classList.add('opacity-0');
+      }
+    }
+
+    function restartIosInstallClipTimer() {
+      stopIosInstallClipTimer();
+      if (!iosClipState.isPlaying) return;
+      iosClipState.timerId = setInterval(() => {
+        const modal = document.getElementById('pwa-install-modal');
+        if (!modal || modal.classList.contains('hidden')) {
+          stopIosInstallClipTimer();
+          return;
+        }
+        const steps = getIosInstallClipSteps(iosClipState.mode);
+        iosClipState.stepIndex = (iosClipState.stepIndex + 1) % steps.length;
+        applyIosInstallClipScene();
+      }, 2600);
+    }
+
+    window.setIosClipMode = function(newMode) {
+      iosClipState.mode = newMode === 'x' ? 'x' : 'safari';
+      iosClipState.stepIndex = 0;
+      iosClipState.isPlaying = true;
+      renderPwaInstallModalContent();
+      applyIosInstallClipScene();
+      restartIosInstallClipTimer();
+    };
+
+    window.selectIosClipStep = function(idx) {
+      const steps = getIosInstallClipSteps(iosClipState.mode);
+      iosClipState.stepIndex = Math.max(0, Math.min(steps.length - 1, Number(idx || 0)));
+      applyIosInstallClipScene();
+      restartIosInstallClipTimer();
+    };
+
+    window.toggleIosClipPlayback = function() {
+      iosClipState.isPlaying = !iosClipState.isPlaying;
+      applyIosInstallClipScene();
+      restartIosInstallClipTimer();
+    };
+
+    window.replayIosInstallClip = function() {
+      iosClipState.stepIndex = 0;
+      iosClipState.isPlaying = true;
+      applyIosInstallClipScene();
+      restartIosInstallClipTimer();
+    };
+
+    window.dismissIosInstallClipForever = function() {
+      try { localStorage.setItem(IOS_INSTALL_CLIP_DISMISSED_KEY, '1'); } catch (e) {}
+      closePwaInstallModal();
+    };
+
     function renderPwaInstallModalContent() {
       const box = document.getElementById('pwa-install-modal-content');
       if (!box) return;
-      const ios = isIosDevice();
+      const en = isEn();
+      const hasAndroidPrompt = Boolean(window.__DEFERRED_INSTALL_PROMPT__ && typeof window.__DEFERRED_INSTALL_PROMPT__.prompt === 'function');
+      const contacts = en ? ['Omar', 'Saud', 'Khalid', 'Faisal'] : ['عُمر', 'سعود', 'خالد', 'فيصل'];
+      const contactInitials = en ? ['O', 'S', 'K', 'F'] : ['ع', 'س', 'خ', 'ف'];
+      const currR = getCurrentRoundNumber();
+      const inAppX = isInAppSocialBrowser();
+
       box.innerHTML = `
         <div class="flex items-start justify-between gap-3">
-          <div class="flex items-center gap-3">
-            ${renderAppLogoSVG('w-12 h-12', true)}
-            <div class="space-y-1">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold" style="background: var(--accent-soft); color: var(--accent);">
-                ${t('تثبيت سريع • بملء الشاشة', 'Quick Install • Full Screen')}
-              </span>
-              <h3 class="text-base sm:text-lg font-extrabold text-main">${t('تثبيت فانتازي NBA كتطبيق', 'Install NBA Fantasy as App')}</h3>
+          <div class="flex items-center gap-3 min-w-0">
+            ${renderAppLogoSVG('w-11 h-11', true)}
+            <div class="space-y-0.5 min-w-0">
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold"
+                   style="background: var(--accent-soft); color: var(--accent);">
+                <span class="w-1.5 h-1.5 rounded-full bg-orange-400"></span>
+                <span>${t('تثبيت سريع • بملء الشاشة', 'Quick Install • Full Screen')}</span>
+              </div>
+              <h3 class="text-base sm:text-xl font-extrabold text-main leading-tight">${t('ثبّت فانتازي NBA كتطبيق على جوالك', 'Install NBA Fantasy as an App')}</h3>
             </div>
           </div>
-          <button type="button" onclick="closePwaInstallModal()" aria-label="${t('إغلاق', 'Close')}" class="w-8 h-8 rounded-xl btn-ghost text-xs font-bold shrink-0">✕</button>
+          <button type="button" onclick="closePwaInstallModal()" aria-label="${t('إغلاق', 'Close')}" class="w-8 h-8 rounded-xl btn-ghost inline-flex items-center justify-center shrink-0">${svgIcon('x', 'w-4 h-4')}</button>
         </div>
 
-        <p class="text-xs sm:text-sm text-sec leading-relaxed">
-          ${t(
-            'أضف التطبيق إلى شاشتك الرئيسية لتفتحه بضغطة واحدة بملء الشاشة بدون شريط المتصفح وبسرعة التطبيقات الأصلية:',
-            'Add the app to your home screen to open it full-screen with one tap—no browser bars and instant access:'
-          )}
-        </p>
-
-        <div class="space-y-3">
-          <!-- دليل الآيفون (Safari) بخطوتين بصريتين واضحتين بأيقونات SVG -->
-          <div class="nba-soft-panel rounded-2xl p-4 space-y-3 border" style="border-color: rgba(255, 107, 0, 0.30);">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 text-xs font-extrabold text-main">
-                ${renderAppleLogoSVG('w-4 h-4')}
-                <span>${t('على الآيفون (متصفح Safari)', 'On iPhone (Safari Browser)')}</span>
-              </div>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--accent);">${t('خطوتان فقط', '2 Quick Steps')}</span>
+        ${hasAndroidPrompt ? `
+          <div class="rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2.5 border"
+               style="background: rgba(34, 197, 94, 0.12); border-color: rgba(34, 197, 94, 0.42);">
+            <div class="text-xs sm:text-sm font-bold text-main inline-flex items-center gap-2">
+              ${svgIcon('smartphone', 'w-4 h-4 text-pos shrink-0')}
+              <span>${t('جهازك يدعم التثبيت المباشر بضغطة واحدة.', 'Your device supports instant one-tap app installation.')}</span>
             </div>
+            <button type="button" onclick="handlePwaInstallClick()" class="px-4 py-2 rounded-xl btn-primary text-xs font-extrabold whitespace-nowrap">
+              ${t('تثبيت الآن', 'Install Now')}
+            </button>
+          </div>
+        ` : ''}
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div class="rounded-xl p-3 flex items-start gap-2.5 border" style="background: var(--bg-card); border-color: var(--border-subtle);">
-                <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-accent" style="background: var(--accent-soft); border: 1px solid var(--accent-border);">
-                  ${svgIcon('share', 'w-5 h-5')}
-                </div>
-                <div class="min-w-0 space-y-0.5">
-                  <div class="text-[10.5px] font-extrabold text-accent">${t('الخطوة 1', 'Step 1')}</div>
-                  <p class="text-xs font-bold text-main leading-snug">${t('اضغط زر المشاركة أسفل Safari', 'Tap the Share button at the bottom of Safari')}</p>
-                </div>
-              </div>
+        ${inAppX ? `
+          <div class="rounded-2xl px-3.5 py-2.5 flex items-center gap-2 text-xs font-bold border"
+               style="background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.42); color: #FDE68A;">
+            ${svgIcon('alert', 'w-4 h-4 shrink-0 text-amber-400')}
+            <span>${t('أنت تتصفح من داخل تطبيق خارجي — اضغط أيقونة بوصلة Safari أسفل الشاشة أولاً ثم اتبع الخطوات.', 'Opened in an in-app browser — tap the Safari compass icon at the bottom first, then follow the steps.')}</span>
+          </div>
+        ` : ''}
 
-              <div class="rounded-xl p-3 flex items-start gap-2.5 border" style="background: var(--bg-card); border-color: var(--border-subtle);">
-                <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-pos" style="background: var(--positive-soft); border: 1px solid rgba(34, 197, 94, 0.36);">
-                  ${svgIcon('plusSquare', 'w-5 h-5')}
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <!-- إطار الآيفون المتحرك الحي -->
+          <div class="lg:col-span-6 flex justify-center">
+            <div class="relative w-[274px] sm:w-[296px] h-[556px] sm:h-[586px] rounded-[46px] bg-[#0B0F18] p-[10px] shadow-[0_20px_60px_rgba(0,0,0,0.72)] ring-1 ring-white/15 border border-slate-800 select-none">
+              <div class="relative w-full h-full rounded-[36px] bg-[#0B111C] overflow-hidden flex flex-col border border-white/5">
+                <!-- شريط حالة iOS + Dynamic Island -->
+                <div class="relative z-40 h-10 px-5 flex items-center justify-between text-[10.5px] font-semibold text-white bg-gradient-to-b from-black/50 to-transparent shrink-0" dir="ltr">
+                  <span class="font-en tracking-tight">9:41</span>
+                  <div class="absolute left-1/2 -translate-x-1/2 top-2 w-[82px] h-[22px] bg-black rounded-full border border-white/5 flex items-center justify-end pr-2">
+                    <div class="w-2 h-2 rounded-full bg-slate-900 ring-1 ring-sky-500/30"></div>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <svg class="w-3 h-3 text-white" viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="15" width="3" height="6" rx="1"/><rect x="7" y="12" width="3" height="9" rx="1"/><rect x="12" y="8" width="3" height="13" rx="1"/><rect x="17" y="4" width="3" height="17" rx="1"/></svg>
+                    <svg class="w-3 h-3 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/></svg>
+                    <div class="w-4 h-2 rounded-[2.5px] border border-white/70 p-[1px] flex items-center"><div class="w-full h-full bg-white rounded-[1px]"></div></div>
+                  </div>
                 </div>
-                <div class="min-w-0 space-y-0.5">
-                  <div class="text-[10.5px] font-extrabold text-pos">${t('الخطوة 2', 'Step 2')}</div>
-                  <p class="text-xs font-bold text-main leading-snug">${t('اختر "إضافة إلى الصفحة الرئيسية" ثم إضافة', 'Select "Add to Home Screen", then tap Add')}</p>
+
+                <!-- مسرح المشاهد المتحركة -->
+                <div class="relative flex-1 overflow-hidden">
+                  <!-- شريط التقدم العلوي Stories -->
+                  <div id="clip-progress-bars" class="absolute inset-x-3 top-1.5 z-40 flex items-center gap-1"></div>
+
+                  <!-- شريط عنوان الخطوة الحالية -->
+                  <div class="absolute inset-x-2.5 top-4 z-40 px-2.5 py-1.5 rounded-xl bg-slate-950/90 backdrop-blur-md border border-orange-500/35 flex items-center gap-2 shadow-lg">
+                    <span id="clip-phone-step-num" class="w-5 h-5 rounded-full bg-orange-500 text-white text-[10px] font-extrabold font-num flex items-center justify-center shrink-0">1</span>
+                    <span id="clip-phone-caption" class="text-[10px] font-bold text-white truncate"></span>
+                  </div>
+
+                  <!-- خلفية مصغرة لتطبيق فانتازي NBA -->
+                  <div class="absolute inset-0 pt-14 px-2.5 pb-16 flex flex-col gap-2 bg-gradient-to-b from-[#0B111C] via-[#0E1626] to-[#080D17]">
+                    <div class="flex items-center justify-between px-2.5 py-2 rounded-xl bg-slate-900/80 border border-white/5">
+                      <div class="flex items-center gap-2">
+                        <div class="w-6 h-6 rounded-lg bg-[#0B0F17] border border-orange-500/40 flex items-center justify-center">
+                          ${renderAppLogoSVG('w-4 h-4', false)}
+                        </div>
+                        <div>
+                          <div class="text-[9.5px] font-bold text-white leading-none">${t('فانتازي NBA', 'NBA Fantasy')}</div>
+                          <div class="text-[8px] text-orange-400 mt-0.5">${t(`الجولة ${currR}`, `Round ${currR}`)}</div>
+                        </div>
+                      </div>
+                      <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[8px] font-bold text-emerald-300">LIVE</span>
+                    </div>
+
+                    <div class="p-2.5 rounded-2xl bg-slate-900/75 border border-orange-500/25">
+                      <div class="flex items-center justify-between text-[8.5px] text-slate-400">
+                        <span>${t('تشكيلتي النشطة', 'Active Squad')}</span>
+                        <span class="text-orange-400 font-num font-bold" dir="ltr">88 PTS</span>
+                      </div>
+                      <div class="mt-2 h-24 rounded-xl bg-[#0A1220] border border-orange-500/25 relative overflow-hidden flex flex-col justify-between p-2">
+                        <div class="absolute inset-x-8 top-0 h-10 border-x border-b border-orange-500/25 rounded-b-xl pointer-events-none"></div>
+                        <div class="grid grid-cols-3 gap-1.5 relative z-10">
+                          <div class="h-8 rounded-lg bg-indigo-950/80 border border-indigo-400/25"></div>
+                          <div class="h-8 rounded-lg bg-amber-950/80 border border-amber-400/35"></div>
+                          <div class="h-8 rounded-lg bg-emerald-950/80 border border-emerald-400/25"></div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5 px-4 relative z-10">
+                          <div class="h-8 rounded-lg bg-sky-950/80 border border-sky-400/25"></div>
+                          <div class="h-8 rounded-lg bg-rose-950/80 border border-rose-400/25"></div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                      <div class="p-2 rounded-xl bg-slate-900/70 border border-white/5"><div class="w-4 h-4 rounded-md bg-orange-500/20 mb-1.5"></div><div class="w-14 h-2 rounded bg-slate-700"></div><div class="w-9 h-1.5 rounded bg-slate-800 mt-1"></div></div>
+                      <div class="p-2 rounded-xl bg-slate-900/70 border border-white/5"><div class="w-4 h-4 rounded-md bg-sky-500/20 mb-1.5"></div><div class="w-14 h-2 rounded bg-slate-700"></div><div class="w-9 h-1.5 rounded bg-slate-800 mt-1"></div></div>
+                    </div>
+                  </div>
+
+                  <!-- المشهد 0: شريط متصفح تويتر X الداخلي + أيقونة بوصلة Safari -->
+                  <div id="clip-x-bar" class="absolute inset-x-0 bottom-0 z-20 px-4 pt-2.5 pb-4 bg-[#12161F]/95 backdrop-blur-xl border-t border-white/10 transition-all duration-500 translate-y-full opacity-0" dir="ltr">
+                    <div class="flex items-center justify-between text-slate-400">
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+                      <svg class="w-4 h-4 opacity-40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+                      <div class="w-9 h-9 rounded-full bg-orange-500/25 ring-2 ring-orange-400 shadow-[0_0_20px_rgba(249,115,22,0.65)] flex items-center justify-center text-orange-300">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill="currentColor" fill-opacity="0.35"/>
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- المشهد 1: شريط Safari الحديث + زر الثلاث نقاط الدائري الشفاف أسفل اليسار -->
+                  <div id="clip-safari-bar" class="absolute inset-x-0 bottom-0 z-20 px-2.5 pt-2 pb-4 transition-all duration-500" dir="ltr">
+                    <div class="flex items-center gap-2">
+                      <div id="clip-safari-dots-btn" class="relative w-9 h-9 rounded-full backdrop-blur-xl border border-white/25 flex items-center justify-center text-white shrink-0 transition-all duration-300">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+                      </div>
+                      <div class="flex-1 h-9 px-3 rounded-full bg-white/12 backdrop-blur-xl border border-white/15 flex items-center justify-between text-[10px] text-slate-200 font-en shadow-lg">
+                        <svg class="w-3 h-3 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+                        <div class="flex items-center gap-1">
+                          <svg class="w-2.5 h-2.5 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                          <span>nba-fantasy-app</span>
+                        </div>
+                        <svg class="w-3 h-3 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- المشهد 2: القائمة الزجاجية المنبثقة فوق زر الثلاث نقاط -> زر مشاركة -->
+                  <div id="clip-safari-dots-menu" class="absolute left-2.5 bottom-14 z-30 w-40 rounded-2xl bg-[#1E2430]/95 backdrop-blur-2xl border border-white/15 p-1.5 shadow-[0_14px_40px_rgba(0,0,0,0.7)] transition-all duration-300 origin-bottom-left scale-90 opacity-0 pointer-events-none">
+                    <div class="px-2.5 py-2 rounded-xl bg-orange-500/20 border border-orange-500 flex items-center justify-between text-[11px] font-bold text-white shadow-[0_0_16px_rgba(249,115,22,0.3)]">
+                      <span>${t('مشاركة', 'Share')}</span>
+                      <svg class="w-3.5 h-3.5 text-orange-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+                    </div>
+                    <div class="px-2.5 py-1.5 rounded-xl flex items-center justify-between text-[10px] text-slate-400">
+                      <span>${t('البحث في الصفحة', 'Find on Page')}</span>
+                      <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    </div>
+                    <div class="px-2.5 py-1.5 rounded-xl flex items-center justify-between text-[10px] text-slate-400">
+                      <span>${t('إعدادات الموقع', 'Website Settings')}</span>
+                      <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M4.93 4.93l2.12 2.12m9.9 9.9 2.12 2.12M2 12h3m14 0h3M4.93 19.07l2.12-2.12m9.9-9.9 2.12-2.12"/></svg>
+                    </div>
+                  </div>
+
+                  <!-- المشهد 3: قائمة المشاركة الأصلية (الأشخاص + التطبيقات + النسخ + المزيد •••) -->
+                  <div id="clip-ios-share-sheet" class="absolute inset-x-0 bottom-0 z-30 bg-[#1C1F26] rounded-t-[24px] border-t border-white/15 p-2.5 pb-5 shadow-2xl transition-all duration-500 translate-y-full opacity-0">
+                    <div class="w-8 h-1 rounded-full bg-slate-600 mx-auto mb-2"></div>
+                    <div class="flex items-center gap-2 pb-2 border-b border-white/10">
+                      <div class="w-7 h-7 rounded-lg bg-[#0B0F17] border border-white/15 flex items-center justify-center shrink-0">
+                        ${renderAppLogoSVG('w-4 h-4', false)}
+                      </div>
+                      <div class="min-w-0">
+                        <div class="text-[10.5px] font-bold text-white truncate">${t('فانتازي NBA', 'NBA Fantasy')}</div>
+                        <div class="text-[8.5px] text-slate-400 truncate font-en" dir="ltr">ali-almeyman.github.io</div>
+                      </div>
+                    </div>
+
+                    <div class="grid grid-cols-4 gap-1.5 py-2 border-b border-white/10 text-center">
+                      ${contacts.map((cname, ci) => {
+                        const cColors = ['bg-sky-500/25 border-sky-400/40 text-sky-200', 'bg-emerald-500/25 border-emerald-400/40 text-emerald-200', 'bg-violet-500/25 border-violet-400/40 text-violet-200', 'bg-amber-500/25 border-amber-400/40 text-amber-200'];
+                        return `
+                          <div class="flex flex-col items-center gap-0.5">
+                            <div class="w-8 h-8 rounded-full border flex items-center justify-center text-[9.5px] font-bold ${cColors[ci]}">${contactInitials[ci]}</div>
+                            <span class="text-[8px] text-slate-400 truncate w-full">${cname}</span>
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+
+                    <div class="grid grid-cols-4 gap-1.5 py-2 border-b border-white/10 text-center">
+                      <div class="flex flex-col items-center gap-0.5"><div class="w-8 h-8 rounded-lg bg-emerald-600/80 flex items-center justify-center text-white text-[9px] font-bold font-en">WA</div><span class="text-[8px] text-slate-400 font-en">WhatsApp</span></div>
+                      <div class="flex flex-col items-center gap-0.5"><div class="w-8 h-8 rounded-lg bg-black border border-white/15 flex items-center justify-center text-white text-[10px] font-bold font-en">X</div><span class="text-[8px] text-slate-400 font-en">X</span></div>
+                      <div class="flex flex-col items-center gap-0.5"><div class="w-8 h-8 rounded-lg bg-green-500/80 flex items-center justify-center text-white"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></svg></div><span class="text-[8px] text-slate-400">${t('الرسائل', 'Messages')}</span></div>
+                      <div class="flex flex-col items-center gap-0.5"><div class="w-8 h-8 rounded-lg bg-sky-500/80 flex items-center justify-center text-white"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></div><span class="text-[8px] text-slate-400">${t('البريد', 'Mail')}</span></div>
+                    </div>
+
+                    <div class="mt-2 flex flex-col gap-1">
+                      <div class="px-2.5 py-1.5 rounded-lg bg-[#272B35] flex items-center justify-between text-[9.5px] text-slate-300">
+                        <span>${t('نسخ', 'Copy')}</span>
+                        <svg class="w-3 h-3 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                      </div>
+                      <div class="px-2.5 py-1.5 rounded-lg bg-[#272B35] flex items-center justify-between text-[9.5px] text-slate-300">
+                        <span>${t('إضافة إلى قائمة القراءة', 'Add to Reading List')}</span>
+                        <svg class="w-3 h-3 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="14" r="3"/><circle cx="18" cy="14" r="3"/><path d="M9 14h6"/></svg>
+                      </div>
+                      <div class="px-2.5 py-1.5 rounded-lg bg-[#272B35] flex items-center justify-between text-[9.5px] text-slate-300">
+                        <span>${t('إضافة إشارة مرجعية', 'Add Bookmark')}</span>
+                        <svg class="w-3 h-3 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                      </div>
+                      <div class="px-2.5 py-1.5 rounded-xl bg-orange-500/20 border-2 border-orange-500 flex items-center justify-between text-[10.5px] font-bold text-white shadow-[0_0_18px_rgba(249,115,22,0.35)]">
+                        <span>${t('المزيد', 'More')}</span>
+                        <span class="w-5 h-5 rounded-full bg-orange-500/25 border border-orange-400/60 flex items-center justify-center text-orange-300">
+                          <svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- المشهد 4: القائمة الموسّعة -> إضافة إلى الصفحة الرئيسية بالأسفل -->
+                  <div id="clip-ios-more-sheet" class="absolute inset-x-0 bottom-0 z-30 bg-[#1C1F26] rounded-t-[24px] border-t border-white/15 p-3 pb-6 shadow-2xl transition-all duration-500 translate-y-full opacity-0">
+                    <div class="w-8 h-1 rounded-full bg-slate-600 mx-auto mb-2"></div>
+                    <div class="flex items-center justify-between pb-2 mb-2 border-b border-white/10">
+                      <span class="text-[11px] font-bold text-white">${t('المزيد من الخيارات', 'More Actions')}</span>
+                      <span class="w-5 h-5 rounded-full bg-white/10 flex items-center justify-center text-slate-300">${svgIcon('x', 'w-3 h-3')}</span>
+                    </div>
+                    <div class="flex flex-col gap-1.5">
+                      <div class="px-2.5 py-1.5 rounded-xl bg-[#272B35] flex items-center justify-between text-[10px] text-slate-400"><span>${t('إضافة إلى المفضلة', 'Add to Favorites')}</span>${svgIcon('star', 'w-3.5 h-3.5')}</div>
+                      <div class="px-2.5 py-1.5 rounded-xl bg-[#272B35] flex items-center justify-between text-[10px] text-slate-400"><span>${t('البحث في الصفحة', 'Find on Page')}</span><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></div>
+                      <div class="px-2.5 py-1.5 rounded-xl bg-[#272B35] flex items-center justify-between text-[10px] text-slate-400"><span>${t('طباعة', 'Print')}</span><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></div>
+                      <div class="mt-1 px-2.5 py-2.5 rounded-xl bg-orange-500/20 border-2 border-orange-500 flex items-center justify-between text-[11px] font-bold text-white shadow-[0_0_20px_rgba(249,115,22,0.35)]">
+                        <span>${t('إضافة إلى الصفحة الرئيسية', 'Add to Home Screen')}</span>
+                        <svg class="w-4 h-4 text-orange-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- المشهد 5: شاشة التأكيد -> زر إضافة الأزرق -->
+                  <div id="clip-ios-confirm-sheet" class="absolute inset-x-0 bottom-0 z-30 h-[76%] bg-[#181B22] rounded-t-[24px] border-t border-white/15 p-3.5 flex flex-col gap-3.5 shadow-2xl transition-all duration-500 translate-y-full opacity-0">
+                    <div class="flex items-center justify-between text-[11px]">
+                      <span class="text-slate-400">${t('إلغاء', 'Cancel')}</span>
+                      <span class="font-bold text-white">${t('إضافة إلى الصفحة الرئيسية', 'Add to Home Screen')}</span>
+                      <span class="px-2.5 py-1 rounded-lg bg-sky-500 text-white font-bold shadow-[0_0_16px_rgba(14,165,233,0.55)]">${t('إضافة', 'Add')}</span>
+                    </div>
+                    <div class="mt-1 p-3 rounded-2xl bg-[#232732] border border-white/10 flex items-center gap-3">
+                      <div class="w-12 h-12 rounded-2xl bg-[#0B0F17] border border-orange-500/40 flex items-center justify-center shadow-lg shrink-0">
+                        ${renderAppLogoSVG('w-7 h-7', false)}
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <div class="text-xs font-bold text-white">${t('فانتازي NBA', 'NBA Fantasy')}</div>
+                        <div class="h-px bg-white/10 my-1.5"></div>
+                        <div class="text-[9.5px] text-slate-400 font-en truncate" dir="ltr">ali-almeyman.github.io/nba-fantasy-app</div>
+                      </div>
+                    </div>
+                    <p class="text-[10.5px] text-slate-400 text-center leading-relaxed px-1">
+                      ${t('سيظهر التطبيق بأيقونته المستقلة على شاشتك الرئيسية ويفتح بملء الشاشة بدون شريط المتصفح.', 'The app icon appears on your Home Screen and launches full-screen without browser bars.')}
+                    </p>
+                  </div>
+
+                  <!-- المشهد 6: الشاشة الرئيسية للآيفون (تم التثبيت بنجاح) -->
+                  <div id="clip-ios-home-screen" class="absolute inset-0 z-30 bg-gradient-to-br from-[#0E172A] via-[#0B1120] to-[#1E1428] p-4 flex flex-col justify-between transition-all duration-500 opacity-0 pointer-events-none scale-95">
+                    <div class="grid grid-cols-4 gap-2.5 pt-10">
+                      <div class="flex flex-col items-center gap-1 opacity-45"><div class="w-11 h-11 rounded-2xl bg-slate-800 border border-white/10"></div><div class="w-7 h-1.5 rounded bg-slate-700"></div></div>
+                      <div class="flex flex-col items-center gap-1 opacity-45"><div class="w-11 h-11 rounded-2xl bg-slate-800 border border-white/10"></div><div class="w-7 h-1.5 rounded bg-slate-700"></div></div>
+                      <div class="flex flex-col items-center gap-1 opacity-45"><div class="w-11 h-11 rounded-2xl bg-slate-800 border border-white/10"></div><div class="w-7 h-1.5 rounded bg-slate-700"></div></div>
+                      <div id="clip-installed-icon" class="flex flex-col items-center gap-1 transition-all duration-500 scale-50">
+                        <div class="relative w-11 h-11 rounded-2xl bg-[#0B0F17] border-2 border-orange-500 shadow-[0_0_24px_rgba(249,115,22,0.55)] flex items-center justify-center">
+                          ${renderAppLogoSVG('w-6 h-6', false)}
+                          <span class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-emerald-500 border-2 border-[#0E172A] flex items-center justify-center">
+                            <svg class="w-2.5 h-2.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                          </span>
+                        </div>
+                        <span class="text-[8.5px] font-bold text-white whitespace-nowrap">${t('فانتازي NBA', 'NBA Fantasy')}</span>
+                      </div>
+                    </div>
+
+                    <div class="mx-auto px-3.5 py-2.5 rounded-2xl bg-emerald-500/15 border border-emerald-500/35 text-center backdrop-blur-md">
+                      <div class="text-xs font-extrabold text-emerald-300">${t('تم التثبيت بنجاح', 'Installed Successfully')}</div>
+                      <div class="text-[10px] text-slate-200 mt-0.5">${t('جاهز! افتحه الآن كتطبيق مستقل بملء الشاشة', 'Ready! Open it anytime full-screen')}</div>
+                    </div>
+
+                    <div class="mx-0.5 mb-1 p-2 rounded-3xl bg-white/10 backdrop-blur-md border border-white/10 grid grid-cols-4 gap-2.5">
+                      <div class="h-9 rounded-xl bg-white/10"></div><div class="h-9 rounded-xl bg-white/10"></div><div class="h-9 rounded-xl bg-white/10"></div><div class="h-9 rounded-xl bg-white/10"></div>
+                    </div>
+                  </div>
+
+                  <!-- مؤشر اللمس المتوهج Touch Ripple -->
+                  <div id="clip-touch-cursor" class="absolute z-50 pointer-events-none transition-all duration-700 ease-out opacity-0" style="left: 50%; top: 88%;">
+                    <div class="relative -translate-x-1/2 -translate-y-1/2">
+                      <span class="absolute inset-0 w-9 h-9 -m-2.5 rounded-full bg-orange-400/35 animate-ping"></span>
+                      <div class="w-4 h-4 rounded-full bg-white border-2 border-orange-500 shadow-[0_0_16px_rgba(249,115,22,0.9)]"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- مؤشر الشاشة السفلية -->
+                <div class="relative z-40 h-4 flex items-center justify-center shrink-0">
+                  <div class="w-24 h-1 rounded-full bg-white/35"></div>
                 </div>
               </div>
             </div>
           </div>
 
-          ${ios ? '' : `
-            <div class="nba-soft-panel rounded-2xl p-4 space-y-2.5">
-              <div class="flex items-center gap-2 text-xs font-extrabold text-main">
-                ${svgIcon('smartphone', 'w-4 h-4 text-pos')}
-                <span>${t('على الأندرويد (متصفح Chrome)', 'On Android (Chrome Browser)')}</span>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <div class="rounded-xl p-3 flex items-start gap-2.5 border" style="background: var(--bg-card); border-color: var(--border-subtle);">
-                  <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-pos" style="background: var(--positive-soft);">
-                    ${svgIcon('moreVertical', 'w-4 h-4')}
-                  </div>
-                  <div class="min-w-0 space-y-0.5">
-                    <div class="text-[10.5px] font-extrabold text-pos">${t('الخطوة 1', 'Step 1')}</div>
-                    <p class="text-xs font-bold text-main leading-snug">${t('اضغط قائمة النقاط الثلاث أعلى Chrome', 'Tap the three-dot menu in Chrome')}</p>
-                  </div>
-                </div>
-                <div class="rounded-xl p-3 flex items-start gap-2.5 border" style="background: var(--bg-card); border-color: var(--border-subtle);">
-                  <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-accent" style="background: var(--accent-soft);">
-                    ${svgIcon('plusSquare', 'w-4 h-4')}
-                  </div>
-                  <div class="min-w-0 space-y-0.5">
-                    <div class="text-[10.5px] font-extrabold text-accent">${t('الخطوة 2', 'Step 2')}</div>
-                    <p class="text-xs font-bold text-main leading-snug">${t('اختر "تثبيت التطبيق" أو "إضافة للشاشة الرئيسية"', 'Tap "Install App" or "Add to Home screen"')}</p>
-                  </div>
-                </div>
-              </div>
+          <!-- عمود التبديل بين Safari و X + الخطوات التفاعلية + أزرار التحكم -->
+          <div class="lg:col-span-6 flex flex-col gap-3">
+            <!-- تبديل الوضع: من Safari أو من تويتر X -->
+            <div class="p-1 rounded-2xl grid grid-cols-2 gap-1" style="background: var(--bg-input); border: 1px solid var(--border-subtle);">
+              <button type="button" id="clip-mode-safari-btn" onclick="setIosClipMode('safari')"
+                      class="py-2 px-3 rounded-xl text-xs font-bold transition ${iosClipState.mode === 'safari' ? 'btn-primary shadow-sm' : 'text-sec hover:text-main'}">
+                ${t('من متصفح Safari', 'From Safari')}
+              </button>
+              <button type="button" id="clip-mode-x-btn" onclick="setIosClipMode('x')"
+                      class="py-2 px-3 rounded-xl text-xs font-bold transition ${iosClipState.mode === 'x' ? 'btn-primary shadow-sm' : 'text-sec hover:text-main'}">
+                ${t('من داخل تويتر X', 'From X (Twitter)')}
+              </button>
             </div>
-          `}
-        </div>
 
-        <button type="button" onclick="closePwaInstallModal()" class="w-full py-3 rounded-xl btn-primary font-bold text-xs sm:text-sm">
-          ${t('فهمت، العودة للتطبيق', 'Got It, Back to App')}
-        </button>
+            <!-- قائمة الخطوات التفاعلية -->
+            <div id="clip-steps-list" class="flex flex-col gap-1.5"></div>
+
+            <!-- أزرار التحكم أسفل المقطع -->
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button type="button" onclick="toggleIosClipPlayback()" class="py-2.5 px-3 rounded-xl btn-ghost text-xs font-bold inline-flex items-center justify-center gap-1.5">
+                <span id="clip-play-icon" class="inline-flex"></span>
+                <span id="clip-play-label">${t('إيقاف مؤقت', 'Pause')}</span>
+              </button>
+              <button type="button" onclick="replayIosInstallClip()" class="py-2.5 px-3 rounded-xl btn-ghost text-xs font-bold inline-flex items-center justify-center gap-1.5">
+                ${svgIcon('refresh', 'w-3.5 h-3.5')}
+                <span>${t('إعادة المقطع', 'Replay Clip')}</span>
+              </button>
+            </div>
+
+            <button type="button" onclick="dismissIosInstallClipForever()" class="w-full py-2.5 px-4 rounded-xl btn-primary text-xs sm:text-sm font-extrabold">
+              ${t('فهمت، لاحقاً', 'Got it, later')}
+            </button>
+          </div>
+        </div>
       `;
     }
 
@@ -3372,6 +3874,7 @@
       renderDisclaimerModalContent();
       if (typeof renderUpdateAnnouncementModalContent === 'function') renderUpdateAnnouncementModalContent();
       renderPwaInstallModalContent();
+      applyIosInstallClipScene();
       if (typeof renderCaptainModalContent === 'function') renderCaptainModalContent();
       renderUnsavedModalContent();
       renderProfileModalContent();
@@ -3460,14 +3963,34 @@
       document.getElementById('support-modal')?.classList.add('hidden');
     };
 
-    window.openPwaInstallModal = function() {
+    window.openPwaInstallModal = function(initialMode = null) {
+      iosClipState.mode = initialMode === 'x' ? 'x' : (initialMode === 'safari' ? 'safari' : (isInAppSocialBrowser() ? 'x' : 'safari'));
+      iosClipState.stepIndex = 0;
+      iosClipState.isPlaying = true;
       renderPwaInstallModalContent();
       document.getElementById('pwa-install-modal')?.classList.remove('hidden');
+      syncModalScrollLock();
+      applyIosInstallClipScene();
+      restartIosInstallClipTimer();
     };
 
     window.closePwaInstallModal = function() {
+      stopIosInstallClipTimer();
       document.getElementById('pwa-install-modal')?.classList.add('hidden');
+      syncModalScrollLock();
     };
+
+    function maybeShowMobileInstallClipPrompt() {
+      try {
+        if (isPwaStandalone()) return;
+        if (!isMobileBrowserDevice()) return;
+        if (localStorage.getItem(IOS_INSTALL_CLIP_DISMISSED_KEY) === '1') return;
+        const discEl = document.getElementById('disclaimer-modal');
+        const updEl = document.getElementById('update-announcement-modal');
+        if ((discEl && !discEl.classList.contains('hidden')) || (updEl && !updEl.classList.contains('hidden'))) return;
+        openPwaInstallModal();
+      } catch (e) {}
+    }
 
     window.handlePwaInstallClick = async function() {
       const deferred = window.__DEFERRED_INSTALL_PROMPT__;
@@ -5951,6 +6474,12 @@
         ri.isCurrentRoundLocked = lockedNow;
         if (ri.status !== 'FINISHED' && ri.status !== 'LIVE') {
           ri.status = lockedNow ? 'LOCKED' : 'OPEN';
+        }
+        const rawNextSched = live.nextRoundTeamSchedule || ri.nextRoundTeamSchedule || ri.nextTeamRoundSchedule || {};
+        if (rawNextSched && Object.keys(rawNextSched).length > 0) {
+          ri.nextRoundTeamSchedule = cloneObj(rawNextSched);
+          ri.nextTeamRoundSchedule = cloneObj(rawNextSched);
+          window.__NEXT_ROUND_TEAM_SCHEDULE__ = cloneObj(rawNextSched);
         }
         leagueConfig.roundInfo = ri;
         syncMirrorWeekInfoFromRoundInfo();
@@ -9027,11 +9556,20 @@
           ` : ''}
 
           ${appState.hasUnsavedChanges ? `
-            <div class="nba-surface rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2" style="border-color: var(--positive); background: var(--positive-soft);">
-              <span class="text-xs sm:text-sm font-bold text-pos">${t(`لديك تعديلات غير محفوظة (${locked ? `للجولة ${nextR}` : `للجولة ${currR}`}) — اضغط حفظ لتثبيتها.`, `Unsaved edits (${locked ? `for Round ${nextR}` : `for Round ${currR}`}) — click Save to confirm.`)}</span>
-              <div class="flex gap-2">
-                <button onclick="discardDraftChanges()" class="px-3.5 py-2 rounded-xl btn-ghost text-xs font-semibold inline-flex items-center gap-1">${svgIcon('undo', 'w-3.5 h-3.5')}<span>${t('تراجع', 'Undo')}</span></button>
-                <button onclick="confirmDraftSquad()" class="px-5 py-2 rounded-xl btn-primary text-xs sm:text-sm font-bold">${t('حفظ وتأكيد التشكيلة', 'Save & Confirm Squad')}</button>
+            <div id="squad-unsaved-confirm-bar" class="nba-surface rounded-2xl p-3.5 space-y-2.5 border" style="border-color: var(--positive); background: var(--positive-soft);">
+              ${appState.advisorStagedNotice ? `
+                <div id="advisor-staged-banner" class="px-3 py-2 rounded-xl flex items-center gap-2 text-xs sm:text-sm font-extrabold border"
+                     style="background: rgba(255, 107, 0, 0.16); border-color: rgba(255, 107, 0, 0.55); color: #FDBA74;">
+                  ${svgIcon('sparkles', 'w-4 h-4 shrink-0 text-accent')}
+                  <span>${t('تم تجهيز التعديل المقترح — اضغط على (تثبيت التشكيلة) بالأسفل لاعتماد التغيير وحفظه نهائياً.', 'Suggested change staged — tap (Confirm & Save Squad) below to finalize and save it.')}</span>
+                </div>
+              ` : ''}
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs sm:text-sm font-bold text-pos">${t(`لديك تعديلات غير محفوظة (${locked ? `للجولة ${nextR}` : `للجولة ${currR}`}) — اضغط تثبيت لاعتمادها.`, `Unsaved edits (${locked ? `for Round ${nextR}` : `for Round ${currR}`}) — tap Confirm to save.`)}</span>
+                <div class="flex gap-2">
+                  <button type="button" onclick="discardDraftChanges()" class="px-3.5 py-2 rounded-xl btn-ghost text-xs font-semibold inline-flex items-center gap-1">${svgIcon('undo', 'w-3.5 h-3.5')}<span>${t('تراجع', 'Undo')}</span></button>
+                  <button type="button" id="squad-confirm-save-btn" onclick="confirmDraftSquad()" class="px-5 py-2 rounded-xl btn-primary text-xs sm:text-sm font-extrabold inline-flex items-center gap-1.5">${svgIcon('check', 'w-4 h-4')}<span>${t('تثبيت وحفظ التشكيلة', 'Confirm & Save Squad')}</span></button>
+                </div>
               </div>
             </div>
           ` : ''}
@@ -11708,6 +12246,7 @@
       }
 
       appState.hasUnsavedChanges = false;
+      appState.advisorStagedNotice = null;
       appState.swapSource = null;
       appState.transfersTargetSlot = null;
       saveCurrentAccountToStorage();
@@ -11741,6 +12280,7 @@
     window.discardDraftChanges = function() {
       appState.draftLineup = buildEditableDraftFromConfirmed(appState.confirmedLineup);
       appState.hasUnsavedChanges = false;
+      appState.advisorStagedNotice = null;
       appState.swapSource = null;
       appState.transfersTargetSlot = null;
       appState.aiSummaryText = '';
@@ -12647,160 +13187,213 @@
     }
 
     function renderRulesTab() {
-      const sections = [
+      const pillStyles = {
+        pos: 'background: rgba(34, 197, 94, 0.14); color: #4ADE80; border-color: rgba(34, 197, 94, 0.38);',
+        gold: 'background: rgba(245, 158, 11, 0.16); color: #FBBF24; border-color: rgba(245, 158, 11, 0.42);',
+        red: 'background: rgba(239, 68, 68, 0.15); color: #F87171; border-color: rgba(239, 68, 68, 0.40);',
+        sky: 'background: rgba(56, 189, 248, 0.15); color: #38BDF8; border-color: rgba(56, 189, 248, 0.40);',
+        purple: 'background: rgba(168, 85, 247, 0.16); color: #C084FC; border-color: rgba(168, 85, 247, 0.42);',
+        accent: 'background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border);'
+      };
+
+      const renderValueBadge = (val, tone = 'sky') => `
+        <span dir="ltr" class="font-num tabular inline-flex items-center justify-center min-w-[60px] px-2.5 py-1 rounded-xl text-xs sm:text-sm font-extrabold border shrink-0 whitespace-nowrap"
+              style="${pillStyles[tone] || pillStyles.sky}">${val}</span>
+      `;
+
+      const cards = [
         {
-          badge: t('أ • احتساب النقاط والحية', 'A • Scoring & Live'),
-          icon: svgIcon('basketball', 'w-5 h-5'),
-          title: t('نظام احتساب النقاط والنقاط الحية المباشرة', 'Scoring & Real-Time Live System'),
-          accent: 'var(--accent)',
-          items: [
-            {
-              label: t('النقاط (PTS)', 'Points (PTS)'),
-              desc: t('كل 10 نقاط في المباراة = +1 نقطة فانتازي، وأي كسر/باقي فوق العشرات يحسب +1 إضافية (مثال: 1–10 = 1 نقطة، 11–20 = 2 نقطة، 21–30 = 3 نقاط، وهكذا).', 'Every 10 game points = +1 fantasy pt, plus +1 for any remainder above tens (e.g., 1–10 = 1 pt, 11–20 = 2 pts, 21–30 = 3 pts, etc.).')
-            },
-            {
-              label: t('الريباوند (REB)', 'Rebounds (REB)'),
-              desc: t('من 1 إلى 4 ريباوند = +1 نقطة، ومن 5 فأكثر = +1 نقطة لكل 5 ريباوند (5–9 = 1، 10–14 = 2، 15–19 = 3).', '1–4 rebounds = +1 pt; 5+ = +1 pt per 5 rebounds (5–9 = 1, 10–14 = 2, 15–19 = 3).')
-            },
-            {
-              label: t('الأسيست (AST)', 'Assists (AST)'),
-              desc: t('من 1 إلى 4 أسيست = +1 نقطة، ومن 5 فأكثر = +2 نقطة لكل 5 أسيست (5–9 = 2، 10–14 = 4، 15–19 = 6).', '1–4 assists = +1 pt; 5+ = +2 pts per 5 assists (5–9 = 2, 10–14 = 4, 15–19 = 6).')
-            },
-            {
-              label: t('البلوكات والستيلز (BLK / STL)', 'Blocks & Steals (BLK / STL)'),
-              desc: t('كل بلوك (BLK) = +1 نقطة فانتازي • كل ستيل / قطع كرة (STL) = +1 نقطة فانتازي.', 'Each Block (BLK) = +1 fantasy pt • Each Steal (STL) = +1 fantasy pt.')
-            },
-            {
-              label: t('بونص الثلاثيات والتقييم العالي', '3PM & High Rating Bonuses'),
-              desc: t('تسجيل 5 ثلاثيات فأكثر في المباراة = +2 نقطة بونص • الحصول على تقييم مباراة 8.0/10 فأعلى (معادلة Hollinger GmSc) = +2 نقطة بونص.', 'Making 5+ three-pointers = +2 bonus pts • Earning an 8.0/10+ Match Rating (Hollinger GmSc) = +2 bonus pts.')
-            },
-            {
-              label: t('النقاط الحية المباشرة والتصفير التلقائي', 'Real-Time Live Scoring & Auto-Reset'),
-              desc: t('تبدأ كل جولة جديدة من 0 PTS لجميع اللاعبين، وتزيد النقاط لحظياً أثناء اللعب بتحديث تلقائي من ESPN كل 45 ثانية (مع مؤشر LIVE ووميض أخضر عند زيادة النقاط)، وتبقى نقاط اللاعب ثابتة بعد نهاية مبارياته حتى تنتهي الجولة بالكامل فتتصفر للجميع مع الجولة الجديدة.', 'Every new Round begins at 0 PTS for all players. Points update live every 45 seconds directly from ESPN during games (with LIVE pulse & green flash on increases), stay locked after the player finishes, and reset to 0 PTS automatically when the next Round starts.')
-            }
-          ]
-        },
-        {
-          badge: t('ب • الجولات النظيفة (يومين فقط)', 'B • Clean 2-Day Rounds'),
-          icon: svgIcon('bolt', 'w-5 h-5'),
-          title: t('حساب الجولات (يومين فقط) + B2B والراحة', '2-Day Clean Rounds, B2B & Blank'),
-          accent: '#F59E0B',
-          items: [
-            {
-              label: t('حساب الجولات النظيف (يومان فقط — بدون تداخل)', 'Clean 2-Game-Day Rounds (Zero Overlap)'),
-              desc: t('تتكون كل جولة من يومي مباريات متتاليين فقط (2 Game Days) لمنع أي تداخل بين الجولات نهائياً. ويُحسب رقم الجولة الفعلي تلقائياً من متوسط المباريات الملعوبة (GP) عبر فرق الـ NBA الـ 30 (من الجولة 1 حتى الجولة 82).', 'Each Round spans strictly 2 consecutive game days (zero overlap between rounds). The actual Round number (1–82) is calculated automatically from the 30 NBA teams’ official Games Played (GP).')
-            },
-            {
-              label: t('باك تو باك (Back-to-Back • B2B)', 'Back-to-Back (B2B)'),
-              desc: t('الفريق الوحيد الذي يلعب مباراتين في نفس الجولة هو من لديه باك تو باك حقيقي في اليومين المتتاليين، وتظهر على لاعبيه شارة «B2B» وتُجمع نقاط المباراتين معاً في رصيد الجولة (المباراة 1 + المباراة 2).', 'The only teams playing twice in the same Round are true Back-to-Backs on consecutive days. Their players show the "B2B" badge and BOTH games’ points are summed together (Game 1 + Game 2).')
-            },
-            {
-              label: t('فريق في حالة راحة (Blank)', 'Blank Round Team'),
-              desc: t('أي فريق لا توجد له مباراة خلال يومي الجولة يظهر عليه وسم «راحة / Blank»، وتبدأ مباراته القادمة في الجولة التالية بدون أي تداخل، ويبقى لاعبوه غير مقفلين طوال الجولة.', 'Any team without a scheduled game in the 2-day Round displays "Blank". Their next game starts cleanly in the following Round, and their players remain unlocked for transfers and lineup prep.')
-            },
-            {
-              label: t('بقاء النقاط للمعاينة حتى انطلاق الجولة الجديدة', 'No Premature Score Reset'),
-              desc: t('تبقى نقاط الجولة المنتهية ظاهرة للمعاينة مع رقم جولتها (مثلاً: 15pt • ج29) ولا تتصفر إلا عند انطلاق أول مباراة فعلياً في الجولة الجديدة.', 'Finished Round scores remain visible with their Round tag (e.g., 15pt • R29) and only reset to 0 when the first game of the new Round tips off.')
-            }
-          ]
-        },
-        {
-          badge: t('ج • الديدلاين وقفل اللاعبين الصارم', 'C • Deadline & Strict Lock'),
-          icon: svgIcon('lock', 'w-5 h-5'),
-          title: t('قفل الديدلاين وقفل اللاعبين الصارم', 'Deadline & Strict Player Lock'),
-          accent: 'var(--nba-red)',
-          items: [
-            {
-              label: t('موعد قفل الديدلاين (قبل أول مباراة بـ 15 دقيقة)', 'Deadline Lock (15 Min Before Tip-Off)'),
-              desc: t('يُقفل الديدلاين تلقائياً قبل موعد انطلاق أول مباراة في الجولة بـ 15 دقيقة تماماً (مع عدّاد تنازلي حي أعلى تشكيلتك).', 'The Round deadline locks automatically 15 minutes before the first game of the Round tips off, tracked by a live countdown timer.')
-            },
-            {
-              label: t('قفل اللاعبين الصارم حتى انتهاء مباراتهم (بدون استثناء)', 'Strict Player Lock Until Game Finishes (No Exceptions)'),
-              desc: t('بمجرد انطلاق الجولة: يصبح كل لاعب في تشكيلتك (أساسي أو دكة) ولفريقه مباراة في هذه الجولة مقفلاً تماماً. يُمنع بيعه في الانتقالات أو تبديله بين الأساسيين والدكة أو تغيير شارة الكابتن/الاحتياطي عليه — بدون أي استثناء حتى لو أُصيب اللاعب فجأة أو لم يُستدعَ (DNP) بعد بداية الجولة.', 'Once the Round starts, every player in your squad (starters or bench) whose team has a game in that Round is strictly locked. Selling, bench/starter swapping, or changing Captain/Vice on them is strictly blocked — with zero exceptions even for sudden injury or DNP.')
-            },
-            {
-              label: t('فك القفل التلقائي فور نهاية المباراة (FINAL)', 'Automatic Unlock Once Game Ends (FINAL)'),
-              desc: t('بمجرد انتهاء مباراة (أو مباراتي الـ B2B) فريق اللاعب رسمياً (FINAL)، ينفك القفل عنه تلقائياً ويصبح متاحاً للبيع أو التعديل في تحضير الجولة القادمة. كما أن لاعبي فرق الراحة (Blank) غير مقفلين.', 'As soon as a player’s team finishes its game (or both B2B games) officially (FINAL), the lock automatically lifts so you can edit or transfer them for Next Round Prep. Blank-team players are never locked.')
-            }
-          ]
-        },
-        {
-          badge: t('د • التشكيلة والميزانية والكابتن', 'D • Squad, Budget & Captain'),
           icon: svgIcon('coin', 'w-5 h-5'),
-          title: t('التشكيلة، الميزانية، الكابتن والتبديل التلقائي', 'Squad, Budget, Captain & Auto-Sub'),
-          accent: 'var(--positive)',
-          items: [
-            {
-              label: t('سقف الميزانية ($120.0M) والتشكيلة الإلزامية', '$120.0M Salary Cap & 8-Player Squad'),
-              desc: t('ميزانيتك $120.0M لبناء 5 أساسيين (PG, SG, SF, PF, C) + 3 دكة (من أي مركز) — إلزامي إكمال الـ 8 لاعبين قبل التثبيت + خانة روكي مجانية ($0.0M) بنظام تدوير الروكيز.', '$120.0M budget for 5 starters (PG, SG, SF, PF, C) + 3 bench players (any position) — all 8 required to confirm — plus a free Rookie slot ($0.0M) with rookie rotation.')
-            },
-            {
-              label: t('حماية سعر الشراء', 'Purchase Price Protection'),
-              desc: t('إذا ارتفع سعر لاعب بعد شرائك له، تبقى ميزانيتك محمية بسعر شرائك الأصلي.', 'If a player’s market price rises after you sign them, your budget stays protected at your original purchase price.')
-            },
-            {
-              label: t('الكابتن (C • 2x) والاحتياطي (V)', 'Captain (C • 2x) & Vice-Captain (V)'),
-              desc: t('تضاعف نقاط الكابتن (2x) طوال الجولة (شاملاً مباراتي الباك تو باك، أو 3x مع مضاعفة ثلاثية). وإذا غاب الكابتن الأساسي (0 نقاط بعد انتهاء مبارياته) تتفعل مضاعفة الاحتياطي (V) تلقائياً.', 'Captain earns 2x points for the full Round (including both B2B games, or 3x with Triple Multiplier). If your Captain misses all Round games (0 pts), Vice-Captain (V) automatically takes over.')
-            },
-            {
-              label: t('التبديل التلقائي من الدكة (Auto-Sub)', 'Automatic Bench Substitution'),
-              desc: t('إذا كان أي لاعب أساسي في حالة راحة (Blank / Rest) أو غاب عن جميع مبارياته في الجولة، يدخل مكانه تلقائياً أعلى لاعب نقاط متوفر من الاحتياط (دون أي قيود مراكز)، دون تكرار نفس البديل أو احتساب نقاطه مرتين عند تفعيل «بنش بوست».', 'If any starter is resting (Blank / Rest) or misses all Round games, the highest-scoring available bench player automatically subs in (ignoring positions), without reusing the same substitute or double-counting points when Bench Boost is active.')
-            }
-          ]
-        },
-        {
-          badge: t('هـ • الانتقالات', 'E • Transfers'),
-          icon: svgIcon('transfers', 'w-5 h-5'),
-          title: t('الانتقالات والخصم (Transfers & Penalties)', 'Transfers & Penalties'),
+          title: t('التشكيلة والميزانية', 'Squad & Budget'),
           accent: '#38BDF8',
-          items: [
+          rows: [
             {
-              label: t('قبل تثبيت أول تشكيلة', 'Before First Squad Confirmation'),
-              desc: t('الانتقالات مجانية وغير محدودة قبل تثبيت أول تشكيلة كاملة (الـ 8 لاعبين) فقط.', 'Transfers are free and unlimited ONLY before confirming your first full 8-player squad.')
+              title: t('الميزانية', 'Salary Cap'),
+              desc: t('رصيدك المخصص لبناء فريقك بالكامل.', 'Total budget available to build your roster.'),
+              badge: '$120M',
+              tone: 'sky'
             },
             {
-              label: t('رصيد الانتقالات المجانية (FT)', 'Per-Round Free Transfers (FT)'),
-              desc: t('بعد تثبيت التشكيلة الأولى: تحصل على انتقال مجاني جديد مع بداية كل جولة (يتراكم بحد أقصى انتقالين مجانيين 2 FT).', 'After confirming your initial squad, you receive 1 Free Transfer every new Round (rolls over up to a max of 2 FT).')
+              title: t('تكوين الفريق', 'Squad Structure'),
+              desc: t('خمسة لاعبين أساسيين لكل مركز وثلاثة لاعبين في الاحتياط من أي مركز.', '5 starters across all positions plus 3 bench players from any position.'),
+              badge: '5 + 3',
+              tone: 'accent'
             },
             {
-              label: t('خصم الانتقالات الإضافية (-50 PTS)', 'Extra Transfer Penalty (-50 PTS)'),
-              desc: t('أي انتقال إضافي فوق رصيدك المجاني يخصم -50 نقطة من مجموعك.', 'Each extra transfer beyond your free allowance deducts -50 points from your total score.')
+              title: t('خانة الروكي', 'Rookie Slot'),
+              desc: t('لاعب إضافي مجاني، تُحتسب نقاطه عند تفعيل بطاقة روكي أوف ذا يير.', 'Extra free rookie slot scored when Rookie of the Year is active.'),
+              badge: '$0M',
+              tone: 'gold'
             }
           ]
         },
         {
-          badge: t('و • متجر البطاقات والأسعار', 'F • Chip Shop & Prices'),
-          icon: svgIcon('shop', 'w-5 h-5 text-purple-400'),
-          title: t('متجر البطاقات بالنقاط وبطاقة روكي أوف ذا يير ×2', 'Points Chip Shop & Rookie of the Year 2x'),
-          accent: '#A855F7',
-          items: [
+          icon: svgIcon('basketball', 'w-5 h-5'),
+          title: t('احتساب النقاط', 'Scoring System'),
+          accent: 'var(--accent)',
+          rows: [
             {
-              label: t('شراء البطاقات بالنقاط المحققة (بدون نقص الترتيب)', 'Points-Based Chip Shop (Rank Protected)'),
-              desc: t('كل نقطة فانتازي تحققها تُضاف تلقائياً لرصيد متجر البطاقات (المتاح = إجمالي نقاطك - المصروف)، وشراء أي بطاقة لا ينقص نقاطك أو ترتيبك في الدوري أبداً.', 'Every fantasy point you earn builds your Chip Shop balance (Available = Total Earned - Spent). Spending points in the shop NEVER reduces your league rank or total score.')
+              title: t('النقاط المسجّلة', 'Points Scored'),
+              desc: t('نقطة لكل عشر نقاط مسجّلة، ويُحسب أي باقي إضافي كنقطة.', '1 point per 10 scored, plus 1 extra point for any remainder.'),
+              subLtr: '1–10 = 1  |  11–20 = 2  |  21–30 = 3',
+              badge: '+1',
+              tone: 'pos'
             },
+            {
+              title: t('المتابعات (الريباوند)', 'Rebounds'),
+              desc: t('من واحدة إلى أربع متابعات نقطة واحدة، ومن خمس فأكثر نقطة لكل خمس متابعات.', '1–4 rebounds earn 1 pt; 5+ earn 1 pt per 5 rebounds.'),
+              badge: '+1 / 5',
+              tone: 'pos'
+            },
+            {
+              title: t('التمريرات الحاسمة (الأسيست)', 'Assists'),
+              desc: t('من واحدة إلى أربع تمريرات نقطة واحدة، ومن خمس فأكثر نقطتان لكل خمس تمريرات.', '1–4 assists earn 1 pt; 5+ earn 2 pts per 5 assists.'),
+              badge: '+2 / 5',
+              tone: 'pos'
+            },
+            {
+              title: t('التصدي (البلوك)', 'Blocks'),
+              desc: t('نقطة واحدة لكل تصدٍّ ناجح.', '1 point for every block.'),
+              badge: '+1',
+              tone: 'pos'
+            },
+            {
+              title: t('قطع الكرة (الستيل)', 'Steals'),
+              desc: t('نقطة واحدة لكل قطع كرة.', '1 point for every steal.'),
+              badge: '+1',
+              tone: 'pos'
+            },
+            {
+              title: t('مكافأة الثلاثيات', 'Three-Point Bonus'),
+              desc: t('تُضاف عند تسجيل خمس رميات ثلاثية فأكثر في المباراة.', 'Awarded for making 5 or more three-pointers in a game.'),
+              badge: '+2',
+              tone: 'gold'
+            },
+            {
+              title: t('مكافأة الأداء العالي', 'High Rating Bonus'),
+              desc: t('تُضاف عند تحقيق تقييم مباراة ثمانية من عشرة فأعلى.', 'Awarded for finishing a game with an 8.0 or higher rating.'),
+              badge: '+2',
+              tone: 'gold'
+            }
+          ]
+        },
+        {
+          icon: svgIcon('crown', 'w-5 h-5'),
+          title: t('الكابتن والتبديل التلقائي', 'Captain & Auto-Sub'),
+          accent: '#F59E0B',
+          rows: [
+            {
+              title: t('الكابتن', 'Captain'),
+              desc: t('تُضاعف نقاط الكابتن في الجولة.', 'Captain points are doubled for the round.'),
+              badge: '×2',
+              tone: 'gold'
+            },
+            {
+              title: t('الكابتن الاحتياطي', 'Vice-Captain'),
+              desc: t('تُفعّل مضاعفته تلقائياً إذا لم يشارك الكابتن الأساسي.', 'Automatically receives double points if your Captain does not play.'),
+              badge: '×2',
+              tone: 'sky'
+            },
+            {
+              title: t('التبديل التلقائي', 'Auto-Sub'),
+              desc: t('إذا لم يشارك لاعب أساسي أو كان في راحة، يدخل مكانه تلقائياً أعلى لاعب نقاط متوفر في الاحتياط دون قيود مراكز.', 'Resting or absent starters are automatically replaced by the highest-scoring available bench player regardless of position.'),
+              badge: t('تلقائي', 'AUTO'),
+              tone: 'pos'
+            }
+          ]
+        },
+        {
+          icon: svgIcon('lock', 'w-5 h-5'),
+          title: t('الجولات، الديدلاين، وقفل اللاعبين', 'Rounds, Deadline & Locks'),
+          accent: 'var(--nba-red)',
+          rows: [
+            {
+              title: t('مدة الجولة', 'Round Window'),
+              desc: t('كل جولة تمتد ليومي مباريات متتاليين.', 'Each round spans 2 consecutive game days.'),
+              badge: t('يومان', '2 Days'),
+              tone: 'sky'
+            },
+            {
+              title: t('إغلاق الديدلاين', 'Deadline Lock'),
+              desc: t('يُغلق قبل انطلاق أول مباراة في الجولة.', 'Locks right before the first game of the round tips off.'),
+              badge: '15 min',
+              tone: 'red'
+            },
+            {
+              title: t('قفل اللاعبين', 'Player Lock'),
+              desc: t('يُقفل كل لاعب لديه مباراة فور بداية الجولة حتى تنتهي مباراته رسمياً، بينما يبقى اللاعب في راحة متاحاً للتعديل.', 'Players with a game lock once the round begins until their game finishes; resting players stay unlocked.'),
+              badge: t('نهائي', 'FINAL'),
+              tone: 'accent'
+            },
+            {
+              title: t('مباراتان في نفس الجولة', 'Double Game Slate'),
+              desc: t('تُجمع نقاط المباراتين معاً في رصيد اللاعب للجولة، وتتحدث النقاط مباشرة أثناء اللعب.', 'Both games count toward the player’s round total with real-time live updates.'),
+              badge: '2 Games',
+              tone: 'gold'
+            }
+          ]
+        },
+        {
+          icon: svgIcon('transfers', 'w-5 h-5'),
+          title: t('الانتقالات', 'Transfers'),
+          accent: '#38BDF8',
+          rows: [
+            {
+              title: t('قبل أول تثبيت', 'Before First Save'),
+              desc: t('انتقالات مجانية وغير محدودة لبناء تشكيلتك الأولى.', 'Unlimited free transfers while building your initial squad.'),
+              badge: '∞',
+              tone: 'pos'
+            },
+            {
+              title: t('بعد التثبيت', 'Per-Round Allowance'),
+              desc: t('تحصل على تبديل مجاني واحد كل جولة، ويتراكم بحد أقصى تبديلين.', '1 free transfer every round, rolling over up to 2 stored transfers.'),
+              badge: '1 / 2',
+              tone: 'sky'
+            },
+            {
+              title: t('التبديل الإضافي', 'Extra Transfer Cost'),
+              desc: t('أي انتقال فوق رصيدك المجاني يخصم من مجموع نقاطك.', 'Each additional transfer beyond your free allowance deducts points.'),
+              badge: '-50',
+              tone: 'red'
+            }
+          ]
+        },
+        {
+          icon: svgIcon('shop', 'w-5 h-5'),
+          title: t('متجر البطاقات والخواص', 'Chip Shop & Powerups'),
+          accent: '#A855F7',
+          footerNote: t(
+            'تُشترى البطاقات من رصيد نقاطك المكتسبة دون أن ينقص مجموعك في الترتيب، ويمكن تفعيل بطاقة واحدة فقط في كل جولة.',
+            'Chips are purchased using earned points without reducing your leaderboard score; only one chip can be active per round.'
+          ),
+          rows: [
             {
               chipCode: 'tc',
-              label: t('مضاعفة ثلاثية (Triple Multiplier • 3X) — 400 نقطة', 'Triple Multiplier (3X) — 400 PTS'),
-              desc: t('تُضاعف نقاط الكابتن ×3 في الجولة الحالية بدلاً من ×2 • فترة الانتظار: 4 جولات.', 'Multiplies your Captain’s points by 3x instead of 2x in the current Round • Cooldown: 4 Rounds.')
+              title: t('مضاعفة ثلاثية', 'Triple Multiplier'),
+              desc: t('تُضاعف نقاط الكابتن ثلاث مرات لجولة واحدة.', 'Triples your Captain’s points for one round.'),
+              badge: isEn() ? '400 PTS' : '400',
+              tone: 'gold'
             },
             {
               chipCode: 'bb',
-              label: t('بنش بوست (Bench Boost) — 200 نقطة', 'Bench Boost — 200 PTS'),
-              desc: t('تفعيل نقاط الاحتياط (الدكة) وإضافتها لمجموع الجولة • فترة الانتظار: جولتان.', 'Activates your bench players’ points and adds them to your Round total • Cooldown: 2 Rounds.')
+              title: t('بنش بوست', 'Bench Boost'),
+              desc: t('تُحتسب نقاط لاعبي الاحتياط مع الأساسيين لجولة واحدة.', 'Counts your bench points alongside starters for one round.'),
+              badge: isEn() ? '200 PTS' : '200',
+              tone: 'purple'
             },
             {
               chipCode: 'rk',
-              label: t('روكي أوف ذا يير (Rookie of the Year • 2X) — 50 نقطة', 'Rookie of the Year (2X) — 50 PTS'),
-              desc: t('تفعيل نقاط اللاعب الروكي ومضاعفتها ×2 في الجولة الحالية • فترة الانتظار: 3 جولات.', 'Activates your Rookie’s points and doubles (2x) them in the current Round • Cooldown: 3 Rounds.')
+              title: t('روكي أوف ذا يير', 'Rookie of the Year'),
+              desc: t('تُحتسب نقاط اللاعب الروكي وتُضاعف مرتين لجولة واحدة.', 'Activates and doubles your Rookie slot points for one round.'),
+              badge: isEn() ? '50 PTS' : '50',
+              tone: 'sky'
             },
             {
               chipCode: 'fh',
-              label: t('تبديلات بلا حدود (Free Hit) — 800 نقطة', 'Free Hit — 800 PTS'),
-              desc: t('تغيير تشكيلتك بالكامل لجولة واحدة دون خصم • فترة الانتظار: 4 جولات.', 'Change your entire squad for one Round with zero deduction • Cooldown: 4 Rounds.')
-            },
-            {
-              label: t('محرك الأسعار الديناميكية (±$0.5M)', 'Dynamic Price Engine (±$0.5M)'),
-              desc: t('تتغير أسعار اللاعبين بمقدار ±$0.5M مع نهاية كل جولة حسب الأداء ونسبة الإقبال في الانتقالات.', 'Player prices rise or fall by ±$0.5M at the end of each Round based on performance and transfer demand.')
+              title: t('تبديلات بلا حدود', 'Free Hit'),
+              desc: t('تغيير تشكيلتك بالكامل مجاناً دون خصم لجولة واحدة.', 'Rebuild your entire squad freely with zero deduction for one round.'),
+              badge: isEn() ? '800 PTS' : '800',
+              tone: 'pos'
             }
           ]
         }
@@ -12808,57 +13401,58 @@
 
       return `
         <div class="space-y-4">
-          <div class="nba-surface rounded-3xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
-            <div class="space-y-1.5">
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold" style="background: var(--accent-soft); color: var(--accent);">
+          <div class="nba-surface rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="inline-flex items-center gap-1.5 text-[11px] font-bold text-accent">
                 ${svgIcon('rules', 'w-3.5 h-3.5')}
-                <span>${t('الدليل الرسمي • الإصدار 3.0', 'Official Rulebook • Version 3.0')}</span>
-              </span>
-              <h1 class="text-xl sm:text-2xl font-extrabold text-main">${t('قوانين فانتازي NBA', 'NBA Fantasy Rules')}</h1>
-              <p class="text-xs sm:text-sm text-sec max-w-2xl">
-                ${t(
-                  'كل ما تحتاج معرفته حول نظام الجولات النظيف (يومين فقط)، قفل اللاعبين الصارم، الباك تو باك (B2B) والراحة (Blank)، النقاط الحية المباشرة، متجر البطاقات بالنقاط، وروكي أوف ذا يير ×2.',
-                  'Everything you need to know about 2-Day Clean Rounds, Strict Player Lock, Back-to-Back (B2B) & Blank, Real-Time Live Scoring, the Points Chip Shop, and Rookie of the Year 2x.'
-                )}
-              </p>
+                <span>${t('الدليل المختصر', 'Quick Reference')}</span>
+              </div>
+              <h1 class="text-xl sm:text-2xl font-extrabold text-main">${t('قوانين اللعبة', 'Game Rules')}</h1>
+              <p class="text-xs sm:text-sm text-sec">${t('ملخص سريع وواضح لقواعد التشكيلة والنقاط والجولات والبطاقات.', 'Clear summary of squad rules, scoring, rounds, transfers, and power chips.')}</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="requestTabSwitch('shop')" class="px-4 py-2.5 rounded-xl btn-ghost font-bold text-xs sm:text-sm inline-flex items-center gap-1.5">
-                ${svgIcon('shop', 'w-4 h-4 text-amber-400')}<span>${t('متجر البطاقات', 'Chip Shop')}</span>
+              <button type="button" onclick="requestTabSwitch('shop')" class="px-3.5 py-2 rounded-xl btn-ghost font-bold text-xs inline-flex items-center gap-1.5">
+                ${svgIcon('shop', 'w-3.5 h-3.5 text-amber-400')}<span>${t('متجر البطاقات', 'Chip Shop')}</span>
               </button>
-              <button type="button" onclick="requestTabSwitch('squad')" class="px-4 py-2.5 rounded-xl btn-primary font-bold text-xs sm:text-sm inline-flex items-center gap-1.5">
-                ${svgIcon('court', 'w-4 h-4')}<span>${t('العودة لتشكيلتي', 'Back to My Squad')}</span>
+              <button type="button" onclick="requestTabSwitch('squad')" class="px-3.5 py-2 rounded-xl btn-primary font-bold text-xs inline-flex items-center gap-1.5">
+                ${svgIcon('court', 'w-3.5 h-3.5')}<span>${t('تشكيلتي', 'My Squad')}</span>
               </button>
             </div>
           </div>
 
-          <div class="grid md:grid-cols-2 gap-4">
-            ${sections.map(sec => `
-              <section class="nba-surface rounded-3xl p-4 sm:p-5 space-y-3.5 flex flex-col">
-                <div class="flex items-start justify-between gap-3 border-b border-[var(--border-subtle)] pb-3">
-                  <div class="space-y-1">
-                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold" style="background: var(--bg-input); color: ${sec.accent}; border: 1px solid var(--border-subtle);">
-                      ${sec.badge}
-                    </span>
-                    <h2 class="text-base sm:text-lg font-bold text-main">${sec.title}</h2>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+            ${cards.map(card => `
+              <section class="nba-surface rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-3">
+                <div class="space-y-3">
+                  <div class="flex items-center justify-between gap-3 pb-3 border-b border-[var(--border-subtle)]">
+                    <h2 class="text-base sm:text-lg font-extrabold text-main">${card.title}</h2>
+                    <span class="w-9 h-9 rounded-2xl nba-soft-panel flex items-center justify-center shrink-0" style="color: ${card.accent};">${card.icon}</span>
                   </div>
-                  <span class="w-10 h-10 rounded-2xl nba-soft-panel flex items-center justify-center shrink-0" style="color: ${sec.accent};">${sec.icon}</span>
-                </div>
-                <div class="space-y-2.5 flex-1">
-                  ${sec.items.map(it => `
-                    <div class="nba-soft-panel rounded-2xl p-3 flex items-start gap-3">
-                      ${it.chipCode ? `
-                        <span class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 mt-0.5" style="background: #0B111C; border: 1px solid rgba(255,255,255,0.10);">
-                          ${renderChipEmblemSVG(it.chipCode, 'w-10 h-10')}
-                        </span>
-                      ` : ''}
-                      <div class="space-y-1 min-w-0 flex-1">
-                        <div class="text-xs sm:text-sm font-bold text-main">${it.label}</div>
-                        <p class="text-xs text-sec leading-relaxed">${it.desc}</p>
+                  <div class="divide-y divide-[var(--border-subtle)]">
+                    ${card.rows.map(r => `
+                      <div class="py-2.5 first:pt-0.5 last:pb-0.5 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                          ${r.chipCode ? `
+                            <span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background: #0B111C; border: 1px solid rgba(255,255,255,0.10);">
+                              ${renderChipEmblemSVG(r.chipCode, 'w-8 h-8')}
+                            </span>
+                          ` : ''}
+                          <div class="min-w-0 space-y-0.5">
+                            <div class="text-xs sm:text-sm font-bold text-main">${r.title}</div>
+                            <p class="text-[11.5px] sm:text-xs text-sec leading-snug">${r.desc}</p>
+                            ${r.subLtr ? `<div dir="ltr" class="font-num tabular text-[11px] font-bold text-muted pt-0.5 ${isEn() ? 'text-left' : 'text-right'}">${r.subLtr}</div>` : ''}
+                          </div>
+                        </div>
+                        ${renderValueBadge(r.badge, r.tone)}
                       </div>
-                    </div>
-                  `).join('')}
+                    `).join('')}
+                  </div>
                 </div>
+                ${card.footerNote ? `
+                  <div class="pt-2.5 border-t border-[var(--border-subtle)] text-[11px] text-muted leading-relaxed">
+                    ${card.footerNote}
+                  </div>
+                ` : ''}
               </section>
             `).join('')}
           </div>
@@ -13096,22 +13690,61 @@
       return true;
     }
 
+    function getTargetRoundOpponentDifficulty(p, roundScope, targetOpponents) {
+      const opps = Array.isArray(targetOpponents) ? targetOpponents : [];
+      if (opps.length > 0) {
+        const multMap = { easy: 1.08, medium: 1.00, hard: 0.92 };
+        let sumMult = 0;
+        let hardCnt = 0;
+        let easyCnt = 0;
+        opps.forEach(o => {
+          const lvl = (o && (o.difficulty === 'easy' || o.difficulty === 'medium' || o.difficulty === 'hard'))
+            ? o.difficulty
+            : getTeamDifficultyInfo(o?.opp, o?.isHome !== false).level;
+          sumMult += (multMap[lvl] || 1.00);
+          if (lvl === 'hard') hardCnt++;
+          if (lvl === 'easy') easyCnt++;
+        });
+        const avgMult = sumMult / opps.length;
+        const level = avgMult >= 1.04 ? 'easy' : (avgMult <= 0.96 ? 'hard' : 'medium');
+        return {
+          level,
+          mult: Math.round(avgMult * 1000) / 1000,
+          labelAr: level === 'easy' ? 'سهل' : (level === 'hard' ? 'صعب' : 'متوسط'),
+          labelEn: level === 'easy' ? 'Easy' : (level === 'hard' ? 'Hard' : 'Medium'),
+          color: level === 'easy' ? '#4ADE80' : (level === 'hard' ? '#F87171' : '#FBBF24'),
+          oppCodes: opps.map(o => o.opp).filter(Boolean)
+        };
+      }
+      // في حال عدم توفر opponents في الجدول: لا نقرأ جولة قديمة؛ نرجع متوسطاً آمناً
+      if (roundScope === 'next') {
+        return { level: 'medium', mult: 1.00, labelAr: 'متوسط', labelEn: 'Medium', color: '#FBBF24', oppCodes: [] };
+      }
+      const nextFx = getTeamNext3(p.team)[0] || null;
+      const d = nextFx ? getTeamDifficultyInfo(nextFx.opp, nextFx.isHome) : { level: 'medium', labelAr: 'متوسط', labelEn: 'Medium', color: '#FBBF24' };
+      const mult = d.level === 'easy' ? 1.08 : (d.level === 'hard' ? 0.92 : 1.00);
+      return { ...d, mult, oppCodes: nextFx ? [nextFx.opp] : [] };
+    }
+
     function estimatePlayerProjectedRoundPts(p, roundScope = 'current', tierSet = null) {
       if (!p) {
         return {
           projected: 0, trueValueScore: 0, seasonCaliberScore: 0, recentConsistencyScore: 0, scheduleScore: 0,
-          gamesCount: 0, isB2B: false, isDouble: false, isBlank: true, isSuperstar: false, mpg: 0,
-          diff: { level: 'medium', labelAr: 'متوسطة', labelEn: 'Medium', color: '#FBBF24' }, form: 0, nextFx: null
+          gamesCount: 0, targetGamesCount: 0, isB2B: false, targetIsB2B: false, isDouble: false, isBlank: true,
+          isSuperstar: false, mpg: 0, opponents: [],
+          diff: { level: 'medium', mult: 1.0, labelAr: 'متوسط', labelEn: 'Medium', color: '#FBBF24', oppCodes: [] },
+          form: 0, nextFx: null
         };
       }
 
+      // قاعدة حظر صارمة: عند تحليل الجولة القادمة (next) يُمنع منعاً باتاً قراءة p.isBackToBack أو p.roundGamesCount أو p.pts الخاصة بالجولة الجارية!
       const bInfo = getPlayerRoundBadgeInfo(p, roundScope);
-      const rawGames = bInfo.isBlank ? 0 : Number(bInfo.roundGamesCount || (bInfo.isBackToBack || bInfo.isDoubleRound ? 2 : 1));
-      const gamesCount = bInfo.isBlank ? 0 : Math.max(0, rawGames);
-      const isBlank = Boolean(bInfo.isBlank || gamesCount === 0);
-      const nextFixtures = getTeamNext3(p.team);
-      const nextFx = nextFixtures[0] || null;
-      const diff = nextFx ? getTeamDifficultyInfo(nextFx.opp, nextFx.isHome) : { level: 'medium', labelAr: 'متوسطة', labelEn: 'Medium', color: '#FBBF24' };
+      const targetGamesCount = bInfo.isBlank ? 0 : Math.max(0, Number(bInfo.roundGamesCount || 0));
+      const isBlank = Boolean(bInfo.isBlank || targetGamesCount === 0);
+      const targetIsB2B = Boolean(!isBlank && bInfo.isBackToBack && targetGamesCount >= 2);
+      const targetIsDouble = Boolean(!isBlank && bInfo.isDoubleRound && targetGamesCount >= 2 && !targetIsB2B);
+      const targetOpponents = Array.isArray(bInfo.opponents) ? bInfo.opponents : [];
+      const diff = getTargetRoundOpponentDifficulty(p, roundScope, targetOpponents);
 
       const ppg = Number(p.ppg || 0);
       const rpg = Number(p.rpg || 0);
@@ -13121,7 +13754,7 @@
       const mpg = Number(p.mpg || 0);
       const isSuperstar = isSuperstarPlayer(p, tierSet);
 
-      // 1) الإنتاجية الموسمية ومكانة النجم (وزن 65%)
+      // 1) الإنتاجية الموسمية ومكانة النجم (وزن 65% للقيمة الكروية و70% لقاعدة النقاط المتوقعة للمباراة الواحدة)
       const estSeasonFpts = calculateFantasyGamePoints(
         Math.round(ppg),
         Math.round(rpg),
@@ -13133,39 +13766,37 @@
       );
       const seasonCaliberScore = computePlayerSeasonCaliberScore(p);
 
-      // 2) استمرارية الأداء الأخيرة عبر عدة مباريات (وزن 20% — دون المبالغة في معاقبة النجم لمباراة واحدة هادئة)
-      const recGames = (window.__PLAYER_RECENT_GAMES__[normalizeName(p.name)] || []).slice(0, 5);
+      // 2) متوسط آخر 5-10 مباريات (دون قراءة p.pts للجولة الجارية أبداً) بوزن 30% للفورمة مقابل 70% للموسم
+      const recGames = (window.__PLAYER_RECENT_GAMES__[normalizeName(p.name)] || []).slice(0, 8);
       const recentAvgRaw = recGames.length
         ? (recGames.reduce((s, g) => s + Number(g.fpts || 0), 0) / recGames.length)
-        : Number(p.latestFpts || estSeasonFpts || 0);
-      const blendedRecentFpts = recGames.length >= 3
-        ? (recentAvgRaw * 0.58 + estSeasonFpts * 0.42)
-        : (recentAvgRaw * 0.30 + estSeasonFpts * 0.70);
-      // حماية منطقية للاستمرارية حتى لا تهبط قيمة نجم أساسي بسبب مباراة واحدة هادئة
-      const stabilizedRecentFpts = Math.max(blendedRecentFpts, estSeasonFpts * (isSuperstar ? 0.84 : 0.74));
+        : estSeasonFpts;
+      // حماية منطقية حتى لا ينهار توقع نجم سوبرستار مثل Wembanyama بسبب مباراة واحدة هادئة
+      const stabilizedRecentFpts = Math.max(recentAvgRaw, estSeasonFpts * (isSuperstar ? 0.88 : 0.78));
+      const basePerGameFpts = (estSeasonFpts * 0.70) + (stabilizedRecentFpts * 0.30);
       const recentConsistencyScore = Math.round(Math.min(100, (stabilizedRecentFpts / 14.5) * 100) * 10) / 10;
 
-      // 3) الجدول القادم وفرص الـ B2B (وزن 15% فقط — تأثير معتدل لصعوبة الخصم)
+      // 3) جدول الجولة المستهدفة فقط (وزن 15% للقيمة الكروية)
       let scheduleScore = 0;
       if (!isBlank) {
-        if (gamesCount >= 2 || bInfo.isBackToBack || bInfo.isDoubleRound) {
+        if (targetIsB2B || targetIsDouble || targetGamesCount >= 2) {
           scheduleScore = diff.level === 'easy' ? 100 : (diff.level === 'hard' ? 86 : 92);
         } else {
           scheduleScore = diff.level === 'easy' ? 68 : (diff.level === 'hard' ? 50 : 58);
         }
       }
 
-      const fitMult = p.status === 'injured' ? 0 : (p.status === 'doubtful' ? 0.60 : 1.0);
-      const availabilityMult = isBlank ? 0 : fitMult;
+      // المعادلة النهائية للنقاط المتوقعة في targetRound:
+      // مصاب (OUT) أو راحة (0 مباريات) = 0 تماماً؛ المشكوك (GTD) يُخفض توقعه بواقعية دون تصفير سوبرستار
+      const isOutInjured = (p.status === 'injured');
+      const gtdMult = p.status === 'doubtful' ? (isSuperstar ? 0.72 : 0.60) : 1.0;
+      const projected = (isOutInjured || isBlank || targetGamesCount === 0)
+        ? 0
+        : Math.round(basePerGameFpts * targetGamesCount * diff.mult * gtdMult * 10) / 10;
 
-      // القيمة الكروية الحقيقية المركّبة (65% موسم + 20% استمرارية أخيرة + 15% جدول/B2B)
+      const availabilityMult = (isBlank || isOutInjured) ? 0 : gtdMult;
       const trueValueRaw = seasonCaliberScore * 0.65 + recentConsistencyScore * 0.20 + scheduleScore * 0.15;
       const trueValueScore = Math.round(trueValueRaw * availabilityMult * 10) / 10;
-
-      // تقدير واقعي لنقاط الفانتازي المتوقعة في الجولة المستهدفة
-      const basePerGame = estSeasonFpts * 0.72 + stabilizedRecentFpts * 0.28;
-      const mildDiffMult = diff.level === 'easy' ? 1.05 : (diff.level === 'hard' ? 0.96 : 1.0);
-      const projected = Math.round(basePerGame * gamesCount * mildDiffMult * fitMult * 10) / 10;
 
       return {
         projected,
@@ -13173,15 +13804,18 @@
         seasonCaliberScore,
         recentConsistencyScore,
         scheduleScore,
-        gamesCount,
-        isB2B: Boolean(bInfo.isBackToBack),
-        isDouble: Boolean(bInfo.isDoubleRound),
+        gamesCount: targetGamesCount,
+        targetGamesCount,
+        isB2B: targetIsB2B,
+        targetIsB2B,
+        isDouble: targetIsDouble,
         isBlank,
         isSuperstar,
         mpg,
+        opponents: targetOpponents,
         diff,
         form: Math.round(stabilizedRecentFpts * 10) / 10,
-        nextFx
+        nextFx: targetOpponents[0] || null
       };
     }
 
@@ -13192,9 +13826,9 @@
       // 2) دقائق فعلية نشطة في الروتيشن (استبعاد لاعبي الدقائق المنخفضة أقل من 22 دقيقة)
       const mpg = Number(p.mpg || 0);
       if (mpg < 22) return null;
-      // 3) مباراة مؤكدة في الجولة المستهدفة (استبعاد حالة الراحة Blank تماماً)
+      // 3) مباراة مؤكدة في الجولة المستهدفة حصراً (استبعاد حالة الراحة Blank تماماً)
       const metrics = estimatePlayerProjectedRoundPts(p, roundScope, tierSet);
-      if (metrics.isBlank || metrics.gamesCount <= 0) return null;
+      if (metrics.isBlank || metrics.targetGamesCount <= 0) return null;
       return { player: p, ...metrics };
     }
 
@@ -13228,30 +13862,33 @@
       const injuredStarters = filledStarters.filter(s => s.player.status === 'injured');
       const doubtfulStarters = filledStarters.filter(s => s.player.status === 'doubtful');
       const blankStarters = filledStarters.filter(s => s.isBlank);
+      const hasAnyStarterUrgentGap = Boolean(injuredStarters.length > 0 || blankStarters.length > 0);
       const emptyMandatory = (5 - filledStarters.length) + (3 - filledBench.length);
 
-      // 1) توصية الكابتن الذكية: حصراً من أعلى النجوم السوبرستار الجاهزين 100% ولهم مباراة مؤكدة في الجولة القادمة
-      const fitActivePlayingStarters = filledStarters.filter(s =>
-        isPlayerMedicallyFit100(s.player) && !s.isBlank && s.gamesCount > 0 && Number(s.player.mpg || 0) >= 20
+      // 1) توصية الكابتن الذكية للجولة المستهدفة فقط:
+      // حصراً من الأساسيين السليمين 100% ولهم مباراة مؤكدة في targetRound، مع ترجيح حقيقي للنجوم السوبرستارز أصحاب الثبات العالي (وليس روكي أو لاعب دور)
+      const fitPlayingStarters = filledStarters.filter(s =>
+        isPlayerMedicallyFit100(s.player) && !s.isBlank && s.targetGamesCount >= 1 && Number(s.player.mpg || 0) >= 20
       );
-      const fallbackPlayingStarters = fitActivePlayingStarters.length
-        ? fitActivePlayingStarters
-        : filledStarters.filter(s => isPlayerMedicallyFit100(s.player) && !s.isBlank && s.gamesCount > 0);
+      const fallbackPlayingStarters = fitPlayingStarters.length
+        ? fitPlayingStarters
+        : filledStarters.filter(s => isPlayerMedicallyFit100(s.player) && !s.isBlank && s.targetGamesCount >= 1);
+      const hasNonRookieSuperstarPlaying = fallbackPlayingStarters.some(s => s.isSuperstar && !s.player.isRookie2026);
 
-      const rankCaptainScore = s => (
-        s.seasonCaliberScore * 0.52 +
-        s.projected * 2.15 +
-        (s.isSuperstar ? 8.5 : 0) +
-        ((s.isB2B || s.isDouble) ? 9.0 : 0)
-      );
+      const rankCaptainScore = s => {
+        const establishedStarBonus = (s.isSuperstar && !s.player.isRookie2026) ? 15.0 : 0;
+        const rookieOffset = (s.player.isRookie2026 && hasNonRookieSuperstarPlaying) ? -10.0 : 0;
+        const b2bTargetBonus = s.targetIsB2B ? 9.5 : 0;
+        return (s.projected * 2.25) + (s.seasonCaliberScore * 0.52) + establishedStarBonus + rookieOffset + b2bTargetBonus;
+      };
       const bestCapCandidate = [...fallbackPlayingStarters].sort((a, b) =>
         (rankCaptainScore(b) - rankCaptainScore(a)) ||
         (b.projected - a.projected) ||
         (b.seasonCaliberScore - a.seasonCaliberScore)
       )[0] || null;
-      const capSlot = starterSlots.find(s => s.pid === l.captainId && isPlayerMedicallyFit100(s.player) && !s.isBlank) || bestCapCandidate;
+      const capSlot = starterSlots.find(s => s.pid === l.captainId && isPlayerMedicallyFit100(s.player) && !s.isBlank && s.targetGamesCount >= 1) || bestCapCandidate;
 
-      // 2) النقاط المتوقعة للجولة المستهدفة
+      // 2) النقاط المتوقعة للجولة المستهدفة (targetRound فقط)
       const activeChip = locked ? l.queuedNextChip : l.activeChip;
       let expectedTotal = 0;
       starterSlots.forEach(s => {
@@ -13268,11 +13905,11 @@
       const expMin = Math.max(0, Math.round(expectedTotal * 0.88));
       const expMax = Math.max(expMin + 4, Math.round(expectedTotal * 1.14));
 
-      // 3) حساب محاور الرادار السداسي الحقيقية (0–100 لكل محور)
+      // 3) حساب محاور الرادار السداسي الحقيقية للجولة المستهدفة (0–100)
       const axisExpectedPts = Math.min(100, Math.max(15, Math.round((expectedTotal / 78) * 100)));
-      const diffScoreSum = filledStarters.reduce((acc, s) => acc + (s.diff.level === 'easy' ? 96 : s.diff.level === 'medium' ? 72 : 52), 0);
+      const diffScoreSum = filledStarters.reduce((acc, s) => acc + (s.isBlank ? 30 : s.diff.level === 'easy' ? 96 : s.diff.level === 'medium' ? 72 : 52), 0);
       const axisFixtureEase = filledStarters.length ? Math.round(diffScoreSum / filledStarters.length) : 40;
-      const totalB2B = [...filledStarters, ...filledBench].filter(s => !s.isBlank && (s.isB2B || s.isDouble)).length;
+      const totalB2B = [...filledStarters, ...filledBench].filter(s => s.targetIsB2B).length;
       const axisB2BCoverage = Math.min(100, Math.round(32 + totalB2B * 18 + (filledStarters.length - blankStarters.length) * 6));
       const benchAvgProj = filledBench.length ? (filledBench.reduce((a, b) => a + b.projected, 0) / filledBench.length) : 0;
       const axisBenchPower = Math.min(100, Math.max(15, Math.round((benchAvgProj / 11) * 100)));
@@ -13292,35 +13929,35 @@
       );
       readiness = Math.max(12, Math.min(99, readiness - emptyMandatory * 10));
 
-      // مستوى المخاطر وأبرز نقطة انتباه في التشكيلة
+      // مستوى المخاطر وأبرز ثغرة مكتشفة تلقائياً (متسقة 100% مع التوصية أدناه)
       let riskLevel = 'low';
       if (emptyMandatory > 0 || injuredStarters.length > 0 || readiness < 62) riskLevel = 'high';
       else if (doubtfulStarters.length > 0 || blankStarters.length > 0 || readiness < 80) riskLevel = 'medium';
 
-      let weaknessAr = 'تشكيلتك متوازنة وجاهزة للمنافسة دون نقاط ضعف حرجة.';
-      let weaknessEn = 'Your squad is well-balanced and ready with no critical weaknesses.';
+      let weaknessAr = `تشكيلتك متوازنة وجاهزة للجولة ${targetRound} دون ثغرات حرجة.`;
+      let weaknessEn = `Your squad is well-balanced and ready for Round ${targetRound} with no critical gaps.`;
       if (emptyMandatory > 0) {
         weaknessAr = `يوجد ${emptyMandatory} خانة فارغة في تشكيلتك تحتاج لتعبئة قبل قفل الجولة ${targetRound}.`;
         weaknessEn = `${emptyMandatory} empty slot(s) must be filled before Round ${targetRound} locks.`;
       } else if (injuredStarters.length > 0) {
-        weaknessAr = `اللاعب الأساسي ${injuredStarters[0].player.name} مصاب (OUT) ولن يشارك ما لم يُستبدل.`;
-        weaknessEn = `Starter ${injuredStarters[0].player.name} is ruled OUT unless replaced.`;
+        weaknessAr = `اللاعب الأساسي ${injuredStarters[0].player.name} مصاب (OUT) ومتوقعه 0 نقطة في الجولة ${targetRound} ما لم يُستبدل.`;
+        weaknessEn = `Starter ${injuredStarters[0].player.name} is ruled OUT (0 projected pts in Round ${targetRound}) unless replaced.`;
       } else if (blankStarters.length > 0) {
-        weaknessAr = `اللاعب الأساسي ${blankStarters[0].player.name} (${blankStarters[0].player.team}) في حالة راحة (Blank) خلال الجولة ${targetRound}.`;
-        weaknessEn = `Starter ${blankStarters[0].player.name} (${blankStarters[0].player.team}) has a Blank Round ${targetRound}.`;
+        weaknessAr = `اللاعب الأساسي ${blankStarters[0].player.name} (${blankStarters[0].player.team}) في حالة راحة (0 مباريات) خلال الجولة ${targetRound}.`;
+        weaknessEn = `Starter ${blankStarters[0].player.name} (${blankStarters[0].player.team}) is resting (0 games) in Round ${targetRound}.`;
       } else if (doubtfulStarters.length > 0) {
-        weaknessAr = `اللاعب الأساسي ${doubtfulStarters[0].player.name} مشكوك في مشاركته (GTD) للجولة ${targetRound}.`;
-        weaknessEn = `Starter ${doubtfulStarters[0].player.name} is Questionable (GTD) for Round ${targetRound}.`;
+        weaknessAr = `اللاعب الأساسي ${doubtfulStarters[0].player.name} مشكوك في مشاركته (GTD) في الجولة ${targetRound} — يُنصح بمتابعة حالته قبل إغلاق الديدلاين.`;
+        weaknessEn = `Starter ${doubtfulStarters[0].player.name} is Questionable (GTD) for Round ${targetRound} — monitor status before deadline.`;
       } else {
         const nonStarStarters = filledStarters.filter(s => !s.isSuperstar).sort((a, b) => a.trueValueScore - b.trueValueScore);
         const lowestS = nonStarStarters[0] || null;
         if (lowestS && lowestS.trueValueScore < 68) {
-          weaknessAr = `مركز ${lowestS.pos} (${lowestS.player.name}) هو الأقل إنتاجية بين الأساسيين (${lowestS.player.ppg} PPG) ويمكن ترقيته متى توفرت الميزانية.`;
-          weaknessEn = `Your ${lowestS.pos} slot (${lowestS.player.name}) carries the lowest baseline output (${lowestS.player.ppg} PPG) among starters.`;
+          weaknessAr = `مركز ${lowestS.pos} (${lowestS.player.name}) هو الأقل توقعاً بين الأساسيين (${lowestS.projected} نقطة في الجولة ${targetRound}) ويمكن ترقيته.`;
+          weaknessEn = `Your ${lowestS.pos} slot (${lowestS.player.name}) has the lowest projection (${lowestS.projected} PTS in Round ${targetRound}) among starters.`;
         }
       }
 
-      // 5) محرك توصية التبديل الاحترافي (مع فلتر صارم لمرشحي الشراء + حماية كاملة للنجوم السوبرستار)
+      // 5) محرك توصية التبديل الصارم المتسق 100% مع الثغرة المكتشفة للجولة المستهدفة (targetRound فقط)
       const eligibleMarketPool = NBA_PLAYERS
         .filter(cand => cand && !ownedIds.has(cand.id))
         .map(cand => isPlayerEligibleForAdvisorBuy(cand, targetScope, superstarTier))
@@ -13337,17 +13974,16 @@
 
           if (outIsStar) {
             if (mode === 'injured') {
-              // سوبرستار مصاب: أي نجم/أساسي قوي جاهز 100% ضمن الميزانية (مع تفضيل السوبرستار)
-              return c.seasonCaliberScore >= 55;
+              return c.seasonCaliberScore >= 46;
             }
             if (mode === 'blank') {
-              // سوبرستار في راحة: يُسمح ببيعه فقط مقابل سوبرستار آخر من نفس الفئة لديه مباراة/B2B
-              return c.isSuperstar || (c.player.price >= Math.max(24, outSlot.player.price * 0.72) && c.seasonCaliberScore >= outSlot.seasonCaliberScore - 10);
+              // أساسي سوبرستار في راحة (0 مباريات في الجولة المستهدفة): يُفضّل سوبرستار آخر، وإن لم يتوفر سوبرستار حر بنفس المركز يُقبل أفضل أساسي نخبة لديه مباراة
+              return c.isSuperstar || c.seasonCaliberScore >= 46;
             }
             if (mode === 'star_b2b_swap') {
-              // سوبرستار جاهز وله مباراة: ممنوع تماماً بيعه للاعب أقل فئة! فقط سوبرستار مكافئ أو أعلى بميزة B2B واضحة وفارق كبير
-              const equalOrHigherTier = c.isSuperstar && c.seasonCaliberScore >= (outSlot.seasonCaliberScore - 5);
-              const clearB2BEdge = (c.isB2B || c.isDouble) && !(outSlot.isB2B || outSlot.isDouble);
+              // سوبرستار جاهز وله مباراة في targetRound: ممنوع تماماً بيعه للاعب أقل فئة! فقط سوبرستار مكافئ/أعلى بباك تو باك مؤكد في targetRound نفسها
+              const equalOrHigherTier = c.isSuperstar && !c.player.isRookie2026 && c.seasonCaliberScore >= (outSlot.seasonCaliberScore - 5);
+              const clearB2BEdge = c.targetIsB2B && !outSlot.targetIsB2B;
               const bigProjGap = c.projected >= (outSlot.projected + 7.5);
               const valueEdge = c.trueValueScore >= (outSlot.trueValueScore + 4.0);
               return equalOrHigherTier && clearB2BEdge && bigProjGap && valueEdge;
@@ -13355,11 +13991,9 @@
             return false;
           }
 
-          // لاعب دور / متوسط أو منخفض القيمة (غير سوبرستار)
           if (mode === 'injured' || mode === 'blank') {
-            return c.trueValueScore >= 45 && c.projected >= 5.0;
+            return c.trueValueScore >= 44 && c.projected >= 5.0;
           }
-          // ترقية فعلية واضحة للاعب دور جاهز (بدون اقتراح تبديلات هامشية)
           return (
             c.trueValueScore >= (outSlot.trueValueScore + 6.0) &&
             c.projected >= (outSlot.projected + 2.0) &&
@@ -13368,10 +14002,13 @@
         });
 
         cands.sort((a, b) => {
-          if (outIsStar && mode === 'injured') {
-            return ((b.isSuperstar ? 1 : 0) - (a.isSuperstar ? 1 : 0)) || (b.trueValueScore - a.trueValueScore) || (b.projected - a.projected);
+          if (outIsStar && (mode === 'injured' || mode === 'blank')) {
+            return ((b.isSuperstar ? 1 : 0) - (a.isSuperstar ? 1 : 0)) ||
+              ((b.targetIsB2B ? 1 : 0) - (a.targetIsB2B ? 1 : 0)) ||
+              (b.projected - a.projected) ||
+              (b.trueValueScore - a.trueValueScore);
           }
-          return (b.trueValueScore - a.trueValueScore) || (b.projected - a.projected) || ((b.isB2B ? 1 : 0) - (a.isB2B ? 1 : 0)) || (b.player.ppg - a.player.ppg);
+          return (b.trueValueScore - a.trueValueScore) || (b.projected - a.projected) || ((b.targetIsB2B ? 1 : 0) - (a.targetIsB2B ? 1 : 0)) || (b.player.ppg - a.player.ppg);
         });
 
         const bestIn = cands[0] || null;
@@ -13379,24 +14016,24 @@
 
         const gain = Math.max(0.5, Math.round((bestIn.projected - outSlot.projected) * 10) / 10);
         const conf = Math.min(96, Math.max(76, Math.round(
-          76 + Math.min(12, gain * 1.4) + (bestIn.isB2B ? 5 : 0) + (mode === 'injured' ? 8 : mode === 'blank' ? 5 : 0)
+          76 + Math.min(12, gain * 1.2) + (bestIn.targetIsB2B ? 5 : 0) + (mode === 'injured' ? 8 : mode === 'blank' ? 6 : 0)
         )));
 
         const reasonAr = mode === 'injured'
-          ? `${outSlot.player.name} غير متاح طبياً حالياً، بينما ${bestIn.player.name} جاهز 100% بمعدل ${bestIn.player.ppg} نقطة و${bestIn.mpg.toFixed(0)} دقيقة${bestIn.isB2B ? ' ولديه باك تو باك (B2B) في الجولة القادمة' : ''} ضمن ميزانيتك ($${maxPrice.toFixed(1)}M).`
+          ? `${outSlot.player.name} غير جاهز طبياً للجولة ${targetRound}، بينما ${bestIn.player.name} سليم 100% بتوقع ${bestIn.projected} نقطة في الجولة ${targetRound}${bestIn.targetIsB2B ? ` مع باك تو باك مؤكد (B2B • ج${targetRound})` : ''} ضمن ميزانيتك ($${maxPrice.toFixed(1)}M).`
           : mode === 'blank'
-          ? `${outSlot.player.name} في حالة راحة (0 مباريات) خلال الجولة ${targetRound}، واستبداله بـ ${bestIn.player.name} يمنحك إنتاجية مضمونة (${bestIn.player.ppg} PPG)${bestIn.isB2B ? ' عبر مباراتي B2B' : ''} ضمن ميزانية $${maxPrice.toFixed(1)}M.`
+          ? `${outSlot.player.name} في حالة راحة (0 مباريات في الجولة ${targetRound})، واستبداله بـ ${bestIn.player.name} يضيف ${bestIn.projected} نقطة متوقعة${bestIn.targetIsB2B ? ` من مباراتي B2B في الجولة ${targetRound}` : ` في الجولة ${targetRound}`} ضمن ميزانية $${maxPrice.toFixed(1)}M.`
           : mode === 'star_b2b_swap'
-          ? `صفقة نجم بنجم: ${bestIn.player.name} من نفس فئة النخبة (${bestIn.player.ppg} PPG) ويملك أفضليّة مباراتي B2B في الجولة ${targetRound} بفارق واضح في النقاط المتوقعة.`
-          : `ترقية واضحة لخانة ${outSlot.slotType === 'starter' ? outSlot.pos : 'الاحتياط'}: ${bestIn.player.name} يتفوق في الإنتاجية الموسمية (${bestIn.player.ppg} PPG • ${bestIn.mpg.toFixed(0)} MIN)${bestIn.isB2B ? ' مع ميزة B2B' : ''} ويدخل ضمن ميزانيتك ($${maxPrice.toFixed(1)}M).`;
+          ? `صفقة نجم بنجم للجولة ${targetRound}: ${bestIn.player.name} من نفس فئة النخبة ويملك باك تو باك مؤكداً في الجولة ${targetRound} بتوقع ${bestIn.projected} نقطة مقابل ${outSlot.projected} نقطة.`
+          : `ترقية واضحة لخانة ${outSlot.slotType === 'starter' ? outSlot.pos : 'الاحتياط'} في الجولة ${targetRound}: ${bestIn.player.name} يتفوق بتوقع ${bestIn.projected} نقطة (${bestIn.player.ppg} PPG • ${bestIn.mpg.toFixed(0)} MIN)${bestIn.targetIsB2B ? ` مع B2B في الجولة ${targetRound}` : ''} ضمن ميزانية $${maxPrice.toFixed(1)}M.`;
 
         const reasonEn = mode === 'injured'
-          ? `${outSlot.player.name} is sidelined medically, while ${bestIn.player.name} is 100% fit averaging ${bestIn.player.ppg} PPG (${bestIn.mpg.toFixed(0)} MIN)${bestIn.isB2B ? ' with a B2B slate' : ''} inside your $${maxPrice.toFixed(1)}M budget.`
+          ? `${outSlot.player.name} is sidelined for Round ${targetRound}, while ${bestIn.player.name} is 100% fit projecting ${bestIn.projected} PTS in Round ${targetRound}${bestIn.targetIsB2B ? ` with a confirmed Round ${targetRound} B2B` : ''} within $${maxPrice.toFixed(1)}M.`
           : mode === 'blank'
-          ? `${outSlot.player.name} has a Blank Round ${targetRound} (0 games); bringing in ${bestIn.player.name} (${bestIn.player.ppg} PPG) secures active production${bestIn.isB2B ? ' across 2 B2B games' : ''} within $${maxPrice.toFixed(1)}M.`
+          ? `${outSlot.player.name} has 0 games (Rest) in Round ${targetRound}; bringing in ${bestIn.player.name} adds ${bestIn.projected} projected PTS${bestIn.targetIsB2B ? ` across a Round ${targetRound} B2B` : ` in Round ${targetRound}`} within $${maxPrice.toFixed(1)}M.`
           : mode === 'star_b2b_swap'
-          ? `Star-for-star upgrade: ${bestIn.player.name} matches elite tier production (${bestIn.player.ppg} PPG) with a high-upside Round ${targetRound} B2B advantage.`
-          : `Clear rotation upgrade for ${outSlot.slotType === 'starter' ? outSlot.pos : 'your bench'}: ${bestIn.player.name} brings stronger season output (${bestIn.player.ppg} PPG • ${bestIn.mpg.toFixed(0)} MIN)${bestIn.isB2B ? ' plus B2B volume' : ''} within $${maxPrice.toFixed(1)}M.`;
+          ? `Star-for-star move for Round ${targetRound}: ${bestIn.player.name} matches elite tier value with a confirmed Round ${targetRound} B2B (${bestIn.projected} vs ${outSlot.projected} projected PTS).`
+          : `Clear upgrade at ${outSlot.slotType === 'starter' ? outSlot.pos : 'bench'} for Round ${targetRound}: ${bestIn.player.name} projects ${bestIn.projected} PTS (${bestIn.player.ppg} PPG • ${bestIn.mpg.toFixed(0)} MIN)${bestIn.targetIsB2B ? ` with a Round ${targetRound} B2B` : ''} inside $${maxPrice.toFixed(1)}M.`;
 
         return {
           outSlot,
@@ -13410,23 +14047,18 @@
         };
       };
 
-      const unlockedAll = [...starterSlots, ...benchSlots].filter(s => s.player && !s.isLocked);
       let goldenSwap = null;
 
-      // الأولوية 1: أي لاعب مصاب (OUT ثم DOUBTFUL) وغير مقفل (الأساسي قبل الاحتياط)
-      const tier1Injured = unlockedAll
-        .filter(s => s.player.status === 'injured' || (!s.isSuperstar && s.player.status === 'doubtful'))
-        .sort((a, b) =>
-          ((a.player.status === 'injured' ? 0 : 1) - (b.player.status === 'injured' ? 0 : 1)) ||
-          ((a.slotType === 'starter' ? 0 : 1) - (b.slotType === 'starter' ? 0 : 1)) ||
-          (a.trueValueScore - b.trueValueScore)
-        );
-      for (const s of tier1Injured) {
+      // الأولوية 1: أي أساسي غير مقفل حالته OUT (مصاب مؤكد) في الجولة المستهدفة
+      const tier1Starters = starterSlots
+        .filter(s => s.player && !s.isLocked && s.player.status === 'injured')
+        .sort((a, b) => a.trueValueScore - b.trueValueScore);
+      for (const s of tier1Starters) {
         goldenSwap = findBestReplacementForSlot(s, 'injured');
         if (goldenSwap) break;
       }
 
-      // الأولوية 2: أي لاعب أساسي في حالة راحة (Blank) وغير مقفل (مع حماية السوبرستار)
+      // الأولوية 2: أي أساسي غير مقفل في حالة راحة (0 مباريات في targetRound) مثل Cooper Flagg في الجولة 32
       if (!goldenSwap) {
         const tier2BlankStarters = starterSlots
           .filter(s => s.player && !s.isLocked && s.isBlank)
@@ -13437,8 +14069,20 @@
         }
       }
 
-      // الأولوية 3: أضعف لاعب دور (غير سوبرستار) في الأساسيين يمكن ترقيته بوضوح ضمن الميزانية
-      if (!goldenSwap) {
+      // أولوية فرعية: أساسي غير سوبرستار مشكوك (GTD) أو مصاب على الدكة (مع عدم بيع سوبرستار بسبب GTD يومي!)
+      if (!goldenSwap && !hasAnyStarterUrgentGap) {
+        const tierGtdOrBenchInj = [
+          ...starterSlots.filter(s => s.player && !s.isLocked && !s.isSuperstar && s.player.status === 'doubtful'),
+          ...benchSlots.filter(s => s.player && !s.isLocked && s.player.status === 'injured')
+        ].sort((a, b) => ((a.slotType === 'starter' ? 0 : 1) - (b.slotType === 'starter' ? 0 : 1)) || (a.trueValueScore - b.trueValueScore));
+        for (const s of tierGtdOrBenchInj) {
+          goldenSwap = findBestReplacementForSlot(s, 'injured');
+          if (goldenSwap) break;
+        }
+      }
+
+      // الأولوية 3: فقط إذا كان جميع الأساسيين الخمسة سليمين ولهم مباريات في targetRound -> ترقية أضعف لاعب دور (غير سوبرستار)
+      if (!goldenSwap && !hasAnyStarterUrgentGap) {
         const tier3RoleStarters = starterSlots
           .filter(s => s.player && !s.isLocked && !s.isSuperstar)
           .sort((a, b) => a.trueValueScore - b.trueValueScore);
@@ -13448,10 +14092,10 @@
         }
       }
 
-      // الأولوية 4: استبدال سوبرستار بسوبرستار مكافئ/أعلى بميزة B2B كبيرة (فقط عند عدم وجود مشكلة أهم)
-      if (!goldenSwap) {
+      // الأولوية 4: استبدال سوبرستار بسوبرستار مكافئ/أعلى بباك تو باك مؤكد في targetRound فقط — ممنوع تماماً عند وجود أي أساسي مصاب أو في راحة!
+      if (!goldenSwap && !hasAnyStarterUrgentGap) {
         const tier4StarSwaps = starterSlots
-          .filter(s => s.player && !s.isLocked && s.isSuperstar && !s.isBlank && !(s.isB2B || s.isDouble))
+          .filter(s => s.player && !s.isLocked && s.isSuperstar && !s.isBlank && !s.targetIsB2B)
           .sort((a, b) => a.trueValueScore - b.trueValueScore);
         for (const s of tier4StarSwaps) {
           goldenSwap = findBestReplacementForSlot(s, 'star_b2b_swap');
@@ -13461,7 +14105,7 @@
 
       // بديل اختياري لتحسين الدكة عند التوصية بالاحتفاظ بالتبديل (Hold)
       let benchUpgradeHint = null;
-      if (!goldenSwap) {
+      if (!goldenSwap && !hasAnyStarterUrgentGap) {
         const tierBench = benchSlots
           .filter(s => s.player && !s.isLocked && !s.isSuperstar)
           .sort((a, b) => ((a.isBlank ? 0 : 1) - (b.isBlank ? 0 : 1)) || (a.trueValueScore - b.trueValueScore));
@@ -13483,16 +14127,16 @@
         { labelAr: 'توازن الميزانية', labelEn: 'Budget Balance', val: axisBudgetBalance }
       ];
 
-      // ملخص تحليل التشكيلة بلهجة محلل NBA رصينة وواقعية
       const summaryAr = emptyMandatory > 0
         ? `قبل انطلاق الجولة ${targetRound}، الأولوية الأولى هي إكمال الخانات الفارغة (${emptyMandatory}) في تشكيلتك عبر سوق الانتقالات أو التعبئة التلقائية.`
-        : `تشكيلتك جاهزة بنسبة ${readiness}% للجولة ${targetRound} بتوقع يتراوح بين ${expMin} و ${expMax} نقطة. ${bestCapCandidate ? `المرشح الأبرز لشارة الكابتن هو ${bestCapCandidate.player.name}${bestCapCandidate.isB2B ? ' للاستفادة من مباراتي الـ B2B' : ' لثبات إنتاجيته العالية'}. ` : ''}${goldenSwap ? `التبديل المقترح (${goldenSwap.outSlot.player.name} ← ${goldenSwap.buy.player.name}) يعالج التشكيلة ويرفع التوقع بنحو +${goldenSwap.expectedGain} نقطة.` : 'تشكيلتك متوازنة وجاهزة للجولة القادمة — يُنصح بالاحتفاظ برصيد التبديل المجاني للجولة التالية.'}`;
+        : `تشكيلتك جاهزة بنسبة ${readiness}% للجولة ${targetRound} بتوقع يتراوح بين ${expMin} و ${expMax} نقطة. ${bestCapCandidate ? `المرشح الأبرز لشارة الكابتن في الجولة ${targetRound} هو ${bestCapCandidate.player.name}${bestCapCandidate.targetIsB2B ? ` للاستفادة من مباراتي B2B في الجولة ${targetRound}` : ' لثبات إنتاجيته العالية'}. ` : ''}${goldenSwap ? `التبديل المقترح (${goldenSwap.outSlot.player.name} ← ${goldenSwap.buy.player.name}) يعالج التشكيلة ويرفع توقع الجولة ${targetRound} بنحو +${goldenSwap.expectedGain} نقطة.` : (hasAnyStarterUrgentGap ? `ينتظر استبدال اللاعب المصاب أو الذي في راحة فور فك قفله قبل الجولة ${targetRound}.` : 'تشكيلتك متوازنة وجاهزة للجولة القادمة — يُنصح بالاحتفاظ برصيد التبديل المجاني للجولة التالية.')}`;
       const summaryEn = emptyMandatory > 0
         ? `Before Round ${targetRound} tips off, your first priority is filling your ${emptyMandatory} empty slot(s) via Transfers or Auto-Fill.`
-        : `Your squad sits at ${readiness}% readiness for Round ${targetRound} projecting ${expMin}–${expMax} PTS. ${bestCapCandidate ? `${bestCapCandidate.player.name} stands out as your top Captain pick${bestCapCandidate.isB2B ? ' with B2B upside' : ' backed by elite season volume'}. ` : ''}${goldenSwap ? `The suggested move (${goldenSwap.outSlot.player.name} -> ${goldenSwap.buy.player.name}) strengthens your rotation by roughly +${goldenSwap.expectedGain} PTS.` : 'Your squad is well-balanced and ready for the next round — holding your free transfer for next round is recommended.'}`;
+        : `Your squad sits at ${readiness}% readiness for Round ${targetRound} projecting ${expMin}–${expMax} PTS. ${bestCapCandidate ? `${bestCapCandidate.player.name} is your top Captain choice for Round ${targetRound}${bestCapCandidate.targetIsB2B ? ` with a Round ${targetRound} B2B` : ' backed by elite season consistency'}. ` : ''}${goldenSwap ? `The suggested swap (${goldenSwap.outSlot.player.name} -> ${goldenSwap.buy.player.name}) upgrades your Round ${targetRound} projection by +${goldenSwap.expectedGain} PTS.` : (hasAnyStarterUrgentGap ? `Replace your injured or resting starter as soon as unlocked ahead of Round ${targetRound}.` : 'Your squad is well-balanced and ready for the next round — holding your free transfer for next round is recommended.')}`;
 
       return {
         targetRound,
+        targetScope,
         readiness,
         expMin,
         expMax,
@@ -13562,6 +14206,31 @@
       `;
     }
 
+    function redirectToSquadAndHighlightConfirm() {
+      const targetR = isRoundLiveOrFinished() ? getNextRoundNumber() : getCurrentRoundNumber();
+      appState.hasUnsavedChanges = true;
+      appState.advisorStagedNotice = { targetRound: targetR, ts: Date.now() };
+      appState.activeTab = 'squad';
+      if (isRoundLiveOrFinished()) {
+        appState.squadViewMode = 'next';
+      }
+      renderAll();
+      setTimeout(() => {
+        const btn = document.getElementById('squad-confirm-save-btn');
+        const bar = document.getElementById('squad-unsaved-confirm-bar');
+        const scrollTarget = btn || bar;
+        if (scrollTarget && typeof scrollTarget.scrollIntoView === 'function') {
+          scrollTarget.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        if (btn) {
+          btn.classList.remove('confirm-btn-highlight-pulse');
+          void btn.offsetWidth;
+          btn.classList.add('confirm-btn-highlight-pulse');
+          setTimeout(() => btn.classList.remove('confirm-btn-highlight-pulse'), 3100);
+        }
+      }, 90);
+    }
+
     window.applyAdvisorTransferSuggestion = function(slotType, slotIndex, buyPid) {
       const l = appState.draftLineup;
       const outPid = getSlotPlayerId(l, slotType, slotIndex);
@@ -13574,12 +14243,7 @@
         return;
       }
       assignPlayerToSlot(buyPid, slotType, slotIndex);
-      appState.activeTab = 'transfers';
-      renderAll();
-      showToast(t(
-        `تم تطبيق التبديل المقترح بضم ${buyP.name} — راجع تشكيلتك واضغط «تأكيد الانتقالات وحفظ».`,
-        `Applied suggested swap (${buyP.name}) — review your squad and click Confirm & Save.`
-      ), 'success');
+      redirectToSquadAndHighlightConfirm();
     };
 
     window.applyAdvisorCaptainPick = function(pid) {
@@ -13588,7 +14252,7 @@
       if (guardPlayerLockOrToast(pid)) return;
       if (appState.draftLineup.captainId && guardPlayerLockOrToast(appState.draftLineup.captainId)) return;
       setCaptain(pid);
-      renderAll();
+      redirectToSquadAndHighlightConfirm();
     };
 
     function renderAdvisorTab() {
@@ -13735,7 +14399,7 @@
                         </div>
                         <div class="min-w-0">
                           <div class="bidi-ltr-name text-sm font-bold text-main truncate max-w-full">${escapeHtml(gs.outSlot.player.name)}</div>
-                          <div class="text-xs text-sec font-num font-bold">$${gs.outSlot.player.price.toFixed(1)}M • ${gs.outSlot.projected} PTS</div>
+                          <div class="text-xs text-sec font-num font-bold"><span dir="ltr">$${gs.outSlot.player.price.toFixed(1)}M</span> • ${t(`متوقع ج${adv.targetRound}: ${gs.outSlot.projected} نقطة`, `Proj. R${adv.targetRound}: ${gs.outSlot.projected} PTS`)}</div>
                           <div class="text-[10.5px] text-sec font-semibold mt-0.5">${t('الملكية الحقيقية:', 'Real Ownership:')} <span class="font-num text-sky-400 font-bold">${ownershipMap.pctByPlayer[gs.outSlot.player.id] ?? 0}%</span></div>
                         </div>
                       </div>
@@ -13754,7 +14418,7 @@
                       <div class="flex items-center justify-between text-[10.5px] font-bold text-emerald-400">
                         <span>${t('دخول • شراء', 'IN • Buy')}</span>
                         <span class="inline-flex items-center gap-1">
-                          ${gs.buy.isB2B ? `<span class="px-1.5 py-0.5 rounded text-[9px] badge-b2b inline-flex items-center gap-0.5">${svgIcon('bolt', 'w-2.5 h-2.5')}B2B</span>` : ''}
+                          ${gs.buy.targetIsB2B ? `<span class="px-1.5 py-0.5 rounded text-[9px] badge-b2b inline-flex items-center gap-0.5">${svgIcon('bolt', 'w-2.5 h-2.5')}<span>${t(`B2B • ج${adv.targetRound}`, `B2B • R${adv.targetRound}`)}</span></span>` : ''}
                           <span class="font-en">${gs.buy.player.pos}</span>
                         </span>
                       </div>
@@ -13765,7 +14429,7 @@
                         </div>
                         <div class="min-w-0">
                           <div class="bidi-ltr-name text-sm font-bold text-main truncate max-w-full">${escapeHtml(gs.buy.player.name)}</div>
-                          <div class="text-xs text-emerald-300 font-num font-bold">$${gs.buy.player.price.toFixed(1)}M • ${gs.buy.projected} PTS</div>
+                          <div class="text-xs text-emerald-300 font-num font-bold"><span dir="ltr">$${gs.buy.player.price.toFixed(1)}M</span> • ${t(`متوقع ج${adv.targetRound}: ${gs.buy.projected} نقطة`, `Proj. R${adv.targetRound}: ${gs.buy.projected} PTS`)}</div>
                           <div class="text-[10.5px] text-sec font-semibold mt-0.5 inline-flex items-center gap-1.5 flex-wrap">
                             <span>${t('الملكية الحقيقية:', 'Real Ownership:')} <span class="font-num text-sky-400 font-bold">${ownershipMap.pctByPlayer[gs.buy.player.id] ?? 0}%</span></span>
                             ${(ownershipMap.totalManagers > 0 && (ownershipMap.pctByPlayer[gs.buy.player.id] ?? 0) < 30) ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold" style="background: rgba(56,189,248,0.16); color: #38BDF8;">${t('اختيار تفريقي', 'Differential')}</span>` : ''}
@@ -13857,12 +14521,12 @@
                       <span class="font-num px-2 py-0.5 rounded-lg text-xs font-bold" style="background: rgba(56,189,248,0.14); color: #38BDF8;">
                         ${t('ملكية', 'Owned')} ${ownershipMap.pctByPlayer[capRec.pid] ?? 0}%
                       </span>
-                      ${capRec.isB2B ? `<span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md text-[10px] font-bold badge-b2b">${svgIcon('bolt', 'w-3 h-3')}B2B</span>` : ''}
+                      ${capRec.targetIsB2B ? `<span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md text-[10px] font-bold badge-b2b">${svgIcon('bolt', 'w-3 h-3')}<span>${t(`B2B • ج${adv.targetRound}`, `B2B • R${adv.targetRound}`)}</span></span>` : ''}
                     </div>
                     <p class="text-xs text-sec">
                       ${t(
-                        `أعلى سقف نقاط متوقع بين نجومك الأساسيين الجاهزين (${capRec.player.ppg} PPG • ${Number(capRec.mpg || 0).toFixed(0)} MIN • خصم ${capRec.diff.labelAr})${capRec.isB2B ? ' مع أفضلية مباراتي B2B' : ''} لمضاعفة 2x.`,
-                        `Highest projected ceiling among your fit active starters (${capRec.player.ppg} PPG • ${Number(capRec.mpg || 0).toFixed(0)} MIN • ${capRec.diff.labelEn} matchup)${capRec.isB2B ? ' with B2B volume' : ''} for 2x return.`
+                        `أعلى سقف نقاط متوقع بين نجومك الأساسيين الجاهزين في الجولة ${adv.targetRound} (${capRec.player.ppg} PPG • ${Number(capRec.mpg || 0).toFixed(0)} MIN • خصم ${capRec.diff.labelAr})${capRec.targetIsB2B ? ` مع أفضلية B2B في الجولة ${adv.targetRound}` : ''} لمضاعفة 2x.`,
+                        `Highest projected ceiling among your fit active starters for Round ${adv.targetRound} (${capRec.player.ppg} PPG • ${Number(capRec.mpg || 0).toFixed(0)} MIN • ${capRec.diff.labelEn} matchup)${capRec.targetIsB2B ? ` with a Round ${adv.targetRound} B2B` : ''} for 2x return.`
                       )}
                     </p>
                   </div>
@@ -14768,6 +15432,7 @@
     window.closeUpdateAnnouncementModal = function() {
       try { localStorage.setItem(UPDATE_MODAL_KEY, '1'); } catch (e) {}
       document.getElementById('update-announcement-modal')?.classList.add('hidden');
+      maybeShowMobileInstallClipPrompt();
     };
 
     window.openFeatureFromShowcase = function(tabName) {
@@ -14807,6 +15472,8 @@
         if (discEl && !discEl.classList.contains('hidden')) return;
         if (localStorage.getItem(UPDATE_MODAL_KEY) !== '1') {
           openUpdateAnnouncementModal();
+        } else {
+          maybeShowMobileInstallClipPrompt();
         }
       } catch (e) {}
     }
