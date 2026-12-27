@@ -194,11 +194,30 @@
       overflow-x: hidden;
     }
     #app-root {
-      max-width: 100%;
+      width: 100%;
       overflow-x: clip;
     }
     .touch-pill {
       min-height: 36px;
+    }
+    @media (min-width: 1024px) {
+      .touch-pill {
+        min-height: 30px;
+      }
+      .transfers-compact-court .arena-stage {
+        min-height: 430px;
+        padding-bottom: 1.25rem;
+      }
+      .transfers-compact-court .fpl-player-token {
+        width: 112px;
+      }
+      .transfers-compact-court .glass-card-portrait-zone {
+        height: 58px;
+      }
+      .transfers-compact-court .glass-card-portrait-img {
+        height: 76px;
+        margin-top: -18px;
+      }
     }
     body {
       background-color: var(--bg-page);
@@ -216,7 +235,7 @@
       font-family: 'Barlow Condensed', 'IBM Plex Sans Arabic', sans-serif !important;
       font-variant-numeric: tabular-nums;
       font-weight: 800;
-      font-size: clamp(2rem, 4.5vw, 2.75rem);
+      font-size: clamp(1.75rem, 2.6vw, 2.25rem);
       line-height: 1;
       letter-spacing: 0.01em;
     }
@@ -1329,84 +1348,82 @@
 
   <!-- الشريط العلوي الحديث (Header بهوية NBA الرسمية) -->
   <header id="top-app-bar" class="hidden sticky top-[3px] z-[80] nba-topbar">
-    <div id="top-app-bar-inner" class="max-w-[1440px] mx-auto px-3 sm:px-5"></div>
+    <div id="top-app-bar-inner" class="max-w-7xl mx-auto px-3 sm:px-5"></div>
   </header>
 
   <!-- حاوية الإشعارات -->
   <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-[10090] flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
 
   <!-- الحاوية الرئيسية -->
-  <div id="app-root" class="max-w-6xl mx-auto px-2.5 sm:px-5 pt-4 sm:pt-5">
+  <div id="app-root" class="max-w-7xl mx-auto px-2.5 sm:px-5 pt-3.5 sm:pt-4">
     <div class="nba-surface rounded-2xl p-8 text-center text-sec text-sm">
       جاري تحميل بيانات فانتازي NBA...
     </div>
   </div>
 
   <!-- شريط حسابات التواصل الاجتماعي الدائم للمطور (يظهر أسفل جميع الصفحات وفوق شريط الجوال) -->
-  <footer id="developer-social-footer" class="max-w-5xl mx-auto px-3 sm:px-5 mt-8 mb-2">
-    <div id="developer-social-footer-inner" class="nba-surface rounded-2xl px-4 py-3.5 flex flex-col md:flex-row items-center justify-between gap-3"></div>
+  <footer id="developer-social-footer" class="max-w-7xl mx-auto px-3 sm:px-5 mt-8 mb-2">
+    <div id="developer-social-footer-inner" class="nba-surface rounded-2xl px-4 py-3 flex flex-col md:flex-row items-center justify-between gap-3"></div>
   </footer>
 
   <!-- نافذة اختيار اللاعبين (500+ لاعب NBA) -->
   <div id="player-picker-modal" onclick="if(event.target===this) closePlayerPicker()" class="hidden fixed inset-0 z-[10050] modal-backdrop flex items-center justify-center p-2 sm:p-4">
     <div class="nba-surface rounded-2xl w-full max-w-4xl max-h-[92dvh] flex flex-col overflow-hidden">
-      <div class="p-4 border-b border-[var(--border-subtle)] space-y-3" style="background: var(--bg-elevated);">
+      <div class="p-3 sm:p-4 border-b border-[var(--border-subtle)] space-y-2.5" style="background: var(--bg-elevated);">
         <div class="flex items-center justify-between gap-2">
-          <div>
-            <h3 id="picker-title" class="text-base sm:text-lg font-bold text-main">اختر لاعباً</h3>
-            <p id="picker-subtitle" class="text-[11px] text-sec">اضغط على أي لاعب لعرض آخر 3 مباريات (بونص الثلاثيات والتقييم) والـ 3 القادمة ثم الإضافة</p>
+          <div class="min-w-0">
+            <h3 id="picker-title" class="text-base sm:text-lg font-bold text-main truncate">اختر لاعباً</h3>
+            <p id="picker-subtitle" class="text-[11px] text-sec truncate">اضغط على أي لاعب لعرض آخر 3 مباريات (بونص الثلاثيات والتقييم) والـ 3 القادمة ثم الإضافة</p>
           </div>
-          <div class="flex items-center gap-2">
-            <span id="picker-budget-badge" class="px-3 py-1.5 rounded-lg text-xs font-bold tabular" style="background: var(--accent-soft); color: var(--accent);">المتبقي: $120.0M</span>
-            <button onclick="closePlayerPicker()" class="w-9 h-9 rounded-lg btn-ghost font-bold text-sm">✕</button>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="picker-budget-badge" class="px-3 py-1.5 rounded-lg text-xs font-bold tabular whitespace-nowrap" style="background: var(--accent-soft); color: var(--accent);">المتبقي: $120.0M</span>
+            <button onclick="closePlayerPicker()" class="w-8 h-8 rounded-lg btn-ghost font-bold text-sm">✕</button>
           </div>
         </div>
 
-        <div class="flex flex-wrap gap-2 items-center justify-between">
+        <div class="flex flex-wrap lg:flex-nowrap gap-2 items-center justify-between">
           <input id="picker-search-input" oninput="renderPlayerPickerRows()" placeholder="ابحث في كل لاعبي الـ NBA بالاسم أو النادي (LAL, SAS, OKC, DEN)..."
-                 class="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl nba-input text-xs sm:text-sm" />
-          <select id="picker-team-filter" onchange="renderPlayerPickerRows()" class="px-3 py-2 rounded-xl nba-input text-xs font-semibold">
+                 class="flex-1 min-w-[180px] px-3 py-2 rounded-xl nba-input text-xs sm:text-sm" />
+          <select id="picker-team-filter" onchange="renderPlayerPickerRows()" class="px-2.5 py-2 rounded-xl nba-input text-xs font-semibold shrink-0">
             <option value="ALL">كل الفرق (30)</option>
           </select>
-          <div class="flex flex-wrap gap-1">
-            <button onclick="setPickerStatusFilter('all')" data-status="all" class="picker-status-btn px-2.5 py-1.5 rounded-lg btn-accent font-bold text-[11px]">الكل</button>
-            <button onclick="setPickerStatusFilter('fit')" data-status="fit" class="picker-status-btn px-2.5 py-1.5 rounded-lg btn-ghost font-semibold text-[11px]">جاهز</button>
-            <button onclick="setPickerStatusFilter('doubtful')" data-status="doubtful" class="picker-status-btn px-2.5 py-1.5 rounded-lg btn-ghost font-semibold text-[11px]">مشكوك</button>
-            <button onclick="setPickerStatusFilter('injured')" data-status="injured" class="picker-status-btn px-2.5 py-1.5 rounded-lg btn-ghost font-semibold text-[11px]">مصاب</button>
+          <div class="flex flex-wrap lg:flex-nowrap gap-1 shrink-0">
+            <button onclick="setPickerStatusFilter('all')" data-status="all" class="picker-status-btn touch-pill px-2.5 py-1 rounded-lg btn-primary font-bold text-[11px] whitespace-nowrap">الكل</button>
+            <button onclick="setPickerStatusFilter('fit')" data-status="fit" class="picker-status-btn touch-pill px-2.5 py-1 rounded-lg btn-ghost font-semibold text-[11px] whitespace-nowrap">جاهز</button>
+            <button onclick="setPickerStatusFilter('doubtful')" data-status="doubtful" class="picker-status-btn touch-pill px-2.5 py-1 rounded-lg btn-ghost font-semibold text-[11px] whitespace-nowrap">مشكوك</button>
+            <button onclick="setPickerStatusFilter('injured')" data-status="injured" class="picker-status-btn touch-pill px-2.5 py-1 rounded-lg btn-ghost font-semibold text-[11px] whitespace-nowrap">مصاب</button>
           </div>
         </div>
 
-        <div id="picker-slot-banner" class="hidden rounded-xl px-3 py-2 text-[11px] font-bold flex items-center justify-between gap-2 border"></div>
+        <div id="picker-slot-banner" class="hidden rounded-xl px-3 py-1.5 text-[11px] font-bold flex items-center justify-between gap-2 border"></div>
 
-        <div id="picker-pos-bar" class="flex flex-wrap items-center justify-between gap-2">
-          <div id="picker-pos-buttons" class="flex flex-wrap items-center gap-1.5">
-            <button type="button" onclick="setPickerPosFilter('ALL')" data-pos="ALL" class="picker-pos-btn touch-pill px-3 py-1.5 rounded-full btn-primary font-bold text-xs inline-flex items-center gap-1">الكل</button>
-            <button type="button" onclick="setPickerPosFilter('PG')" data-pos="PG" class="picker-pos-btn touch-pill px-3 py-1.5 rounded-full btn-ghost font-semibold text-xs inline-flex items-center gap-1">PG</button>
-            <button type="button" onclick="setPickerPosFilter('SG')" data-pos="SG" class="picker-pos-btn touch-pill px-3 py-1.5 rounded-full btn-ghost font-semibold text-xs inline-flex items-center gap-1">SG</button>
-            <button type="button" onclick="setPickerPosFilter('SF')" data-pos="SF" class="picker-pos-btn touch-pill px-3 py-1.5 rounded-full btn-ghost font-semibold text-xs inline-flex items-center gap-1">SF</button>
-            <button type="button" onclick="setPickerPosFilter('PF')" data-pos="PF" class="picker-pos-btn touch-pill px-3 py-1.5 rounded-full btn-ghost font-semibold text-xs inline-flex items-center gap-1">PF</button>
-            <button type="button" onclick="setPickerPosFilter('C')" data-pos="C" class="picker-pos-btn touch-pill px-3 py-1.5 rounded-full btn-ghost font-semibold text-xs inline-flex items-center gap-1">C</button>
+        <div id="picker-pos-bar" class="flex flex-wrap lg:flex-nowrap items-center justify-between gap-2">
+          <div id="picker-pos-buttons" class="flex flex-wrap lg:flex-nowrap items-center gap-1.5">
+            <button type="button" onclick="setPickerPosFilter('ALL')" data-pos="ALL" class="picker-pos-btn touch-pill px-3 lg:px-2.5 py-1.5 lg:py-1 rounded-full btn-primary font-bold text-xs lg:text-[11px] inline-flex items-center gap-1 whitespace-nowrap">الكل</button>
+            <button type="button" onclick="setPickerPosFilter('PG')" data-pos="PG" class="picker-pos-btn touch-pill px-3 lg:px-2.5 py-1.5 lg:py-1 rounded-full btn-ghost font-semibold text-xs lg:text-[11px] inline-flex items-center gap-1 whitespace-nowrap">PG</button>
+            <button type="button" onclick="setPickerPosFilter('SG')" data-pos="SG" class="picker-pos-btn touch-pill px-3 lg:px-2.5 py-1.5 lg:py-1 rounded-full btn-ghost font-semibold text-xs lg:text-[11px] inline-flex items-center gap-1 whitespace-nowrap">SG</button>
+            <button type="button" onclick="setPickerPosFilter('SF')" data-pos="SF" class="picker-pos-btn touch-pill px-3 lg:px-2.5 py-1.5 lg:py-1 rounded-full btn-ghost font-semibold text-xs lg:text-[11px] inline-flex items-center gap-1 whitespace-nowrap">SF</button>
+            <button type="button" onclick="setPickerPosFilter('PF')" data-pos="PF" class="picker-pos-btn touch-pill px-3 lg:px-2.5 py-1.5 lg:py-1 rounded-full btn-ghost font-semibold text-xs lg:text-[11px] inline-flex items-center gap-1 whitespace-nowrap">PF</button>
+            <button type="button" onclick="setPickerPosFilter('C')" data-pos="C" class="picker-pos-btn touch-pill px-3 lg:px-2.5 py-1.5 lg:py-1 rounded-full btn-ghost font-semibold text-xs lg:text-[11px] inline-flex items-center gap-1 whitespace-nowrap">C</button>
           </div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <button type="button" id="picker-affordable-btn" onclick="togglePickerAffordableOnly()" class="touch-pill px-3 py-1.5 rounded-full btn-ghost text-xs font-bold inline-flex items-center gap-1.5 transition"></button>
-            <div id="picker-results-count" class="text-[11px] font-semibold text-sec tabular"></div>
+          <div class="flex items-center gap-2 flex-wrap lg:flex-nowrap shrink-0">
+            <button type="button" id="picker-affordable-btn" onclick="togglePickerAffordableOnly()" class="touch-pill px-3 lg:px-2.5 py-1.5 lg:py-1 rounded-full btn-ghost text-xs lg:text-[11px] font-bold inline-flex items-center gap-1.5 whitespace-nowrap transition"></button>
+            <div id="picker-results-count" class="text-[11px] font-semibold text-sec tabular whitespace-nowrap"></div>
           </div>
         </div>
 
-        <div class="pt-2 border-t border-[var(--border-subtle)] space-y-1.5">
-          <div class="flex flex-wrap items-center justify-between gap-1.5">
-            <span id="picker-sort-label" class="text-[11px] text-muted font-bold">ترتيب حسب:</span>
-            <button type="button" id="picker-sort-dir-btn" onclick="togglePickerSortDir()" class="touch-pill px-3 py-1.5 rounded-xl btn-ghost text-xs font-extrabold inline-flex items-center gap-1.5 border transition hover:border-[var(--accent)]"></button>
+        <div class="pt-2 border-t border-[var(--border-subtle)] flex flex-wrap lg:flex-nowrap items-center justify-between gap-2">
+          <div class="flex flex-wrap lg:flex-nowrap items-center gap-1.5 text-xs">
+            <span id="picker-sort-label" class="text-[11px] text-muted font-bold whitespace-nowrap">الترتيب حسب:</span>
+            <button type="button" onclick="setPickerSort('pts')" id="sort-btn-pts" class="touch-pill px-2.5 py-1 rounded-xl btn-primary font-bold text-xs lg:text-[11px] whitespace-nowrap">نقاط الفانتازي</button>
+            <button type="button" onclick="setPickerSort('price')" id="sort-btn-price" class="touch-pill px-2.5 py-1 rounded-xl btn-ghost font-semibold text-xs lg:text-[11px] whitespace-nowrap">السعر</button>
+            <button type="button" onclick="setPickerSort('ppg')" id="sort-btn-ppg" class="touch-pill px-2.5 py-1 rounded-xl btn-ghost font-semibold text-xs lg:text-[11px] whitespace-nowrap">PPG</button>
+            <button type="button" onclick="setPickerSort('apg')" id="sort-btn-apg" class="touch-pill px-2.5 py-1 rounded-xl btn-ghost font-semibold text-xs lg:text-[11px] whitespace-nowrap">الأسيست (AST)</button>
+            <button type="button" onclick="setPickerSort('rpg')" id="sort-btn-rpg" class="touch-pill px-2.5 py-1 rounded-xl btn-ghost font-semibold text-xs lg:text-[11px] whitespace-nowrap">الريباوند (REB)</button>
+            <button type="button" onclick="setPickerSort('mpg')" id="sort-btn-mpg" class="touch-pill px-2.5 py-1 rounded-xl btn-ghost font-semibold text-xs lg:text-[11px] whitespace-nowrap">الدقائق (MIN)</button>
+            <button type="button" onclick="setPickerSort('ownership')" id="sort-btn-ownership" class="touch-pill px-2.5 py-1 rounded-xl btn-ghost font-semibold text-xs lg:text-[11px] whitespace-nowrap">الملكية</button>
           </div>
-          <div class="flex flex-wrap items-center gap-1.5 text-xs">
-            <button type="button" onclick="setPickerSort('pts')" id="sort-btn-pts" class="touch-pill px-3 py-1.5 rounded-xl btn-primary font-bold">نقاط الفانتازي</button>
-            <button type="button" onclick="setPickerSort('price')" id="sort-btn-price" class="touch-pill px-3 py-1.5 rounded-xl btn-ghost font-semibold">السعر</button>
-            <button type="button" onclick="setPickerSort('ppg')" id="sort-btn-ppg" class="touch-pill px-3 py-1.5 rounded-xl btn-ghost font-semibold">PPG</button>
-            <button type="button" onclick="setPickerSort('apg')" id="sort-btn-apg" class="touch-pill px-3 py-1.5 rounded-xl btn-ghost font-semibold">الأسيست (AST)</button>
-            <button type="button" onclick="setPickerSort('rpg')" id="sort-btn-rpg" class="touch-pill px-3 py-1.5 rounded-xl btn-ghost font-semibold">الريباوند (REB)</button>
-            <button type="button" onclick="setPickerSort('mpg')" id="sort-btn-mpg" class="touch-pill px-3 py-1.5 rounded-xl btn-ghost font-semibold">الدقائق (MIN)</button>
-            <button type="button" onclick="setPickerSort('ownership')" id="sort-btn-ownership" class="touch-pill px-3 py-1.5 rounded-xl btn-ghost font-semibold">الملكية</button>
-          </div>
+          <button type="button" id="picker-sort-dir-btn" onclick="togglePickerSortDir()" class="touch-pill px-3 lg:px-2.5 py-1.5 lg:py-1 rounded-xl btn-ghost text-xs lg:text-[11px] font-extrabold inline-flex items-center gap-1.5 border whitespace-nowrap shrink-0 transition hover:border-[var(--accent)]"></button>
         </div>
       </div>
 
@@ -2108,10 +2125,54 @@
     // ========================================================================
     // 4. حالة التطبيق والحسابات المحفوظة بالإيميل (Email Persistence)
     // ========================================================================
+    function round1(val) {
+      return Math.round((Number(val) || 0) * 10) / 10;
+    }
+
+    function computeLegacyInitialBankBalance(lineup) {
+      if (!lineup || typeof lineup !== 'object') return BUDGET_LIMIT;
+      const slots = [...(lineup.starters || []), ...(lineup.bench || [])].filter(Boolean);
+      if (!slots.length) return BUDGET_LIMIT;
+      const pp = (lineup.purchasePrices && typeof lineup.purchasePrices === 'object') ? lineup.purchasePrices : {};
+      let sum = 0;
+      slots.forEach(id => {
+        if (typeof pp[id] === 'number' && !isNaN(pp[id])) {
+          sum += pp[id];
+        } else {
+          const p = (typeof getPlayer === 'function') ? getPlayer(id) : null;
+          if (p && typeof p.price === 'number') sum += p.price;
+        }
+      });
+      return Math.max(0, round1(BUDGET_LIMIT - sum));
+    }
+
+    function ensureLineupBankBalance(lineup) {
+      if (!lineup || typeof lineup !== 'object') return BUDGET_LIMIT;
+      if (typeof lineup.bankBalance !== 'number' || isNaN(lineup.bankBalance)) {
+        lineup.bankBalance = computeLegacyInitialBankBalance(lineup);
+      } else {
+        lineup.bankBalance = round1(lineup.bankBalance);
+      }
+      if (lineup.nextRoundDraft && typeof lineup.nextRoundDraft === 'object') {
+        if (typeof lineup.nextRoundDraft.bankBalance !== 'number' || isNaN(lineup.nextRoundDraft.bankBalance)) {
+          lineup.nextRoundDraft.bankBalance = computeLegacyInitialBankBalance(lineup.nextRoundDraft);
+        } else {
+          lineup.nextRoundDraft.bankBalance = round1(lineup.nextRoundDraft.bankBalance);
+        }
+      }
+      return lineup.bankBalance;
+    }
+
+    function getLineupBankBalance(lineup = appState.draftLineup) {
+      if (!lineup || typeof lineup !== 'object') return BUDGET_LIMIT;
+      return ensureLineupBankBalance(lineup);
+    }
+
     function createEmptyLineup() {
       const rNum = getCurrentRoundNumberSafe();
       return {
         starters:[null,null,null,null,null], bench:[null,null,null], rookieSlot:null, captainId:null, viceCaptainId:null,
+        bankBalance: BUDGET_LIMIT,
         purchasePrices:{}, freeTransfers:2, initialSquadConfirmed:false, firstDeadlineLocked:false,
         usedRookiesHistory:[], activeChip:null, queuedNextChip:null,
         chipCooldowns:{ tc:0, bb:0, rk:0, fh:0 },
@@ -2190,6 +2251,9 @@
               rookieSlot: lineup.rookieSlot || null,
               captainId: lineup.captainId || null,
               viceCaptainId: lineup.viceCaptainId || null,
+              bankBalance: typeof lineup.bankBalance === 'number' && !isNaN(lineup.bankBalance)
+                ? round1(lineup.bankBalance)
+                : computeLegacyInitialBankBalance(lineup),
               purchasePrices: cloneObj(lineup.purchasePrices || {}),
               queuedNextChip: lineup.queuedNextChip || null,
               updatedAtMs: lineup.updatedAtMs || Date.now(),
@@ -2213,11 +2277,17 @@
           lineup.nextRoundDraft.purchasePrices = cloneObj(lineup.purchasePrices || {});
         }
       }
+      ensureLineupBankBalance(lineup);
       return lineup;
     }
 
     function buildEditableDraftFromConfirmed(confirmed) {
       const base = cloneObj({ ...createEmptyLineup(), ...(confirmed || {}) });
+      if (typeof confirmed?.bankBalance === 'number' && !isNaN(confirmed.bankBalance)) {
+        base.bankBalance = round1(confirmed.bankBalance);
+      } else {
+        delete base.bankBalance;
+      }
       if (isCurrentRoundLocked() && base.nextRoundDraft && Number(base.nextRoundDraft.targetRoundNumber) >= getNextRoundNumber()) {
         const nd = base.nextRoundDraft;
         base.starters = [...(nd.starters || base.starters)];
@@ -2225,6 +2295,9 @@
         base.rookieSlot = nd.rookieSlot ?? base.rookieSlot;
         base.captainId = nd.captainId ?? base.captainId;
         base.viceCaptainId = nd.viceCaptainId ?? base.viceCaptainId;
+        if (typeof nd.bankBalance === 'number' && !isNaN(nd.bankBalance)) {
+          base.bankBalance = round1(nd.bankBalance);
+        }
         if (nd.purchasePrices && typeof nd.purchasePrices === 'object') {
           base.purchasePrices = { ...(base.purchasePrices || {}), ...cloneObj(nd.purchasePrices) };
         }
@@ -2232,6 +2305,7 @@
           base.queuedNextChip = nd.queuedNextChip;
         }
       }
+      ensureLineupBankBalance(base);
       return base;
     }
 
@@ -2247,10 +2321,14 @@
       lineup.rookieSlot = typeof nd.rookieSlot !== 'undefined' ? nd.rookieSlot : lineup.rookieSlot;
       lineup.captainId = nd.captainId || lineup.captainId || null;
       lineup.viceCaptainId = nd.viceCaptainId || lineup.viceCaptainId || null;
+      if (typeof nd.bankBalance === 'number' && !isNaN(nd.bankBalance)) {
+        lineup.bankBalance = round1(nd.bankBalance);
+      }
       if (nd.purchasePrices && typeof nd.purchasePrices === 'object') {
         lineup.purchasePrices = { ...(lineup.purchasePrices || {}), ...cloneObj(nd.purchasePrices) };
       }
       ensurePurchasePrices(lineup);
+      ensureLineupBankBalance(lineup);
       ensureCaptainAndViceAssigned(lineup);
 
       const promotedChip = nd.queuedNextChip || lineup.queuedNextChip || null;
@@ -3587,11 +3665,15 @@
         getCurrentRoundNumberSafe()
       );
       const cleanAvatar = getValidCustomAvatar(d.customAvatar || d.photoURL);
+      const rawBank = (typeof d.confirmedLineup?.bankBalance === 'number' && !isNaN(d.confirmedLineup.bankBalance))
+        ? round1(d.confirmedLineup.bankBalance)
+        : ((typeof d.bankBalance === 'number' && !isNaN(d.bankBalance)) ? round1(d.bankBalance) : null);
       return {
         ...d,
         uid,
         customAvatar: cleanAvatar,
         photoURL: cleanAvatar,
+        bankBalance: rawBank,
         shopSpentPoints: Math.max(0, Number(rawSpent || 0)),
         chipInventory: cleanInv,
         ownedChips: cloneObj(cleanInv),
@@ -3611,6 +3693,7 @@
       const cleanInv = cloneObj(appState.confirmedLineup.chipInventory || { tc: 0, bb: 0, rk: 0, fh: 0 });
       appState.confirmedLineup.ownedChips = cloneObj(cleanInv);
       const cleanAvatar = getValidCustomAvatar(appState.customAvatar || appState.photoURL);
+      const savedBank = getLineupBankBalance(appState.confirmedLineup);
       return {
         uid: appState.uid,
         email: appState.email,
@@ -3624,6 +3707,7 @@
         roundPoints: ev.total,
         baseTotalPoints: basePts,
         totalPoints: basePts + ev.total,
+        bankBalance: savedBank,
         shopSpentPoints: Number(appState.confirmedLineup.shopSpentPoints || 0),
         chipInventory: cleanInv,
         ownedChips: cloneObj(cleanInv),
@@ -3706,6 +3790,14 @@
 
           // توافق آمن 100% مع الحسابات القديمة في Firestore: تعبئة الحقول الجديدة بقيم نظيفة بدون مسح التشكيلة أو النقاط أو الدوريات!
           const cloudLineup = { ...createEmptyLineup(), ...(safeDoc.confirmedLineup || {}) };
+          if (typeof safeDoc.confirmedLineup?.bankBalance === 'number' && !isNaN(safeDoc.confirmedLineup.bankBalance)) {
+            cloudLineup.bankBalance = round1(safeDoc.confirmedLineup.bankBalance);
+          } else if (typeof safeDoc.bankBalance === 'number' && !isNaN(safeDoc.bankBalance)) {
+            cloudLineup.bankBalance = round1(safeDoc.bankBalance);
+          } else {
+            delete cloudLineup.bankBalance;
+            needsImmediateCloudPush = true;
+          }
           if (typeof safeDoc.confirmedLineup?.totalPoints !== 'number' && typeof safeDoc.baseTotalPoints === 'number') {
             cloudLineup.totalPoints = safeDoc.baseTotalPoints;
           }
@@ -4309,7 +4401,11 @@
         appState.pitchDisplayMode = 'cards';
         appState.jerseySide = 'front';
         appState.pitchTheme = 'neon';
-        appState.confirmedLineup = { ...createEmptyLineup(), ...(acc.confirmedLineup || {}) };
+        const rawAccLineup = acc.confirmedLineup || {};
+        appState.confirmedLineup = { ...createEmptyLineup(), ...rawAccLineup };
+        if (typeof rawAccLineup.bankBalance !== 'number' || isNaN(rawAccLineup.bankBalance)) {
+          delete appState.confirmedLineup.bankBalance;
+        }
         normalizeLineupVersioning(appState.confirmedLineup);
         ensurePurchasePrices(appState.confirmedLineup);
         const rolloverRes = handleAutoRoundRollover(appState.confirmedLineup);
@@ -4508,7 +4604,7 @@
       // إذا كانت التشكيلة مكتملة ولا توجد مشاكل ميزانية، احفظ التفعيل تلقائياً في المتجر لسلاسة فورية
       const filledS = (l.starters || []).filter(id => Boolean(id && getPlayer(id))).length;
       const filledB = (l.bench || []).filter(id => Boolean(id && getPlayer(id))).length;
-      if (filledS === 5 && filledB === 3 && getBudgetUsed(l) <= BUDGET_LIMIT + 0.01) {
+      if (filledS === 5 && filledB === 3 && getLineupBankBalance(l) >= -0.01) {
         confirmDraftSquad();
       }
     };
@@ -4540,9 +4636,9 @@
 
     function getBudgetUsed(lineup) {
       let sum = 0;
-      (lineup.starters || []).forEach(id => { if (id) sum += getEffectivePlayerCost(id, lineup); });
-      (lineup.bench || []).forEach(id => { if (id) sum += getEffectivePlayerCost(id, lineup); });
-      return Math.round(sum * 10) / 10;
+      (lineup.starters || []).forEach(id => { const p = id ? getPlayer(id) : null; if (p) sum += p.price; });
+      (lineup.bench || []).forEach(id => { const p = id ? getPlayer(id) : null; if (p) sum += p.price; });
+      return round1(sum);
     }
 
     function getPlayerShortName(fullName, fallback = '') {
@@ -4556,19 +4652,19 @@
       return last;
     }
 
-    // معادلة الميزانية المتاحة عند تبديل لاعب: المتبقي في البنك + سعر بيع اللاعب المراد استبداله
+    // معادلة الميزانية المتاحة عند تبديل لاعب: المتبقي في البنك + السعر الحالي للاعب المراد استبداله
     function getSwapBudgetInfo(lineup, slotType, slotIndex) {
       const l = lineup || appState.draftLineup;
       const used = getBudgetUsed(l);
-      const remainingBank = Math.round((BUDGET_LIMIT - used) * 10) / 10;
+      const remainingBank = getLineupBankBalance(l);
       const outgoingPid = getSlotPlayerId(l, slotType, slotIndex);
       const outgoingPlayer = outgoingPid ? getPlayer(outgoingPid) : null;
       const outgoingPlayerSellPrice = (outgoingPlayer && slotType !== 'rookie')
-        ? Math.round(getEffectivePlayerCost(outgoingPid, l) * 10) / 10
+        ? round1(outgoingPlayer.price)
         : 0;
       const availableBudgetForSwap = slotType === 'rookie'
         ? 0
-        : Math.round((remainingBank + outgoingPlayerSellPrice) * 10) / 10;
+        : round1(remainingBank + outgoingPlayerSellPrice);
       return {
         used,
         remainingBank,
@@ -7735,7 +7831,11 @@
       appState.pitchDisplayMode = 'cards';
       appState.jerseySide = 'front';
       appState.pitchTheme = 'neon';
-      appState.confirmedLineup = { ...createEmptyLineup(), ...(acc.confirmedLineup || {}) };
+      const rawQuickLineup = acc.confirmedLineup || {};
+      appState.confirmedLineup = { ...createEmptyLineup(), ...rawQuickLineup };
+      if (typeof rawQuickLineup.bankBalance !== 'number' || isNaN(rawQuickLineup.bankBalance)) {
+        delete appState.confirmedLineup.bankBalance;
+      }
       normalizeLineupVersioning(appState.confirmedLineup);
       ensurePurchasePrices(appState.confirmedLineup);
       handleAutoRoundRollover(appState.confirmedLineup);
@@ -7856,8 +7956,7 @@
       const myRow = globalTbl[myIdx] || { gwPts: 0, totalPts: 360 };
       const wkMetrics = computeWeekGlobalMetrics();
 
-      const usedBudget = getBudgetUsed(appState.draftLineup);
-      const remBudget = Math.round((BUDGET_LIMIT - usedBudget) * 10) / 10;
+      const remBudget = getLineupBankBalance(appState.draftLineup);
       const ti = getTransferImpact(appState.draftLineup, appState.confirmedLineup);
       const availFt = appState.confirmedLineup.freeTransfers || 0;
       const ftText = ti.isUnlimitedFree
@@ -8535,12 +8634,12 @@
               ${renderCourtSlotToken(starters[0], 'starter', 0, lineup, scoreEval, courtMode, badgeRoundScope)}
             </div>
             <!-- صف 2: SG & SF -->
-            <div class="flex items-center justify-around sm:justify-center sm:gap-28 gap-2">
+            <div class="flex items-center justify-around sm:justify-center ${courtMode === 'transfers' ? 'sm:gap-14 xl:gap-20' : 'sm:gap-28'} gap-2">
               ${renderCourtSlotToken(starters[1], 'starter', 1, lineup, scoreEval, courtMode, badgeRoundScope)}
               ${renderCourtSlotToken(starters[2], 'starter', 2, lineup, scoreEval, courtMode, badgeRoundScope)}
             </div>
             <!-- صف 3: PF & C -->
-            <div class="flex items-center justify-around sm:justify-center sm:gap-24 gap-2">
+            <div class="flex items-center justify-around sm:justify-center ${courtMode === 'transfers' ? 'sm:gap-12 xl:gap-16' : 'sm:gap-24'} gap-2">
               ${renderCourtSlotToken(starters[3], 'starter', 3, lineup, scoreEval, courtMode, badgeRoundScope)}
               ${renderCourtSlotToken(starters[4], 'starter', 4, lineup, scoreEval, courtMode, badgeRoundScope)}
             </div>
@@ -8548,9 +8647,9 @@
         </div>
 
         <!-- فصل قسم الدكة (3 بدلاء على اليمين في RTL) عن خانة الروكي الذهبية المستقلة VIP (أسفل اليسار في RTL) -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 mt-3.5 items-stretch">
+        <div class="grid grid-cols-1 ${courtMode === 'transfers' ? 'xl:grid-cols-12' : 'lg:grid-cols-12'} gap-3 mt-3 items-stretch">
           <!-- الدكة / البدلاء (3 لاعبين) -->
-          <div class="lg:col-span-8 nba-surface rounded-3xl p-4 space-y-3 flex flex-col justify-between">
+          <div class="${courtMode === 'transfers' ? 'xl:col-span-8' : 'lg:col-span-8'} nba-surface rounded-3xl p-3.5 sm:p-4 space-y-3 flex flex-col justify-between">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full" style="background: var(--accent);"></span>
@@ -8568,7 +8667,7 @@
           </div>
 
           <!-- خانة الروكي الذهبية المستقلة والمميزة (أسفل اليسار في RTL) -->
-          <div class="lg:col-span-4 flex flex-col">
+          <div class="${courtMode === 'transfers' ? 'xl:col-span-4' : 'lg:col-span-4'} flex flex-col">
             ${renderVipRookiePanelHTML(lineup, scoreEval, courtMode, badgeRoundScope)}
           </div>
         </div>
@@ -8589,8 +8688,7 @@
       const displayedScoreEval = evaluateLineupScore(displayedLineup);
       const displayedMyPts = displayedScoreEval.total;
       const displayedTotalPts = (appState.confirmedLineup.totalPoints || 360) + displayedMyPts;
-      const usedBudget = getBudgetUsed(appState.draftLineup);
-      const remBudget = Math.round((BUDGET_LIMIT - usedBudget) * 10) / 10;
+      const remBudget = getLineupBankBalance(appState.draftLineup);
       const wkMetrics = computeWeekGlobalMetrics();
       const filledCount = appState.draftLineup.starters.filter(Boolean).length + appState.draftLineup.bench.filter(Boolean).length;
       const myLivePlayersCount = [...(displayedLineup.starters || []), ...(displayedLineup.bench || []), displayedLineup.rookieSlot]
@@ -8815,8 +8913,7 @@
       const emptyStarters = (l.starters || []).filter(id => !id || !getPlayer(id)).length;
       const emptyBench = (l.bench || []).filter(id => !id || !getPlayer(id)).length;
       const emptyTotal = emptyStarters + emptyBench;
-      const used = getBudgetUsed(l);
-      const rem = Math.max(0, Math.round((BUDGET_LIMIT - used) * 10) / 10);
+      const rem = Math.max(0, getLineupBankBalance(l));
       const avgPerSlot = emptyTotal > 0 ? (Math.round((rem / emptyTotal) * 10) / 10) : rem;
       const isTight = emptyTotal > 0 && avgPerSlot < 4.5;
       return { emptyStarters, emptyBench, emptyTotal, rem, avgPerSlot, isTight };
@@ -8929,9 +9026,12 @@
       if (!pid) return;
       if (guardPlayerLockOrToast(pid)) return;
       const p = getPlayer(pid);
-      const refund = slotType === 'rookie' ? 0 : Math.round(getEffectivePlayerCost(pid, l) * 10) / 10;
+      const refund = (slotType === 'rookie' || !p) ? 0 : round1(p.price);
 
       setSlotPlayerId(l, slotType, slotIndex, null);
+      if (slotType !== 'rookie') {
+        l.bankBalance = round1(getLineupBankBalance(l) + refund);
+      }
       if (l.captainId === pid) l.captainId = l.starters.find(Boolean) || null;
       if (l.viceCaptainId === pid) l.viceCaptainId = l.starters.find(id => id && id !== l.captainId) || null;
 
@@ -8942,7 +9042,7 @@
       appState.hasUnsavedChanges = true;
       renderAll();
 
-      const newRem = Math.round((BUDGET_LIMIT - getBudgetUsed(l)) * 10) / 10;
+      const newRem = getLineupBankBalance(l);
       showToast(
         slotType === 'rookie'
           ? t(`تمت إزالة الروكي ${p ? p.name : ''} — اختر بديلاً من السوق أو اضغط تراجع.`, `Removed rookie ${p ? p.name : ''} — pick a replacement or click Undo.`)
@@ -8963,15 +9063,14 @@
         if (!pid && slotType !== 'rookie') {
           appState.transfersAffordableOnly = true;
         }
-        // على الجوال: إظهار قائمة السوق بسلاسة فور تحديد الخانة
-        if (window.innerWidth < 1280 && appState.transfersMobileView === 'squad') {
+        if (window.innerWidth < 1024 && appState.transfersMobileView === 'squad') {
           appState.transfersMobileView = 'both';
         }
       } else {
         appState.transfersPosFilter = 'ALL';
       }
       renderAll();
-      if (!same && window.innerWidth < 1280) {
+      if (!same && window.innerWidth < 1024) {
         setTimeout(() => {
           document.getElementById('transfers-market-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }, 90);
@@ -9005,7 +9104,7 @@
       const initLetters = String(p.name || 'NB').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
       const photoFb = `https://placehold.co/160x160/${c1.replace('#','')}/${c2.replace('#','')}?text=${encodeURIComponent(initLetters)}`;
       const photoSrc = p.headshot || photoFb;
-      const sellPrice = isRookie ? 0.0 : getEffectivePlayerCost(p.id, lineup);
+      const sellPrice = isRookie ? 0.0 : round1(p.price);
 
       return `
         <button type="button" onclick="selectTransferTargetSlot('${slotType}', ${slotIndex})"
@@ -9254,7 +9353,7 @@
       const badgeScope = locked ? 'next' : 'current';
       const targetSlot = appState.transfersTargetSlot;
       const activeSwapInfo = targetSlot ? getSwapBudgetInfo(l, targetSlot.slotType, targetSlot.slotIndex) : null;
-      const remBank = Math.max(0, Math.round((BUDGET_LIMIT - getBudgetUsed(l)) * 10) / 10);
+      const remBank = Math.max(0, getLineupBankBalance(l));
       const maxAffordableBudget = activeSwapInfo ? activeSwapInfo.availableBudgetForSwap : remBank;
 
       let list = NBA_PLAYERS.filter(p => {
@@ -9413,8 +9512,7 @@
 
     function renderTransfersTab() {
       const lineup = appState.draftLineup;
-      const used = getBudgetUsed(lineup);
-      const rem = Math.round((BUDGET_LIMIT - used) * 10) / 10;
+      const rem = getLineupBankBalance(lineup);
       const ti = getTransferImpact(lineup, appState.confirmedLineup);
       const locked = isCurrentRoundLocked();
       const targetRound = locked ? getNextRoundNumber() : getCurrentRoundNumber();
@@ -9440,64 +9538,63 @@
       const activeBudgetCap = swapInfo ? swapInfo.availableBudgetForSwap : Math.max(0, rem);
 
       return `
-        <div class="space-y-3.5">
-          <!-- بطاقة علوية بإطار برتقالي تجمع الميزانية المتبقية + مؤشر متوسط الميزانية للخانات المتبقية + التبديلات المجانية -->
-          <section class="neon-hero-card rounded-3xl p-4 sm:p-5 space-y-3.5">
+        <div class="space-y-3">
+          <!-- بطاقة علوية مدمجة ومتوازنة على الكمبيوتر والجوال -->
+          <section class="neon-hero-card rounded-3xl p-4 lg:px-5 lg:py-3.5 space-y-3">
             <div class="relative z-10 flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-start gap-2.5 min-w-0">
-                <span class="w-8 h-8 rounded-xl inline-flex items-center justify-center text-accent shrink-0 mt-0.5" style="background: var(--accent-soft); border: 1px solid var(--accent-border);">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-8 h-8 rounded-xl inline-flex items-center justify-center text-accent shrink-0" style="background: var(--accent-soft); border: 1px solid var(--accent-border);">
                   ${svgIcon('transfers', 'w-4 h-4')}
                 </span>
                 <div class="min-w-0">
-                  <h1 class="editorial-heading text-main">${t(`سوق الانتقالات • الجولة ${targetRound}`, `Transfer Market • Round ${targetRound}`)}</h1>
-                  <p class="editorial-sub mt-0.5">${t(`اضغط على أي خانة لتعبئتها أو استبدالها، أو اختر من ${NBA_PLAYERS.length} لاعب NBA`, `Tap any slot to fill or swap, or pick from ${NBA_PLAYERS.length} NBA players`)}</p>
+                  <h1 class="text-base sm:text-lg font-extrabold text-main leading-tight">${t(`سوق الانتقالات • الجولة ${targetRound}`, `Transfer Market • Round ${targetRound}`)}</h1>
+                  <p class="text-[11px] text-sec truncate">${t(`اضغط على أي خانة لتعبئتها أو استبدالها، أو اختر من ${NBA_PLAYERS.length} لاعب NBA`, `Tap any slot to fill or swap, or pick from ${NBA_PLAYERS.length} NBA players`)}</p>
                 </div>
               </div>
               <div class="flex flex-wrap items-center gap-2 shrink-0">
                 ${appState.hasUnsavedChanges ? `
-                  <button type="button" onclick="discardDraftChanges()" class="touch-pill px-3 py-2 rounded-xl btn-ghost text-xs font-bold inline-flex items-center gap-1.5">
+                  <button type="button" onclick="discardDraftChanges()" class="touch-pill px-3 py-1.5 rounded-xl btn-ghost text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap">
                     ${svgIcon('undo', 'w-3.5 h-3.5')}<span>${t('استعادة التشكيلة', 'Restore Squad')}</span>
                   </button>
                 ` : ''}
                 ${totalEmptyMandatory > 0 ? `
-                  <button type="button" onclick="autoFillRemainingSlots()" class="touch-pill px-3.5 py-2 rounded-xl btn-primary text-xs font-bold inline-flex items-center gap-1.5">
+                  <button type="button" onclick="autoFillRemainingSlots()" class="touch-pill px-3.5 py-1.5 rounded-xl btn-primary text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap">
                     ${svgIcon('bolt', 'w-3.5 h-3.5')}<span>${getAutoFillRemainingLabel(lineup)}</span>
                   </button>
                 ` : `
-                  <button type="button" onclick="aiSmartAutoFillSquad()" class="touch-pill px-3.5 py-2 rounded-xl btn-ghost text-xs font-bold inline-flex items-center gap-1.5 hover:border-[var(--accent-border)]">
+                  <button type="button" onclick="aiSmartAutoFillSquad()" class="touch-pill px-3 py-1.5 rounded-xl btn-ghost text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap hover:border-[var(--accent-border)]">
                     ${svgIcon('bolt', 'w-3.5 h-3.5 text-accent')}<span>${t('إعادة بناء تلقائية', 'Rebuild Auto-Fill')}</span>
                   </button>
                 `}
               </div>
             </div>
 
-            <div class="relative z-10 grid grid-cols-2 sm:grid-cols-3 gap-2.5 tabular">
-              <div class="nba-soft-panel rounded-2xl p-3 text-center flex flex-col justify-center">
+            <div class="relative z-10 grid grid-cols-2 lg:grid-cols-12 gap-2.5 items-stretch tabular">
+              <div class="lg:col-span-3 nba-soft-panel rounded-2xl px-3 py-2.5 text-center flex flex-col justify-center">
                 <div class="text-[11px] text-sec font-semibold">${t('الميزانية المتبقية', 'Remaining Budget')}</div>
-                <div class="font-num text-3xl sm:text-4xl font-extrabold ${rem < 0 ? 'text-err' : 'text-pos'} mt-0.5 leading-none" dir="ltr">$${rem.toFixed(1)}M</div>
+                <div class="font-num text-2xl sm:text-3xl lg:text-[26px] font-extrabold ${rem < 0 ? 'text-err' : 'text-pos'} mt-0.5 leading-none" dir="ltr">$${rem.toFixed(1)}M</div>
                 ${totalEmptyMandatory > 0 ? `
                   <div class="text-[10.5px] font-bold mt-1 leading-snug ${guide.isTight ? 'text-warn' : 'text-sec'}">
                     ${renderRemainingBudgetHintText(lineup)}
                   </div>
                 ` : ''}
               </div>
-              <div class="nba-soft-panel rounded-2xl p-3 text-center flex flex-col justify-center">
+              <div class="lg:col-span-3 nba-soft-panel rounded-2xl px-3 py-2.5 text-center flex flex-col justify-center">
                 <div class="text-[11px] text-sec font-semibold">${t('التبديلات المجانية المتبقية', 'Free Transfers Left')}</div>
-                <div class="font-num text-3xl sm:text-4xl font-extrabold text-accent mt-0.5 leading-none">${ftMainLabel}</div>
+                <div class="font-num text-2xl sm:text-3xl lg:text-[26px] font-extrabold text-accent mt-0.5 leading-none">${ftMainLabel}</div>
               </div>
-              <div class="col-span-2 sm:col-span-1 nba-soft-panel rounded-2xl p-3 text-center flex sm:flex-col items-center justify-between sm:justify-center px-4 sm:px-3">
+              <div class="col-span-2 lg:col-span-2 nba-soft-panel rounded-2xl px-4 lg:px-3 py-2.5 text-center flex lg:flex-col items-center justify-between lg:justify-center">
                 <div class="text-[11px] text-sec font-semibold">${t('الخصم الإضافي', 'Extra Cost')}</div>
-                <div class="font-num text-2xl sm:text-4xl font-extrabold ${ti.penalty > 0 ? 'text-err' : 'text-main'} sm:mt-0.5 leading-none">${ti.penalty > 0 ? `-${ti.penalty} ${t('نقطة', 'PTS')}` : `0 ${t('نقطة', 'PTS')}`}</div>
+                <div class="font-num text-xl sm:text-2xl lg:text-[26px] font-extrabold ${ti.penalty > 0 ? 'text-err' : 'text-main'} lg:mt-0.5 leading-none">${ti.penalty > 0 ? `-${ti.penalty} ${t('نقطة', 'PTS')}` : `0 ${t('نقطة', 'PTS')}`}</div>
               </div>
-            </div>
-
-            <div class="relative z-10">
-              ${renderSmartDeadlineBannerHTML(false)}
+              <div class="col-span-2 lg:col-span-4 flex items-stretch">
+                <div class="w-full flex items-center">${renderSmartDeadlineBannerHTML(true)}</div>
+              </div>
             </div>
           </section>
 
           ${totalEmptyMandatory > 0 ? `
-            <div class="nba-surface rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2.5 border" style="border-color: var(--accent-border);">
+            <div class="lg:hidden nba-surface rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2.5 border" style="border-color: var(--accent-border);">
               <div class="space-y-0.5 min-w-0">
                 <div class="text-xs sm:text-sm font-extrabold text-main flex items-center gap-1.5">
                   ${svgIcon('bolt', 'w-4 h-4 text-accent')}
@@ -9514,7 +9611,7 @@
           ` : ''}
 
           ${appState.hasUnsavedChanges ? `
-            <div class="nba-surface rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2.5"
+            <div class="nba-surface rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5"
                  style="border-color: ${totalEmptyMandatory > 0 ? 'var(--warning)' : 'var(--positive)'}; background: ${totalEmptyMandatory > 0 ? 'var(--warning-soft)' : 'var(--positive-soft)'};">
               <div class="flex items-center gap-2 text-xs sm:text-sm font-bold ${totalEmptyMandatory > 0 ? 'text-warn' : 'text-pos'}">
                 ${svgIcon(totalEmptyMandatory > 0 ? 'alert' : 'check', 'w-4 h-4 shrink-0')}
@@ -9523,24 +9620,24 @@
                   : t(`لديك تعديلات انتقالات (${ti.changes > 0 ? `${ti.changes} انتقال` : 'تشكيلة محدثة'}) — احفظها الآن.`, `Pending transfer edits (${ti.changes > 0 ? `${ti.changes} transfer(s)` : 'Updated Squad'}) — save now.`)}</span>
               </div>
               <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="discardDraftChanges()" class="touch-pill px-3.5 py-2 rounded-xl btn-ghost text-xs font-bold inline-flex items-center gap-1.5">
+                <button type="button" onclick="discardDraftChanges()" class="touch-pill px-3.5 py-1.5 rounded-xl btn-ghost text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap">
                   ${svgIcon('undo', 'w-3.5 h-3.5')}<span>${t('تراجع / استعادة التشكيلة', 'Undo / Restore')}</span>
                 </button>
-                <button type="button" onclick="confirmDraftSquad()" class="touch-pill px-5 py-2 rounded-xl btn-primary text-xs sm:text-sm font-bold">${t('تأكيد الانتقالات وحفظ', 'Confirm & Save')}</button>
+                <button type="button" onclick="confirmDraftSquad()" class="touch-pill px-5 py-1.5 rounded-xl btn-primary text-xs sm:text-sm font-bold whitespace-nowrap">${t('تأكيد الانتقالات وحفظ', 'Confirm & Save')}</button>
               </div>
             </div>
           ` : ''}
 
-          <!-- زر تبديل سريع على الجوال والتابلت بين الكل / تشكيلتي / قائمة السوق -->
-          <div class="xl:hidden seg-wrap w-full grid grid-cols-3">
+          <!-- زر تبديل سريع على الجوال والتابلت فقط (< 1024px) -->
+          <div class="lg:hidden seg-wrap w-full grid grid-cols-3">
             <button type="button" onclick="setTransfersMobileView('both')" class="seg-btn ${mobView === 'both' ? 'active' : ''}">${t('الكل', 'Both')}</button>
             <button type="button" onclick="setTransfersMobileView('squad')" class="seg-btn ${mobView === 'squad' ? 'active' : ''} inline-flex items-center justify-center gap-1">${svgIcon('court', 'w-3.5 h-3.5')}<span>${t('تشكيلتي', 'My Squad')}</span></button>
             <button type="button" onclick="setTransfersMobileView('market')" class="seg-btn ${mobView === 'market' ? 'active' : ''} inline-flex items-center justify-center gap-1">${svgIcon('shop', 'w-3.5 h-3.5')}<span>${t('قائمة السوق', 'Market')}</span></button>
           </div>
 
-          <!-- التخطيط الموسّع المريح: الملعب + سوق الانتقالات -->
-          <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start select-none">
-            <div id="transfers-visual-squad-wrap" class="xl:col-span-7 space-y-3 select-none ${mobView === 'market' ? 'hidden xl:block' : ''}">
+          <!-- تقسيم متوازن 50/50 على الكمبيوتر (>= 1024px) بدون ضغط أو طوي -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start select-none">
+            <div id="transfers-visual-squad-wrap" class="lg:col-span-6 transfers-compact-court space-y-2.5 select-none ${mobView === 'market' ? 'hidden lg:block' : ''}">
               <div class="flex flex-wrap items-center justify-between gap-2 px-1">
                 <div class="flex items-center gap-2">
                   <span class="text-accent inline-flex">${svgIcon('court', 'w-4 h-4')}</span>
@@ -9548,7 +9645,7 @@
                 </div>
                 ${targetSlot ? `
                   <button type="button" onclick="selectTransferTargetSlot('${targetSlot.slotType}', ${targetSlot.slotIndex})"
-                          class="px-2.5 py-1 rounded-lg btn-ghost text-[11px] font-bold text-accent inline-flex items-center gap-1">
+                          class="px-2.5 py-1 rounded-lg btn-ghost text-[11px] font-bold text-accent inline-flex items-center gap-1 whitespace-nowrap">
                     <span>${t('إلغاء التحديد', 'Clear')}</span>${svgIcon('x', 'w-3 h-3')}
                   </button>
                 ` : ''}
@@ -9556,10 +9653,10 @@
               ${render3DCourtBlock(lineup, 'transfers', locked ? 'next' : 'current')}
             </div>
 
-            <!-- عمود سوق الانتقالات والبحث وأزرار الترتيب والفلاتر المكشوفة -->
-            <div id="transfers-market-section" class="xl:col-span-5 xl:sticky xl:top-24 space-y-3 ${mobView === 'squad' ? 'hidden xl:block' : ''}">
+            <!-- عمود سوق الانتقالات والبحث وأزرار الترتيب والفلاتر المكشوفة المرتبة -->
+            <div id="transfers-market-section" class="lg:col-span-6 lg:sticky lg:top-20 space-y-2.5 ${mobView === 'squad' ? 'hidden lg:block' : ''}">
               ${swapInfo ? `
-                <div class="px-3.5 py-3 rounded-2xl text-xs font-bold space-y-2 border shadow-md"
+                <div class="px-3.5 py-2.5 rounded-2xl text-xs font-bold space-y-1.5 border shadow-md"
                      style="background: linear-gradient(135deg, rgba(34, 197, 94, 0.16) 0%, rgba(19, 28, 43, 0.96) 100%); border-color: rgba(34, 197, 94, 0.48); color: #4ADE80;">
                   <div class="flex items-center justify-between gap-2">
                     <span class="truncate inline-flex items-center gap-1.5">${svgIcon('transfers', 'w-3.5 h-3.5 shrink-0')}<span class="truncate">${swapInfo.outgoingPlayer
@@ -9569,116 +9666,120 @@
                       : isRookieTarget
                       ? t('اختيار روكي مجاني ($0.0M) • جميع مراكز الروكيز متاحة', 'Free Rookie ($0.0M) • All Rookie Positions Open')
                       : t(`تعبئة خانة أساسية (${lockedPos}) • مقفلة على ${lockedPos}`, `Filling Starter (${lockedPos}) • Locked to ${lockedPos}`)}</span></span>
-                    <span class="font-num px-2.5 py-0.5 rounded-lg text-base font-extrabold shrink-0" style="background: rgba(34,197,94,0.24);" dir="ltr">${isRookieTarget ? '$0.0M' : `$${swapInfo.availableBudgetForSwap.toFixed(1)}M`}</span>
+                    <span class="font-num px-2.5 py-0.5 rounded-lg text-sm font-extrabold shrink-0" style="background: rgba(34,197,94,0.24);" dir="ltr">${isRookieTarget ? '$0.0M' : `$${swapInfo.availableBudgetForSwap.toFixed(1)}M`}</span>
                   </div>
                   ${swapInfo.outgoingPlayer && !isRookieTarget ? `
-                    <div class="text-[11px] font-semibold text-emerald-200/90 tabular">
-                      ${t(`المتاح للتبديل = $${swapInfo.remainingBank.toFixed(1)}M (البنك) + $${swapInfo.outgoingPlayerSellPrice.toFixed(1)}M (سعر اللاعب)`,
-                          `Available = $${swapInfo.remainingBank.toFixed(1)}M (bank) + $${swapInfo.outgoingPlayerSellPrice.toFixed(1)}M (sell)`)}
-                    </div>
-                  ` : ''}
-                  ${swapInfo.outgoingPlayer ? `
-                    <div class="pt-1 flex items-center justify-end">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-emerald-200/90 tabular">
+                      <span>${t(`المتاح للتبديل = $${swapInfo.remainingBank.toFixed(1)}M (البنك) + $${swapInfo.outgoingPlayerSellPrice.toFixed(1)}M (سعر اللاعب)`,
+                          `Available = $${swapInfo.remainingBank.toFixed(1)}M (bank) + $${swapInfo.outgoingPlayerSellPrice.toFixed(1)}M (sell)`)}</span>
                       <button type="button" onclick="removeTransferPlayerSlot('${targetSlot.slotType}', ${targetSlot.slotIndex})"
-                              class="touch-pill px-3 py-1.5 rounded-xl text-[11px] font-bold inline-flex items-center gap-1.5 transition hover:brightness-110"
+                              class="touch-pill px-2.5 py-1 rounded-xl text-[11px] font-bold inline-flex items-center gap-1 whitespace-nowrap transition hover:brightness-110"
                               style="background: rgba(239, 68, 68, 0.18); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.45);">
-                        ${svgIcon('trash', 'w-3.5 h-3.5')}
-                        <span>${t('إزالة اللاعب من التشكيلة واسترجاع سعره', 'Remove Player & Refund Price')}</span>
+                        ${svgIcon('trash', 'w-3 h-3')}
+                        <span>${t('إزالة واسترجاع السعر', 'Remove & Refund')}</span>
+                      </button>
+                    </div>
+                  ` : swapInfo.outgoingPlayer ? `
+                    <div class="flex items-center justify-end">
+                      <button type="button" onclick="removeTransferPlayerSlot('${targetSlot.slotType}', ${targetSlot.slotIndex})"
+                              class="touch-pill px-2.5 py-1 rounded-xl text-[11px] font-bold inline-flex items-center gap-1 whitespace-nowrap transition hover:brightness-110"
+                              style="background: rgba(239, 68, 68, 0.18); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.45);">
+                        ${svgIcon('trash', 'w-3 h-3')}
+                        <span>${t('إزالة اللاعب', 'Remove Player')}</span>
                       </button>
                     </div>
                   ` : ''}
                 </div>
               ` : ''}
 
-              <!-- شريط البحث + فلاتر المراكز الواضحة (مفتوحة للدكة / مقفلة للأساسي) + أزرار الترتيب المكشوفة + زر الأعلى/الأقل + ضمن ميزانيتي -->
-              <div class="nba-surface rounded-3xl p-3.5 space-y-3">
-                <div class="relative">
-                  <input id="transfers-search-input" value="${escapeHtml(appState.transfersSearch || '')}"
-                         oninput="setTransfersSearch(this.value)"
-                         placeholder="${t('ابحث بالاسم أو النادي (Luka, Jokic, LAL)...', 'Search player or team (Luka, Jokic, LAL)...')}"
-                         class="w-full px-3.5 py-2.5 rounded-2xl nba-input text-xs sm:text-sm" />
+              <!-- شريط البحث والفلاتر والترتيب المكشوف بصفوف أفقية نظيفة على الكمبيوتر ومريحة على الجوال -->
+              <div class="nba-surface rounded-3xl p-3 lg:p-3.5 space-y-2.5">
+                <!-- الصف 1: البحث + زر ضمن ميزانيتي + زر الأعلى/الأقل في صف واحد مرتب على الكمبيوتر -->
+                <div class="flex flex-wrap lg:flex-nowrap items-center gap-2">
+                  <div class="relative w-full lg:w-auto lg:flex-1 lg:min-w-[150px]">
+                    <input id="transfers-search-input" value="${escapeHtml(appState.transfersSearch || '')}"
+                           oninput="setTransfersSearch(this.value)"
+                           placeholder="${t('ابحث بالاسم أو النادي (Luka, Jokic, LAL)...', 'Search player or team (Luka, Jokic, LAL)...')}"
+                           class="w-full px-3 py-2 rounded-xl nba-input text-xs sm:text-sm" />
+                  </div>
+                  ${!isRookieTarget ? `
+                    <button type="button" onclick="toggleTransfersAffordableOnly()"
+                            class="touch-pill shrink-0 px-3 lg:px-2.5 py-1.5 rounded-xl text-xs lg:text-[11px] font-extrabold inline-flex items-center gap-1.5 border whitespace-nowrap transition"
+                            style="${affordableOnly
+                              ? 'background: rgba(34, 197, 94, 0.18); border-color: rgba(34, 197, 94, 0.60); color: #4ADE80;'
+                              : 'background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-sec);'}">
+                      ${svgIcon(affordableOnly ? 'check' : 'coin', 'w-3.5 h-3.5')}
+                      <span>${t('ضمن ميزانيتي', 'Within Budget')} <span class="font-num" dir="ltr">($${activeBudgetCap.toFixed(1)}M)</span></span>
+                    </button>
+                  ` : ''}
+                  <button type="button" onclick="toggleTransfersSortDir()"
+                          class="touch-pill shrink-0 px-3 lg:px-2.5 py-1.5 rounded-xl text-xs lg:text-[11px] font-extrabold inline-flex items-center gap-1 border whitespace-nowrap transition hover:brightness-110"
+                          style="background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent);">
+                    ${svgIcon(sortDir === 'desc' ? 'arrowDown' : 'arrowUp', 'w-3.5 h-3.5')}
+                    <span>${sortDir === 'desc' ? t('الأعلى أولاً', 'Highest First') : t('الأقل أولاً', 'Lowest First')}</span>
+                  </button>
                 </div>
 
-                <!-- توضيح حالة الخانة النشطة (الدكة مفتوحة بالكامل vs الأساسي محدد بمركز) -->
-                ${isBenchTarget ? `
-                  <div class="px-3 py-2 rounded-xl text-[11px] font-bold flex items-center gap-1.5 border"
+                <!-- توضيح حالة الخانة النشطة (الدكة مفتوحة بالكامل vs الأساسي محدد بمركز) بدون تكرار للشريط العلوي -->
+                ${isBenchTarget && (!swapInfo || swapInfo.outgoingPlayer) ? `
+                  <div class="px-3 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1.5 border"
                        style="background: rgba(34, 197, 94, 0.10); border-color: rgba(34, 197, 94, 0.35); color: #4ADE80;">
                     ${svgIcon('check', 'w-3.5 h-3.5 shrink-0')}
                     <span>${t('اختيار لاعب للدكة • جميع المراكز متاحة', 'Selecting for Bench • All Positions Available')}</span>
                   </div>
-                ` : lockedPos ? `
-                  <div class="px-3 py-2 rounded-xl text-[11px] font-bold flex items-center gap-1.5 border"
+                ` : lockedPos && (!swapInfo || swapInfo.outgoingPlayer) ? `
+                  <div class="px-3 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1.5 border"
                        style="background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent);">
                     ${svgIcon('lock', 'w-3.5 h-3.5 shrink-0')}
                     <span>${t(`خانة أساسية (${lockedPos}) • مقفلة على هذا المركز فقط`, `Starter Slot (${lockedPos}) • Locked to ${lockedPos} Only`)}</span>
                   </div>
                 ` : ''}
 
-                <!-- شريط فلاتر المراكز المكشوف دائماً (الكل | PG | SG | SF | PF | C | الفرق) + زر ضمن ميزانيتي فقط -->
-                <div class="flex flex-wrap items-center gap-1.5">
+                <!-- الصف 2: شريط فلاتر المراكز المكشوف في صف واحد نظيف (الكل | PG | SG | SF | PF | C | الفرق) -->
+                <div class="flex flex-wrap lg:flex-nowrap items-center gap-1.5">
                   ${['ALL', 'PG', 'SG', 'SF', 'PF', 'C'].map(pos => {
                     const isLockedOut = Boolean(lockedPos && pos !== lockedPos);
                     const isActivePos = lockedPos ? (pos === lockedPos) : (posF === pos);
                     return `
                       <button type="button" onclick="setTransfersPosFilter('${pos}')"
                               title="${isLockedOut ? t(`مقفل: الخانة مخصصة لمركز ${lockedPos} فقط`, `Locked: slot requires ${lockedPos} only`) : ''}"
-                              class="touch-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1 transition ${isActivePos ? 'btn-primary' : (isLockedOut ? 'btn-ghost opacity-45' : 'btn-ghost')}">
+                              class="touch-pill shrink-0 px-3 lg:px-2.5 py-1.5 lg:py-1 rounded-full text-xs lg:text-[11px] font-extrabold inline-flex items-center gap-1 whitespace-nowrap transition ${isActivePos ? 'btn-primary' : (isLockedOut ? 'btn-ghost opacity-45' : 'btn-ghost')}">
                         ${isLockedOut ? svgIcon('lock', 'w-3 h-3 opacity-80') : ''}
                         <span>${pos === 'ALL' ? t('الكل', 'All') : pos}</span>
                       </button>
                     `;
                   }).join('')}
                   <button type="button" onclick="toggleTransfersTeamMenu()"
-                          class="touch-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold inline-flex items-center gap-1 transition ${teamF !== 'ALL' || appState.transfersShowTeamMenu ? 'btn-primary' : 'btn-ghost'}">
+                          class="touch-pill shrink-0 px-3 lg:px-2.5 py-1.5 lg:py-1 rounded-full text-xs lg:text-[11px] font-bold inline-flex items-center gap-1 whitespace-nowrap transition ${teamF !== 'ALL' || appState.transfersShowTeamMenu ? 'btn-primary' : 'btn-ghost'}">
                     ${svgIcon('basketball', 'w-3.5 h-3.5')}<span>${teamF === 'ALL' ? t('الفرق', 'Teams') : teamF}</span>
                   </button>
-                  ${!isRookieTarget ? `
-                    <button type="button" onclick="toggleTransfersAffordableOnly()"
-                            class="touch-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 border transition"
-                            style="${affordableOnly
-                              ? 'background: rgba(34, 197, 94, 0.18); border-color: rgba(34, 197, 94, 0.60); color: #4ADE80;'
-                              : 'background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-sec);'}">
-                      ${svgIcon(affordableOnly ? 'check' : 'coin', 'w-3.5 h-3.5')}
-                      <span>${t(`ضمن ميزانيتي فقط`, `Within Budget`)} <span class="font-num" dir="ltr">($${activeBudgetCap.toFixed(1)}M)</span></span>
-                    </button>
-                  ` : ''}
                 </div>
 
                 ${appState.transfersShowTeamMenu ? `
                   <div class="pt-2 border-t border-[var(--border-subtle)] flex flex-wrap gap-1.5">
-                    <button type="button" onclick="setTransfersTeamFilter('ALL')" class="touch-pill px-2.5 py-1 rounded-xl text-[11px] font-bold ${teamF === 'ALL' ? 'btn-primary' : 'btn-ghost'}">${t('كل الفرق (30)', 'All 30 Teams')}</button>
+                    <button type="button" onclick="setTransfersTeamFilter('ALL')" class="touch-pill px-2.5 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap ${teamF === 'ALL' ? 'btn-primary' : 'btn-ghost'}">${t('كل الفرق (30)', 'All 30 Teams')}</button>
                     ${Object.keys(TEAM_COLORS).sort().map(code => `
-                      <button type="button" onclick="setTransfersTeamFilter('${code}')" class="touch-pill px-2 py-1 rounded-xl text-[11px] font-bold inline-flex items-center gap-1 ${teamF === code ? 'btn-primary' : 'btn-ghost'}">
+                      <button type="button" onclick="setTransfersTeamFilter('${code}')" class="touch-pill px-2 py-1 rounded-xl text-[11px] font-bold inline-flex items-center gap-1 whitespace-nowrap ${teamF === code ? 'btn-primary' : 'btn-ghost'}">
                         ${renderTeamLogoHTML(code, 'w-4 h-4')}<span>${code}</span>
                       </button>
                     `).join('')}
                   </div>
                 ` : ''}
 
-                <!-- شريط أزرار الترتيب المكشوفة أمام المستخدم + زر التبديل السريع (الأعلى أولاً ⇄ الأقل أولاً) -->
-                <div class="pt-2.5 border-t border-[var(--border-subtle)] space-y-2">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <span class="text-[11px] font-bold text-muted">${t('الترتيب حسب:', 'Sort by:')}</span>
-                    <button type="button" onclick="toggleTransfersSortDir()"
-                            class="touch-pill px-3 py-1.5 rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5 border transition hover:brightness-110"
-                            style="background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent);">
-                      ${svgIcon(sortDir === 'desc' ? 'arrowDown' : 'arrowUp', 'w-3.5 h-3.5')}
-                      <span>${sortDir === 'desc' ? t('الأعلى أولاً', 'Highest First') : t('الأقل أولاً', 'Lowest First')}</span>
+                <!-- الصف 3: شريط أزرار الترتيب المكشوفة بصف أفقي مرتب ومدمج على الكمبيوتر -->
+                <div class="pt-2 border-t border-[var(--border-subtle)] flex flex-wrap lg:flex-nowrap items-center gap-1.5 lg:overflow-x-auto no-scrollbar">
+                  <span class="text-[11px] font-bold text-muted whitespace-nowrap shrink-0">${t('ترتيب:', 'Sort:')}</span>
+                  ${MARKET_SORT_OPTIONS.map(opt => `
+                    <button type="button" onclick="setTransfersSortKey('${opt.key}')"
+                            class="touch-pill shrink-0 px-2.5 lg:px-2 py-1.5 lg:py-1 rounded-xl text-[11.5px] lg:text-[11px] font-bold whitespace-nowrap transition ${sortK === opt.key ? 'btn-primary shadow-sm' : 'btn-ghost'}">
+                      ${isEn() ? opt.en : opt.ar}
                     </button>
-                  </div>
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    ${MARKET_SORT_OPTIONS.map(opt => `
-                      <button type="button" onclick="setTransfersSortKey('${opt.key}')"
-                              class="touch-pill shrink-0 px-2.5 sm:px-3 py-1.5 rounded-xl text-[11.5px] sm:text-xs font-bold transition ${sortK === opt.key ? 'btn-primary shadow-sm' : 'btn-ghost'}">
-                        ${isEn() ? opt.en : opt.ar}
-                      </button>
-                    `).join('')}
-                  </div>
+                  `).join('')}
                 </div>
               </div>
 
               <!-- قائمة اللاعبين الغنية بالمعلومات (قابلة للسحب والإفلات + زر معاينة) -->
-              <div id="transfers-market-list-container" class="xl:max-h-[72vh] xl:overflow-y-auto custom-scroll xl:pe-1 select-none">
+              <div id="transfers-market-list-container" class="lg:max-h-[70vh] lg:overflow-y-auto custom-scroll lg:pe-1 select-none">
                 ${renderTransfersMarketListHTML()}
               </div>
             </div>
@@ -10088,7 +10189,7 @@
         const pos = b.dataset.pos;
         const isLockedOut = Boolean(reqPos && pos !== reqPos);
         const act = reqPos ? (pos === reqPos) : (pos === pickerState.posFilter);
-        b.className = `picker-pos-btn touch-pill px-3 py-1.5 rounded-full text-xs inline-flex items-center gap-1 transition ${act ? 'btn-primary font-extrabold' : (isLockedOut ? 'btn-ghost opacity-45 font-semibold' : 'btn-ghost font-bold')}`;
+        b.className = `picker-pos-btn touch-pill px-3 lg:px-2.5 py-1.5 lg:py-1 rounded-full text-xs lg:text-[11px] inline-flex items-center gap-1 whitespace-nowrap transition ${act ? 'btn-primary font-extrabold' : (isLockedOut ? 'btn-ghost opacity-45 font-semibold' : 'btn-ghost font-bold')}`;
         const label = pos === 'ALL' ? t('الكل', 'All') : pos;
         b.innerHTML = `${isLockedOut ? svgIcon('lock', 'w-3 h-3 opacity-80') : ''}<span>${label}</span>`;
       });
@@ -10117,7 +10218,7 @@
         const b = document.getElementById(`sort-btn-${opt.key}`);
         if (!b) return;
         const act = pickerState.sortKey === opt.key;
-        b.className = `touch-pill px-2.5 sm:px-3 py-1.5 rounded-xl text-[11.5px] sm:text-xs transition ${act ? 'btn-primary font-bold shadow-sm' : 'btn-ghost font-semibold'}`;
+        b.className = `touch-pill px-2.5 py-1.5 lg:py-1 rounded-xl text-[11.5px] lg:text-[11px] whitespace-nowrap transition ${act ? 'btn-primary font-bold shadow-sm' : 'btn-ghost font-semibold'}`;
         b.textContent = isEn() ? opt.en : opt.ar;
       });
     }
@@ -10637,7 +10738,8 @@
       const p = getPlayer(pid);
       if (!p) return;
 
-      // التحقق الصارم من الميزانية المتاحة للتبديل: remainingBank + outgoingPlayerSellPrice
+      // التحقق الصارم من الميزانية المتاحة للتبديل: bankBalance + السعر الحالي للاعب المراد استبداله
+      let nextBankBalance = getLineupBankBalance(l);
       if (slotType !== 'rookie') {
         const swapInfo = getSwapBudgetInfo(l, slotType, slotIndex);
         if (p.price > swapInfo.availableBudgetForSwap + 0.001) {
@@ -10647,6 +10749,7 @@
           ), 'danger');
           return;
         }
+        nextBankBalance = round1(swapInfo.availableBudgetForSwap - p.price);
       } else {
         if (!p.isRookie2026) {
           showToast(t('خانة الروكي المجاني مخصصة لروكيز الدوري فقط.', 'The free rookie slot is reserved for NBA rookies only.'), 'warning');
@@ -10667,6 +10770,7 @@
         l.rookieSlot = pid;
       }
       if (slotType !== 'rookie') {
+        l.bankBalance = nextBankBalance;
         l.purchasePrices[pid] = p.price;
       }
       ensureCaptainAndViceAssigned(l);
@@ -10683,6 +10787,10 @@
       const l = appState.draftLineup;
       const oldId = getSlotPlayerId(l, slotType, slotIndex);
       if (oldId && guardPlayerLockOrToast(oldId)) return;
+      const oldP = oldId ? getPlayer(oldId) : null;
+      if (slotType !== 'rookie' && oldP) {
+        l.bankBalance = round1(getLineupBankBalance(l) + round1(oldP.price));
+      }
       setSlotPlayerId(l, slotType, slotIndex, null);
       if (l.captainId === oldId) l.captainId = l.starters.find(Boolean) || null;
       if (l.viceCaptainId === oldId) l.viceCaptainId = null;
@@ -10945,7 +11053,7 @@
       }
 
       const used = getSelectedPlayerIds(l);
-      let rem = Math.round((BUDGET_LIMIT - getBudgetUsed(l)) * 10) / 10;
+      let rem = getLineupBankBalance(l);
       const newPrices = { ...(l.purchasePrices || {}) };
       const allFit = NBA_PLAYERS.filter(p => p.status === 'fit' && !used.has(p.id));
       const allAvail = NBA_PLAYERS.filter(p => !used.has(p.id));
@@ -11025,6 +11133,7 @@
         }
       }
 
+      l.bankBalance = round1(rem);
       l.purchasePrices = { ...(appState.confirmedLineup.purchasePrices || {}), ...newPrices };
       const rankedStarters = l.starters.map(getPlayer).filter(Boolean).sort((a, b) => computeAiPlayerScore(b) - computeAiPlayerScore(a));
       if (!l.captainId || !l.starters.includes(l.captainId)) l.captainId = rankedStarters[0]?.id || null;
@@ -11061,37 +11170,37 @@
       const l = appState.draftLineup;
       const fitPool = NBA_PLAYERS.filter(p => !p.isRookie2026 && p.status === 'fit');
       const used = new Set();
-      let rem = BUDGET_LIMIT;
+      let rem = getLineupBankBalance(l);
       const newStarters = [null, null, null, null, null];
       const newBench = [null, null, null];
       const newPrices = {};
       let preservedLockedCount = 0;
 
-      // احترام القفل الصارم: الإبقاء على أي لاعب مقفل في خانته الأصلية دون المساس به
+      // احترام القفل الصارم: الإبقاء على أي لاعب مقفل في خانته الأصلية، واسترداد السعر الحالي لأي لاعب غير مقفل يُستبدل
       (l.starters || []).forEach((pid, idx) => {
-        if (pid && getPlayerLockState(pid).isLocked) {
-          const lp = getPlayer(pid);
-          if (lp) {
-            const cost = getEffectivePlayerCost(pid, l);
-            newStarters[idx] = pid;
-            used.add(pid);
-            rem = Math.round((rem - cost) * 10) / 10;
-            newPrices[pid] = cost;
-            preservedLockedCount++;
-          }
+        if (!pid) return;
+        const lp = getPlayer(pid);
+        if (!lp) return;
+        if (getPlayerLockState(pid).isLocked) {
+          newStarters[idx] = pid;
+          used.add(pid);
+          newPrices[pid] = typeof l.purchasePrices?.[pid] === 'number' ? l.purchasePrices[pid] : lp.price;
+          preservedLockedCount++;
+        } else {
+          rem = round1(rem + round1(lp.price));
         }
       });
       (l.bench || []).forEach((pid, idx) => {
-        if (pid && getPlayerLockState(pid).isLocked) {
-          const lp = getPlayer(pid);
-          if (lp) {
-            const cost = getEffectivePlayerCost(pid, l);
-            newBench[idx] = pid;
-            used.add(pid);
-            rem = Math.round((rem - cost) * 10) / 10;
-            newPrices[pid] = cost;
-            preservedLockedCount++;
-          }
+        if (!pid) return;
+        const lp = getPlayer(pid);
+        if (!lp) return;
+        if (getPlayerLockState(pid).isLocked) {
+          newBench[idx] = pid;
+          used.add(pid);
+          newPrices[pid] = typeof l.purchasePrices?.[pid] === 'number' ? l.purchasePrices[pid] : lp.price;
+          preservedLockedCount++;
+        } else {
+          rem = round1(rem + round1(lp.price));
         }
       });
 
@@ -11157,6 +11266,7 @@
       l.starters = newStarters;
       l.bench = newBench;
       l.rookieSlot = bestRk ? bestRk.id : l.rookieSlot;
+      l.bankBalance = round1(rem);
       l.purchasePrices = { ...(appState.confirmedLineup.purchasePrices || {}), ...newPrices };
 
       const ranked = l.starters.map(getPlayer).filter(Boolean).sort((a, b) => computeAiPlayerScore(b) - computeAiPlayerScore(a));
@@ -11188,8 +11298,9 @@
       }
 
       ensurePurchasePrices(l);
-      const used = getBudgetUsed(l);
-      if (used > BUDGET_LIMIT + 0.01) {
+      const bankNow = getLineupBankBalance(l);
+      if (bankNow < -0.01) {
+        const used = getBudgetUsed(l);
         showToast(t(`تجاوزت الميزانية! المستخدم $${used.toFixed(1)}M من $${BUDGET_LIMIT.toFixed(1)}M`, `Over budget! Used $${used.toFixed(1)}M of $${BUDGET_LIMIT.toFixed(1)}M`), 'danger');
         return false;
       }
@@ -11269,6 +11380,7 @@
           rookieSlot: l.rookieSlot || null,
           captainId: l.captainId || null,
           viceCaptainId: l.viceCaptainId || null,
+          bankBalance: getLineupBankBalance(l),
           purchasePrices: cloneObj(l.purchasePrices || {}),
           queuedNextChip: l.queuedNextChip || null,
           updatedAtMs: nowMs,
@@ -11295,6 +11407,7 @@
         l.lastProcessedWeek = currR;
         l.lockedRoundSnapshot = createLockedSnap(l, currR);
         l.lockedWeekSnapshot = l.lockedRoundSnapshot;
+        l.bankBalance = getLineupBankBalance(l);
         l.roundPoints = evaluateLineupScore(getInspectableLineup(l)).total;
         l.roundPointsRound = currR;
         appState.confirmedLineup = cloneObj(l);
@@ -12668,7 +12781,7 @@
       const targetRound = locked ? getNextRoundNumber() : getCurrentRoundNumber();
       const ownedIds = getSelectedPlayerIds(l);
       const usedBudget = getBudgetUsed(l);
-      const remBudget = Math.round((BUDGET_LIMIT - usedBudget) * 10) / 10;
+      const remBudget = getLineupBankBalance(l);
 
       const starterSlots = (l.starters || [null, null, null, null, null]).map((pid, idx) => {
         const p = getPlayer(pid);
