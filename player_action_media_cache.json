@@ -845,5 +845,12 @@
     "arenaPhotoUrl": "https://r2.thesportsdb.com/images/media/player/thumb/0kk6ai1677913929.jpg",
     "fanartUrl": "",
     "thumbUrl": "https://r2.thesportsdb.com/images/media/player/thumb/0kk6ai1677913929.jpg"
+  },
+  "kelelware": {
+    "renderUrl": "https://r2.thesportsdb.com/images/media/player/cutout/vkos4c1792494728.png",
+    "renderType": "cutout",
+    "arenaPhotoUrl": "https://r2.thesportsdb.com/images/media/player/thumb/hoce1l1783938446.jpg",
+    "fanartUrl": "",
+    "thumbUrl": "https://r2.thesportsdb.com/images/media/player/thumb/hoce1l1783938446.jpg"
   }
 }
