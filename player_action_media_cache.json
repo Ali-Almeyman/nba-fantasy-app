@@ -852,5 +852,12 @@
     "arenaPhotoUrl": "https://r2.thesportsdb.com/images/media/player/thumb/hoce1l1783938446.jpg",
     "fanartUrl": "",
     "thumbUrl": "https://r2.thesportsdb.com/images/media/player/thumb/hoce1l1783938446.jpg"
+  },
+  "rudygobert": {
+    "renderUrl": "https://r2.thesportsdb.com/images/media/player/cutout/8rbvc01711310220.png",
+    "renderType": "cutout",
+    "arenaPhotoUrl": "https://r2.thesportsdb.com/images/media/player/thumb/5op8lt1711310304.jpg",
+    "fanartUrl": "",
+    "thumbUrl": "https://r2.thesportsdb.com/images/media/player/thumb/5op8lt1711310304.jpg"
   }
 }
