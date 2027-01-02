@@ -859,5 +859,12 @@
     "arenaPhotoUrl": "https://r2.thesportsdb.com/images/media/player/thumb/5op8lt1711310304.jpg",
     "fanartUrl": "",
     "thumbUrl": "https://r2.thesportsdb.com/images/media/player/thumb/5op8lt1711310304.jpg"
+  },
+  "jalenduren": {
+    "renderUrl": "https://r2.thesportsdb.com/images/media/player/cutout/r1m0xb1766926603.png",
+    "renderType": "cutout",
+    "arenaPhotoUrl": "https://r2.thesportsdb.com/images/media/player/thumb/ed95n31703338611.jpg",
+    "fanartUrl": "",
+    "thumbUrl": "https://r2.thesportsdb.com/images/media/player/thumb/ed95n31703338611.jpg"
   }
 }
